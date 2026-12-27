@@ -5,6 +5,8 @@ import { NODE_DELETED_ATTRIBUTE } from '../../constants'
 import { Board } from '../../Board'
 import { GroupModel } from '../../shape/models/GroupModel'
 import { LabelModel } from '../../shape/models/LabelModel'
+import { TextModel } from '../../shape/models/TextModel'
+import { emitTextChange } from '../emit-text-change'
 
 import type { HistoryState } from '../../types'
 
@@ -74,13 +76,11 @@ export function emitHistoryChanges(board: Board, states: HistoryState[]) {
   })
 
   board.shapes.forEach(shape => {
-    if (shape instanceof LabelModel && texts.has(shape.textNode)) {
-      board.events.emit('label:update-text', {
-        shapes: [shape],
-        data: {
-          text: shape.textNode.text()
-        }
-      })
+    if (
+      (shape instanceof LabelModel || shape instanceof TextModel) &&
+      texts.has(shape.textNode)
+    ) {
+      emitTextChange(board, shape)
     }
   })
 }

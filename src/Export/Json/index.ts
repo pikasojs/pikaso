@@ -110,11 +110,7 @@ export class JsonExport {
     const isLabel = shape instanceof LabelModel
     const interactive = this.board.settings.selection?.interactive ?? true
 
-    // the text input replaces the label while it is being edited
-    const { attrs, ...rest } = this.nodeToObject(
-      node,
-      isLabel && shape.isEditing ? ['visible'] : []
-    )
+    const { attrs, ...rest } = this.nodeToObject(node)
     const required = REQUIRED_ATTRIBUTES[type]
 
     return {

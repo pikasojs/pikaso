@@ -171,6 +171,30 @@ editor.shapes.rect.insert({ id: 'cover', width: 200, height: 100 })
 const cover = editor.board.find('cover')
 ```
 
+#### Edit a text on the board
+
+A double click or a double tap edits a text or a label in its place. A click outside of it saves the text as one step of the history, and Escape brings back the old text. An emptied text is deleted.
+
+```js
+label.startEditing() // the same as a double click
+label.stopEditing()
+
+editor.on(['text:editstart', 'text:editend'], ({ name, shapes }) => {
+  console.log(name, shapes)
+})
+```
+
+`text:update-text` and `label:update-text` tell you about the new text. If your app has its own text editor, turn this one off:
+
+```js
+new Pikaso({
+  container: document.getElementById('<YOUR_DIV_ID>'),
+  text: { editable: false }
+})
+```
+
+A text with a fixed `height`, or with a `width` and `wrap: 'none'`, shows only the part that fits, also while it is edited. Use `maxFontSize` to fit all of it.
+
 #### Fit a text into its box
 
 `maxFontSize` turns on fitting. The font size follows every change of the text and its box, and no word is broken:

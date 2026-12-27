@@ -274,6 +274,16 @@ export class Selection {
   }
 
   /**
+   * Hides the handles and the measurement. The shapes stay selected
+   *
+   * @internal
+   */
+  public hideHandles() {
+    this.transformer.hide()
+    this.dimensionsTag?.hide()
+  }
+
+  /**
    * Deletes all selected shapes
    */
   public delete() {
@@ -419,8 +429,7 @@ export class Selection {
      * Triggers when the client starts dragging the transformer
      */
     this.transformer.on('dragstart', () => {
-      this.transformer.hide()
-      this.dimensionsTag?.hide()
+      this.hideHandles()
 
       this.board.history.begin(this.list.map(shape => shape.node))
 

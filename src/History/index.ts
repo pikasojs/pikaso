@@ -11,6 +11,7 @@ import type {
   HistoryAnimation,
   HistoryNode,
   HistoryStep,
+  Nullable,
   Settings
 } from '../types'
 
@@ -39,6 +40,11 @@ export class History {
    * Represents the running animations
    */
   private tweens: Konva.Tween[] = []
+
+  /**
+   * Represents the function that records a change which is not finished yet
+   */
+  private pendingAction: Nullable<() => void> = null
 
   /**
    * Represents the history settings
@@ -118,7 +124,7 @@ export class History {
    * @param node The node or nodes that the action changes
    */
   public begin(node: HistoryNode | HistoryNode[]) {
-    this.finishAnimations()
+    this.finishActions()
 
     this.depth += 1
 
@@ -157,6 +163,18 @@ export class History {
   }
 
   /**
+   * Sets the function that is called before another action starts. A change
+   * that takes long, like typing a text, uses it to record itself first
+   *
+   * @param action The function, or `null` when the change is finished
+   *
+   * @internal
+   */
+  public setPendingAction(action: Nullable<() => void>) {
+    this.pendingAction = action
+  }
+
+  /**
    * Animates the nodes and records the animation as one step
    *
    * An animation that is still running finishes at once when another action
@@ -170,7 +188,7 @@ export class History {
     nodes: T[],
     getAnimation: (node: T) => HistoryAnimation
   ) {
-    this.finishAnimations()
+    this.finishActions()
 
     await Promise.all(
       this.createTweens(nodes, getAnimation).map(
@@ -193,7 +211,7 @@ export class History {
    * Reverses the last action
    */
   public undo() {
-    this.finishAnimations()
+    this.finishActions()
 
     if (this.depth > 0 || this.step < 0) {
       return
@@ -214,7 +232,7 @@ export class History {
    * Reverses the last [[History.undo]]
    */
   public redo() {
-    this.finishAnimations()
+    this.finishActions()
 
     if (this.depth > 0 || this.step === this.list.length - 1) {
       return
@@ -260,7 +278,7 @@ export class History {
    * @param node The node or nodes
    */
   public remove(node: HistoryNode | HistoryNode[]) {
-    this.finishAnimations()
+    this.finishActions()
 
     const nodes = new Set(this.snapshots.getNodesTree(node))
 
@@ -281,7 +299,7 @@ export class History {
    * Removes all steps without changing the board
    */
   public clear() {
-    this.finishAnimations()
+    this.finishActions()
 
     this.list = []
     this.step = -1
@@ -293,7 +311,7 @@ export class History {
    * Removes all steps and stops listening to the keyboard
    */
   public destroy() {
-    this.finishAnimations()
+    this.finishActions()
     this.listeners.abort()
 
     this.list = []
@@ -336,14 +354,16 @@ export class History {
   }
 
   /**
-   * Finishes the running animations
+   * Finishes the running animations and records the pending action
    */
-  private finishAnimations() {
+  private finishActions() {
     const tweens = this.tweens
 
     this.tweens = []
 
     tweens.forEach(tween => tween.finish())
+
+    this.pendingAction?.()
   }
 
   /**

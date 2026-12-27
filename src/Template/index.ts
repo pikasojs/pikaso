@@ -1,5 +1,3 @@
-import Konva from 'konva'
-
 import { isBrowser } from '../utils/detect-environment'
 import { getFontSize } from '../utils/get-font-size'
 import { loadFonts } from '../utils/load-fonts'
@@ -76,7 +74,7 @@ export class Template {
       ),
       loadFonts(
         texts.map(({ shape, text }) => ({
-          ...this.getTextNode(shape).getAttrs(),
+          ...shape.textNode.getAttrs(),
           text
         }))
       )
@@ -94,7 +92,7 @@ export class Template {
     }
 
     texts.forEach(({ id, shape, text }) => {
-      const attributes = this.getTextNode(shape).getAttrs()
+      const attributes = shape.textNode.getAttrs()
 
       if (!getFontSize({ ...attributes, text }).isFitting) {
         throw new Error(`The text of "${id}" does not fit its box`)
@@ -150,15 +148,6 @@ export class Template {
     }
 
     return shape
-  }
-
-  /**
-   * Returns the node that has the text of the shape
-   *
-   * @param shape The text or the label
-   */
-  private getTextNode(shape: TextModel | LabelModel): Konva.Text {
-    return shape instanceof LabelModel ? shape.textNode : shape.node
   }
 
   /**

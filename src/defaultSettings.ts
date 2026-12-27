@@ -70,6 +70,9 @@ export const defaultSettings: Omit<Settings, 'container' | 'width' | 'height'> =
         stroke: '#dbdbdb'
       }
     },
+    text: {
+      editable: true
+    },
     history: {
       limit: 100,
       keyboard: {

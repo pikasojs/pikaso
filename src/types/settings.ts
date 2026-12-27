@@ -43,6 +43,12 @@ export declare interface BaseSettings {
     transformer: Konva.TransformerConfig
     zone: Konva.RectConfig
   }>
+  text: Partial<{
+    /**
+     * Whether a double click edits the texts and the labels
+     */
+    editable: boolean
+  }>
   history: Partial<{
     limit: number
     keyboard: {

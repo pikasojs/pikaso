@@ -29,7 +29,9 @@ export class TextDrawer extends ShapeDrawer<Konva.Text, TextConfig> {
    * @override
    */
   public insert(config: TextConfig): TextModel {
-    return super.insert(config)
+    this.stopDrawing()
+
+    return this.createShape(config)
   }
 
   /**
