@@ -208,6 +208,10 @@ editor.selection.reselect()
 
 If several shapes are selected, the board shows the handles that all of them have. A text has only its corners then.
 
+#### Web fonts
+
+A text can be inserted before its font is loaded. It is measured, fitted and drawn again when the font arrives, which is not a step of the history. The page has to know the font before the text is inserted, by its CSS or `document.fonts.add()`. Browsers do not tell when a font is added later, so the text would keep its wrong size.
+
 #### Fit a text into its box
 
 `maxFontSize` turns on fitting. The font size follows every change of the text and its box, and no word is broken:

@@ -1,8 +1,8 @@
 import Konva from 'konva'
 
-import { cacheNode } from '../utils/cache-node'
 import { getTextSizes } from '../utils/get-text-sizes'
 import { isTextShape } from '../utils/is-text-shape'
+import { updateCache } from '../utils/update-cache'
 
 import { Board } from '../Board'
 import { LabelModel } from '../shape/models/LabelModel'
@@ -153,10 +153,7 @@ export class TextResizer {
         this.place(text, isCentered)
       }
 
-      // the filters of a node are drawn once
-      if (node.isCached()) {
-        cacheNode(node)
-      }
+      updateCache(node)
     })
   }
 

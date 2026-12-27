@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { fitText } from '../../../utils/fit-text'
+import { followFont } from '../../../utils/follow-font'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 
 import { Board } from '../../../Board'
@@ -27,6 +28,8 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
 
     this.config = { transformer: {}, ...config }
     this.editor = new TextEditor(board, this)
+
+    followFont(board, this)
   }
 
   /**
@@ -118,15 +121,6 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
       this.textNode.setAttrs(attributes)
     )
 
-    this.updateTransformer()
-  }
-
-  /**
-   * updates transformer after changing text
-   */
-  private updateTransformer() {
-    if (this.board.selection.isVisible) {
-      this.board.selection.transformer.forceUpdate()
-    }
+    this.board.selection.updateMeasurement()
   }
 }

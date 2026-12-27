@@ -1,8 +1,8 @@
 import Konva from 'konva'
 
-import { cacheNode } from '../utils/cache-node'
 import { isNode } from '../utils/detect-environment'
 import { emitTextChange } from '../utils/emit-text-change'
+import { updateCache } from '../utils/update-cache'
 
 import { Board } from '../Board'
 
@@ -225,15 +225,11 @@ export class TextEditor {
    * @param text The new text
    */
   private setText(text: string) {
-    const node: Konva.Node = this.shape.node
-
     this.isChanging = true
     this.textNode.text(text)
     this.isChanging = false
 
-    node
-      .findAncestors((node: Konva.Node) => node.isCached(), true)
-      .forEach(node => cacheNode(node))
+    updateCache(this.textNode)
   }
 
   /**

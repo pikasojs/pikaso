@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { fitText } from '../../../utils/fit-text'
+import { followFont } from '../../../utils/follow-font'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 
 import { Board } from '../../../Board'
@@ -27,6 +28,8 @@ export class TextModel extends ShapeModel<Konva.Text, TextConfig> {
 
     this.config = { transformer: {}, ...config }
     this.editor = new TextEditor(board, this)
+
+    followFont(board, this)
   }
 
   /**

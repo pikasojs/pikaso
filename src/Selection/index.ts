@@ -270,6 +270,22 @@ export class Selection {
   }
 
   /**
+   * Updates the measurement after the size of a shape changes. It stays hidden
+   * while a shape is dragged or edited
+   *
+   * @internal
+   */
+  public updateMeasurement() {
+    if (!this.dimensionsTag || !this.transformer.visible()) {
+      return
+    }
+
+    // the transformer can still have the old size
+    this.transformer.forceUpdate()
+    this.dimensionsTag.measure(this.transformer, this.getTransformerRect())
+  }
+
+  /**
    * Deletes all selected shapes
    */
   public delete() {
@@ -472,7 +488,7 @@ export class Selection {
         this.textResizer.resize(
           this.transformer.centeredScaling() || e.evt.altKey
         )
-        this.measure()
+        this.updateMeasurement()
       }
 
       this.board.events.emit('selection:transform', {
@@ -494,19 +510,6 @@ export class Selection {
     })
 
     this.board.layer.add(this.transformer)
-  }
-
-  /**
-   * Shows the size of the selection while it is resized
-   */
-  private measure() {
-    if (!this.dimensionsTag) {
-      return
-    }
-
-    // the transformer still has the size before the event
-    this.transformer.forceUpdate()
-    this.dimensionsTag.measure(this.transformer, this.getTransformerRect())
   }
 
   /**
