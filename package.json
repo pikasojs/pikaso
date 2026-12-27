@@ -104,9 +104,15 @@
   "unpkg": "umd/pikaso.min.js",
   "exports": {
     ".": {
-      "types": "./esm/index.all.d.ts",
       "module": "./esm/index.all.js",
-      "node": "./lib/index.node.all.js",
+      "node": {
+        "import": "./lib/index.node.all.mjs",
+        "default": {
+          "types": "./esm/index.all.d.ts",
+          "default": "./lib/index.node.all.js"
+        }
+      },
+      "types": "./esm/index.all.d.ts",
       "import": "./esm/index.all.js",
       "default": "./lib/index.node.all.js"
     },

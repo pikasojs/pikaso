@@ -46,7 +46,22 @@ export default [
         outDir: 'lib',
         declarationDir: 'lib'
       }),
-      terser()
+      terser(),
+      {
+        // an import of a CommonJS file gets the whole file as its default
+        name: 'node-module',
+        generateBundle() {
+          const files = ['index.node.all.mjs', 'index.node.all.d.mts']
+
+          files.forEach(fileName =>
+            this.emitFile({
+              type: 'asset',
+              fileName,
+              source: fs.readFileSync(`./build/${fileName}`, 'utf-8')
+            })
+          )
+        }
+      }
     ],
     input: 'src/index.node.all.ts',
     output: {

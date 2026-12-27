@@ -11,8 +11,13 @@ import type { AddressInfo } from 'node:net'
 import Konva from 'konva'
 
 import Pikaso from '../../../src'
+import NodePikaso from '../../../src/index.node.all'
 
 describe('NodeJs Environment', () => {
+  it('should export the editor as the default', () => {
+    expect(NodePikaso).toBe(Pikaso)
+  })
+
   it('should spin the board with its shapes', async () => {
     const editor = new Pikaso({
       width: 800,
