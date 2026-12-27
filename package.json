@@ -102,6 +102,26 @@
   "module": "esm/index.all.js",
   "main": "lib/index.node.all.js",
   "unpkg": "umd/pikaso.min.js",
+  "exports": {
+    ".": {
+      "types": "./esm/index.all.d.ts",
+      "module": "./esm/index.all.js",
+      "node": "./lib/index.node.all.js",
+      "import": "./esm/index.all.js",
+      "default": "./lib/index.node.all.js"
+    },
+    "./esm/index.all": "./esm/index.all.js",
+    "./lib/index.node.all": "./lib/index.node.all.js",
+    "./umd/pikaso.min": "./umd/pikaso.min.js",
+    "./*": {
+      "types": [
+        "./*.d.ts",
+        "./*/index.d.ts",
+        "./*"
+      ],
+      "default": "./*"
+    }
+  },
   "sideEffects": false,
   "files": [
     "esm",

@@ -456,6 +456,13 @@ Using Pikaso in a NodeJs environment is similar to using it in a browser.
 
 [https://pikaso.app/#/advanced/nodejs](https://pikaso.app/#/advanced/nodejs)
 
+When a bundler puts Pikaso into the code of your server, like Next.js does, it takes the browser version. That one loads without `canvas`, but it can not draw there. To draw, install `canvas` and import the backend first:
+
+```js
+import 'konva/canvas-backend'
+import { Pikaso } from 'pikaso'
+```
+
 
 
 ## Features
