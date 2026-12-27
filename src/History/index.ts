@@ -1,19 +1,16 @@
 import Konva from 'konva'
 
-import { cacheNode } from '../utils/cache-node'
 import { isBrowser } from '../utils/detect-environment'
 import { isEditableElement } from '../utils/is-editable-element'
-import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
+
+import { Snapshots } from './Snapshots'
 
 import type { Events } from '../Events'
 import type {
   HistoryAnimation,
   HistoryNode,
-  HistorySnapshot,
-  HistoryState,
   HistoryStep,
-  Settings,
-  UnknownObject
+  Settings
 } from '../types'
 
 export class History {
@@ -28,9 +25,9 @@ export class History {
   private step = -1
 
   /**
-   * Represents the nodes of the open action with their state before it
+   * Represents the [[Snapshots]] of the open action
    */
-  private readonly snapshots = new Map<HistoryNode, HistorySnapshot>()
+  private readonly snapshots = new Snapshots()
 
   /**
    * Represents how many nested actions are open
@@ -124,11 +121,7 @@ export class History {
 
     this.depth += 1
 
-    const nodes = this.getNodesTree(node)
-      .filter(node => !this.snapshots.has(node))
-      .sort((a, b) => b.zIndex() - a.zIndex())
-
-    nodes.forEach(node => this.snapshots.set(node, this.getSnapshot(node)))
+    this.snapshots.add(node)
   }
 
   /**
@@ -145,14 +138,14 @@ export class History {
       return
     }
 
-    const states = this.getChanges()
+    const states = this.snapshots.getChanges()
     this.snapshots.clear()
 
     if (states.length === 0) {
       return
     }
 
-    this.refreshCache(states.map(({ node }) => node))
+    this.snapshots.refreshCache(states.map(({ node }) => node))
 
     this.list.splice(this.step + 1)
     this.list.push({ states })
@@ -208,7 +201,7 @@ export class History {
     const { states } = this.list[this.step]
 
     // a node is placed above its previous sibling, so the lowest one goes first
-    this.apply(
+    this.snapshots.restore(
       states.map(({ node, before }) => ({ node, snapshot: before })).reverse()
     )
     this.step -= 1
@@ -230,7 +223,7 @@ export class History {
 
     const { states } = this.list[this.step]
 
-    this.apply(
+    this.snapshots.restore(
       states
         .map(({ node, after }) => ({ node, snapshot: after }))
         .sort((a, b) => a.snapshot.index - b.snapshot.index)
@@ -268,9 +261,9 @@ export class History {
   public remove(node: HistoryNode | HistoryNode[]) {
     this.finishAnimations()
 
-    const nodes = new Set(this.getNodesTree(node))
+    const nodes = new Set(this.snapshots.getNodesTree(node))
 
-    nodes.forEach(node => this.snapshots.delete(node))
+    this.snapshots.remove(nodes)
 
     const list = this.list.map(({ states }) => ({
       states: states.filter(({ node }) => !nodes.has(node))
@@ -314,149 +307,6 @@ export class History {
   }
 
   /**
-   * Returns the nodes of the open action that have been changed
-   */
-  private getChanges(): HistoryState[] {
-    const changes: HistoryState[] = []
-
-    this.snapshots.forEach((before, node) => {
-      const after = this.getSnapshot(node)
-
-      const keys = Object.keys({
-        ...before.attributes,
-        ...after.attributes
-      }).filter(
-        key => !this.isEqual(before.attributes[key], after.attributes[key])
-      )
-
-      if (
-        keys.length === 0 &&
-        before.parent === after.parent &&
-        before.previous === after.previous
-      ) {
-        return
-      }
-
-      changes.push({
-        node,
-        before: { ...before, attributes: this.pick(before.attributes, keys) },
-        after: { ...after, attributes: this.pick(after.attributes, keys) }
-      })
-    })
-
-    return changes
-  }
-
-  /**
-   * Returns the current state of the given node
-   *
-   * @param node The node
-   */
-  private getSnapshot(node: HistoryNode): HistorySnapshot {
-    return {
-      attributes: this.pick(node.attrs, Object.keys(node.attrs)),
-      parent: node.getParent(),
-      previous: this.getPrevious(node),
-      index: node.zIndex()
-    }
-  }
-
-  /**
-   * Returns the sibling below the given node. The transformer and the other
-   * overlays are skipped because they move to the top on their own
-   *
-   * @param node The node
-   */
-  private getPrevious(node: HistoryNode): Konva.Node | null {
-    const siblings: Konva.Node[] = node.getParent()?.children ?? []
-    let index = node.zIndex() - 1
-
-    while (siblings[index]?.getAttr(NODE_OVERLAY_ATTRIBUTE)) {
-      index -= 1
-    }
-
-    return siblings[index] ?? null
-  }
-
-  /**
-   * Restores the given snapshots
-   *
-   * @param list The nodes with the snapshot to restore
-   */
-  private apply(list: { node: HistoryNode; snapshot: HistorySnapshot }[]) {
-    list.forEach(({ node, snapshot }) => {
-      this.restorePosition(node, snapshot)
-
-      node.setAttrs(
-        this.pick(snapshot.attributes, Object.keys(snapshot.attributes))
-      )
-
-      if ('filters' in snapshot.attributes && !node.filters()?.length) {
-        node.clearCache()
-      }
-    })
-
-    this.refreshCache(list.map(({ node }) => node))
-  }
-
-  /**
-   * Moves the node back to its parent and above its previous sibling
-   *
-   * @param node The node
-   * @param snapshot The snapshot of the node
-   */
-  private restorePosition(
-    node: HistoryNode,
-    { parent, previous }: HistorySnapshot
-  ) {
-    if (!parent) {
-      return
-    }
-
-    if (node.getParent() !== parent) {
-      node.moveTo(parent)
-    }
-
-    if (this.getPrevious(node) === previous) {
-      return
-    }
-
-    if (!previous) {
-      node.moveToBottom()
-      return
-    }
-
-    if (previous.getParent() === parent) {
-      node.zIndex(
-        previous.zIndex() + (previous.zIndex() < node.zIndex() ? 1 : 0)
-      )
-    }
-  }
-
-  /**
-   * Caches the changed nodes and their groups again, since Konva draws the
-   * filters once and keeps the result
-   *
-   * @param nodes The list of the changed nodes
-   */
-  private refreshCache(nodes: HistoryNode[]) {
-    const cached = new Set(
-      nodes.flatMap(node =>
-        node.findAncestors(
-          (node: Konva.Node) => node.isCached() || node.filters()?.length > 0,
-          true
-        )
-      )
-    )
-
-    cached.forEach(node => {
-      if (node.isVisible()) {
-        cacheNode(node)
-      }
-    })
-  }
-
-  /**
    * Creates the animations and records their result. The animations start
    * from the beginning after that
    *
@@ -493,55 +343,6 @@ export class History {
     this.tweens = []
 
     tweens.forEach(tween => tween.finish())
-  }
-
-  /**
-   * Returns the given nodes with the children of the groups
-   *
-   * @param node The node or nodes
-   */
-  private getNodesTree(node: HistoryNode | HistoryNode[]): HistoryNode[] {
-    const nodes = Array.isArray(node) ? node : [node]
-
-    return nodes.flatMap(node =>
-      node instanceof Konva.Group
-        ? [node, ...this.getNodesTree(node.getChildren())]
-        : [node]
-    )
-  }
-
-  /**
-   * Copies the given keys of the attributes. Lists are copied too, because
-   * they can be changed in place
-   *
-   * @param attributes The attributes of a node
-   * @param keys The list of keys
-   */
-  private pick(attributes: UnknownObject, keys: string[]): UnknownObject {
-    return Object.fromEntries(
-      keys.map(key => {
-        const value = attributes[key]
-
-        return [key, Array.isArray(value) ? [...value] : value]
-      })
-    )
-  }
-
-  /**
-   * Checks whether two attributes have the same value
-   *
-   * @param first The first value
-   * @param second The second value
-   */
-  private isEqual(first: unknown, second: unknown) {
-    if (!Array.isArray(first) || !Array.isArray(second)) {
-      return first === second
-    }
-
-    return (
-      first.length === second.length &&
-      first.every((value, index) => value === second[index])
-    )
   }
 
   /**
