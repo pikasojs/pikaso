@@ -242,6 +242,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   public async load(data: string) {
     this.reset()
     await this.import.json(JSON.parse(data))
+    this.history.clear()
   }
 
   /**

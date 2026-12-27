@@ -44,23 +44,20 @@ export class Flip {
       shapes ?? [...this.board.activeShapes, this.board.background.image]
     ).filter(shape => !shape.hasGroup())
 
-    this.board.history.create(
-      this.board.layer,
-      list.map(shape => shape.node)
-    )
+    const nodes = list.map(shape => shape.node)
 
-    list.forEach(shape => {
-      const node = shape.node
+    this.board.history.create(nodes, () => {
+      nodes.forEach(node => {
+        const rect = node.getClientRect()
 
-      const rect = node.getClientRect()
+        node.scaleX(node.scaleX() * -1)
 
-      node.scaleX(node.scaleX() * -1)
+        const newRect = node.getClientRect()
 
-      const newRect = node.getClientRect()
-
-      node.setAttrs({
-        x: node.x() + (rect.x - newRect.x),
-        y: node.y() + (rect.y - newRect.y)
+        node.setAttrs({
+          x: node.x() + (rect.x - newRect.x),
+          y: node.y() + (rect.y - newRect.y)
+        })
       })
     })
 
@@ -79,23 +76,20 @@ export class Flip {
       shapes ?? [...this.board.activeShapes, this.board.background.image]
     ).filter(shape => !shape.hasGroup())
 
-    this.board.history.create(
-      this.board.layer,
-      list.map(shape => shape.node)
-    )
+    const nodes = list.map(shape => shape.node)
 
-    list.forEach(shape => {
-      const node = shape.node
+    this.board.history.create(nodes, () => {
+      nodes.forEach(node => {
+        const rect = node.getClientRect()
 
-      const rect = node.getClientRect()
+        node.scaleY(node.scaleY() * -1)
 
-      node.scaleY(node.scaleY() * -1)
+        const newRect = node.getClientRect()
 
-      const newRect = node.getClientRect()
-
-      node.setAttrs({
-        x: node.x() + (rect.x - newRect.x),
-        y: node.y() + (rect.y - newRect.y)
+        node.setAttrs({
+          x: node.x() + (rect.x - newRect.x),
+          y: node.y() + (rect.y - newRect.y)
+        })
       })
     })
 

@@ -45,11 +45,6 @@ export class Rotation {
    * ```
    */
   public transform(theta: number) {
-    this.board.history.create(this.board.stage, [
-      this.board.stage,
-      ...this.board.getNodes()
-    ])
-
     const radian = convertDegreeToRadian(Number(theta))
 
     const { width, height } = this.board.getDimensions()
@@ -74,56 +69,60 @@ export class Rotation {
       radian
     )
 
-    this.board.stage.setAttrs({
-      width: stageWidth,
-      height: stageHeight
-    })
+    const nodes = [this.board.stage, ...this.board.getNodes()]
 
-    const backgroundShapes = [
-      this.board.background.image,
-      this.board.background.overlay
-    ].filter(shape => shape.isSelectable === false)
-
-    backgroundShapes.forEach((shape: ImageModel | RectModel) => {
-      const node = shape.node
-
-      node.scale({
-        x: stageScale,
-        y: stageScale
+    this.board.history.create(nodes, () => {
+      this.board.stage.setAttrs({
+        width: stageWidth,
+        height: stageHeight
       })
-      node.rotation(Number(theta))
-      node.x(stageWidth / 2 - center.x)
-      node.y(stageHeight / 2 - center.y)
-    })
 
-    this.board.activeShapes.forEach(shape => {
-      if (shape.hasGroup()) {
-        return
-      }
+      const backgroundShapes = [
+        this.board.background.image,
+        this.board.background.overlay
+      ].filter(shape => shape.isSelectable === false)
 
-      const scaleX = shape.node.attrs.originalScaleX ?? shape.node.scaleX()
-      const scaleY = shape.node.attrs.originalScaleY ?? shape.node.scaleY()
-      const x = shape.node.attrs.originalX ?? shape.node.x()
-      const y = shape.node.attrs.originalY ?? shape.node.y()
+      backgroundShapes.forEach((shape: ImageModel | RectModel) => {
+        const node = shape.node
 
-      const center = getRotatedPoint(
-        {
-          x,
-          y
-        },
-        convertDegreeToRadian(theta)
-      )
+        node.scale({
+          x: stageScale,
+          y: stageScale
+        })
+        node.rotation(Number(theta))
+        node.x(stageWidth / 2 - center.x)
+        node.y(stageHeight / 2 - center.y)
+      })
 
-      shape.node.setAttrs({
-        originalX: x,
-        originalY: y,
-        originalScaleX: scaleX,
-        originalScaleY: scaleY,
-        rotation: Number(theta),
-        x: center.x * stageScale + this.board.background.getPosition().x,
-        y: center.y * stageScale + this.board.background.getPosition().y,
-        scaleX: scaleX * stageScale,
-        scaleY: scaleY * stageScale
+      this.board.activeShapes.forEach(shape => {
+        if (shape.hasGroup()) {
+          return
+        }
+
+        const scaleX = shape.node.attrs.originalScaleX ?? shape.node.scaleX()
+        const scaleY = shape.node.attrs.originalScaleY ?? shape.node.scaleY()
+        const x = shape.node.attrs.originalX ?? shape.node.x()
+        const y = shape.node.attrs.originalY ?? shape.node.y()
+
+        const center = getRotatedPoint(
+          {
+            x,
+            y
+          },
+          convertDegreeToRadian(theta)
+        )
+
+        shape.node.setAttrs({
+          originalX: x,
+          originalY: y,
+          originalScaleX: scaleX,
+          originalScaleY: scaleY,
+          rotation: Number(theta),
+          x: center.x * stageScale + this.board.background.getPosition().x,
+          y: center.y * stageScale + this.board.background.getPosition().y,
+          scaleX: scaleX * stageScale,
+          scaleY: scaleY * stageScale
+        })
       })
     })
 
@@ -145,16 +144,18 @@ export class Rotation {
    * ```
    */
   public straighten(theta: number) {
-    this.board.background.nodes.forEach((node: Konva.Shape) => {
-      rotateAroundCenter(node, theta)
-    })
+    this.board.history.create(this.board.getNodes(), () => {
+      this.board.background.nodes.forEach((node: Konva.Shape) => {
+        rotateAroundCenter(node, theta)
+      })
 
-    this.board.activeShapes.forEach(shape => {
-      if (shape.hasGroup()) {
-        return
-      }
+      this.board.activeShapes.forEach(shape => {
+        if (shape.hasGroup()) {
+          return
+        }
 
-      shape.rotate(theta)
+        shape.rotate(theta)
+      })
     })
 
     this.board.events.emit('rotation:straighten')

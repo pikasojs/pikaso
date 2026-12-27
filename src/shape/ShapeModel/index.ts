@@ -3,12 +3,13 @@ import Konva from 'konva'
 import { Board } from '../../Board'
 import { Filter } from '../../Filter'
 import { Flip } from '../../Flip'
-import { NODE_GROUP_ATTRIBUTE } from '../../constants'
+import { NODE_DELETED_ATTRIBUTE, NODE_FILTERS_ATTRIBUTE } from '../../constants'
 
 import type {
   Filters,
   ShapeConfig,
   FilterFunctions,
+  HistoryAnimation,
   Nullable
 } from '../../types'
 
@@ -42,19 +43,9 @@ export abstract class ShapeModel<
   private readonly filter: Filter
 
   /**
-   * Represents whether the shape is deleted or not
-   */
-  private deleted: boolean = false
-
-  /**
    * Represents whether the shape is selectable or not
    */
   private selectable: boolean = false
-
-  /**
-   * Represents list of the shape's filters
-   */
-  private filtersList: Filters[] = []
 
   /**
    * Creates a new shape
@@ -81,29 +72,26 @@ export abstract class ShapeModel<
       ...config
     }
 
-    if (this.config.history) {
-      this.board.history.create(this.board.layer, [], {
-        undo: () => this.delete(),
-        redo: () => this.undelete()
-      })
-    }
-
-    if (this.config.internal === false) {
-      this.board.addShape(this)
-    }
-
-    this.board.events.emit('shape:create', {
-      shapes: [this]
-    })
-
     if (this.selectable) {
       this.node.draggable(true)
     }
 
     this.board.layer.add(this.node)
 
+    if (this.config.internal === false) {
+      this.board.addShape(this)
+    }
+
+    if (this.config.history) {
+      this.recordInsertion()
+    }
+
     // register shape events
     this.registerEvents()
+
+    this.board.events.emit('shape:create', {
+      shapes: [this]
+    })
   }
 
   /**
@@ -116,8 +104,8 @@ export abstract class ShapeModel<
   /**
    * Returns whether the shape is deleted or not
    */
-  public get isDeleted() {
-    return this.deleted
+  public get isDeleted(): boolean {
+    return (this.node as Konva.Node).getAttr(NODE_DELETED_ATTRIBUTE) === true
   }
 
   /**
@@ -142,10 +130,12 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Returns group id of the shape
+   * Returns group name of the shape
    */
   public get group(): Nullable<string> {
-    return (this.node as Konva.Node).getAttr(NODE_GROUP_ATTRIBUTE)
+    const parent = this.node.getParent()
+
+    return parent instanceof Konva.Group ? parent.name() : null
   }
 
   /**
@@ -159,7 +149,7 @@ export abstract class ShapeModel<
    * Returns a list of the shape's filters
    */
   public get filters(): Filters[] {
-    return this.filtersList
+    return (this.node as Konva.Node).getAttr(NODE_FILTERS_ATTRIBUTE) ?? []
   }
 
   /**
@@ -193,13 +183,15 @@ export abstract class ShapeModel<
    * Adds the shape to the given group name
    */
   public set group(name: Nullable<string>) {
-    if (this.group && name !== this.group) {
-      this.board.groups.detach([this], this.group)
-    }
+    this.board.history.create(this.node, () => {
+      if (this.group && name !== this.group) {
+        this.board.groups.detach([this], this.group)
+      }
 
-    if (name && name.length > 0) {
-      this.board.groups.attach([this], name)
-    }
+      if (name && name.length > 0) {
+        this.board.groups.attach([this], name)
+      }
+    })
   }
 
   /**
@@ -244,11 +236,6 @@ export abstract class ShapeModel<
    */
   public addFilter(filter: Filters | Filters[]) {
     this.filter.apply([this], filter)
-
-    this.filtersList = [
-      ...this.getFiltersDiff(filter),
-      ...(Array.isArray(filter) ? filter : [filter])
-    ]
   }
 
   /**
@@ -258,8 +245,6 @@ export abstract class ShapeModel<
    */
   public removeFilter(filter: FilterFunctions | FilterFunctions[]) {
     this.filter.remove([this], filter)
-
-    this.filtersList = this.getFiltersDiff(filter)
   }
 
   /**
@@ -268,18 +253,18 @@ export abstract class ShapeModel<
    * This action can undo with [[ShapeModel.undelete]] method
    */
   public delete() {
-    if (this.deleted) {
+    if (this.isDeleted) {
       return
     }
 
     this.deselect()
-    this.node.hide()
 
-    if (!this.node.isCached && this.node.width() && this.node.height()) {
-      this.node.cache()
-    }
-
-    this.deleted = true
+    this.board.history.create(this.node, () => {
+      this.node.setAttrs({
+        visible: false,
+        [NODE_DELETED_ATTRIBUTE]: true
+      })
+    })
 
     this.board.events.emit('shape:delete', {
       shapes: [this]
@@ -290,17 +275,16 @@ export abstract class ShapeModel<
    * Undeletes a deleted shape
    */
   public undelete() {
-    if (!this.deleted) {
+    if (!this.isDeleted) {
       return
     }
 
-    this.node.show()
-
-    if (this.node.isCached()) {
-      this.node.clearCache()
-    }
-
-    this.deleted = false
+    this.board.history.create(this.node, () => {
+      this.node.setAttrs({
+        visible: true,
+        [NODE_DELETED_ATTRIBUTE]: undefined
+      })
+    })
 
     this.board.events.emit('shape:undelete', {
       shapes: [this]
@@ -308,16 +292,15 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Destroys a deleted shape
+   * Destroys the shape. Undoing this action is not possible
    */
   public destroy() {
+    this.deselect()
+
+    this.board.history.remove(this.node)
+    this.board.removeShape(this)
+
     this.node.destroy()
-
-    const shapes = this.board.activeShapes.filter(
-      shape => shape.node !== this.node
-    )
-
-    this.board.setShapes(shapes)
 
     this.board.events.emit('shape:destroy', {
       shapes: [this]
@@ -330,7 +313,7 @@ export abstract class ShapeModel<
    * @param theta The rotation angle
    */
   public rotate(theta: number) {
-    this.node.rotation(theta)
+    this.board.history.create(this.node, () => this.node.rotation(theta))
 
     this.board.events.emit('shape:rotate', {
       shapes: [this]
@@ -406,23 +389,17 @@ export abstract class ShapeModel<
    * @param attributes The list of attributes
    */
   public update(attributes: Partial<P>) {
-    this.board.history.create(this.board.layer, this.node)
-    this.node.setAttrs(attributes)
+    this.board.history.create(this.node, () => this.node.setAttrs(attributes))
   }
 
   /**
    * Updates attributes of the shape with animation effect
    *
    * @param attributes The list of attributes
+   * @returns A promise that resolves when the animation finishes
    */
-  public to(
-    attributes: Partial<P> & { duration: number } & Partial<{
-        onUpdate: () => void
-        onFinish: () => void
-      }>
-  ) {
-    this.board.history.create(this.board.layer, this.node)
-    this.node.to(attributes)
+  public to(attributes: Partial<P> & HistoryAnimation) {
+    return this.board.history.animate([this.node], () => attributes)
   }
 
   /**
@@ -449,6 +426,8 @@ export abstract class ShapeModel<
      * dragging start event
      */
     this.node.addEventListener('dragstart', () => {
+      this.board.history.begin(this.node)
+
       if (this.selectable === false || this.board.selection.isDisabled) {
         this.node.stopDrag()
       }
@@ -462,41 +441,28 @@ export abstract class ShapeModel<
         originalX: undefined,
         originalY: undefined
       })
-    })
 
-    /**
-     * resets scaleX and scaleX that has been set by [[Rotation]]
-     */
-    this.node.addEventListener('transformend', () => {
-      this.node.setAttrs({
-        originalScaleX: undefined,
-        originalScaleY: undefined
-      })
+      this.board.history.end()
     })
   }
 
   /**
-   * Calculates the list of filters based on the previous filters and the new filters
-   *
-   * @param filter The list of filters
-   * @returns The new list of filters
+   * Records the insertion as a step that brings the shape back from the
+   * deleted state
    */
-  private getFiltersDiff(filter: FilterFunctions | FilterFunctions[]) {
-    const filters = Array.isArray(filter) ? filter : [filter]
+  private recordInsertion() {
+    const visible = this.node.visible()
 
-    return this.filters.filter(
-      search =>
-        !filters.find(item => {
-          if ('name' in search && 'name' in item) {
-            return item.name === search.name
-          }
+    this.node.setAttrs({
+      visible: false,
+      [NODE_DELETED_ATTRIBUTE]: true
+    })
 
-          if ('customFn' in search && 'customFn' in item) {
-            return search.customFn === item.customFn
-          }
-
-          return false
-        })
-    )
+    this.board.history.create(this.node, () => {
+      this.node.setAttrs({
+        visible,
+        [NODE_DELETED_ATTRIBUTE]: undefined
+      })
+    })
   }
 }

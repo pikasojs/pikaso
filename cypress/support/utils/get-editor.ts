@@ -9,7 +9,7 @@ export function getEditor() {
       overflow: 'hidden'
     })
 
-    let element = document.getElementById('frame')
+    let element = doc.getElementById('frame')
 
     if (!element) {
       element = doc.createElement('div')

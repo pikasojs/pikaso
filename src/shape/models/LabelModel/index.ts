@@ -61,7 +61,9 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    * @override
    */
   public rotate(theta: number) {
-    rotateAroundCenter(this.node, theta)
+    this.board.history.create(this.node, () =>
+      rotateAroundCenter(this.node, theta)
+    )
 
     this.board.events.emit('shape:rotate', {
       shapes: [this]
@@ -74,8 +76,9 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    * @param attributes The list of attributes
    */
   public updateTag(attributes: Partial<Konva.TagConfig>) {
-    this.board.history.create(this.board.layer, this.tagNode)
-    this.tagNode.setAttrs(attributes)
+    this.board.history.create(this.tagNode, () =>
+      this.tagNode.setAttrs(attributes)
+    )
   }
 
   /**
@@ -84,8 +87,9 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    * @param attributes The list of attributes
    */
   public updateText(attributes: Partial<Konva.TextConfig>) {
-    this.board.history.create(this.board.layer, this.textNode)
-    this.textNode.setAttrs(attributes)
+    this.board.history.create(this.textNode, () =>
+      this.textNode.setAttrs(attributes)
+    )
 
     this.updateTransformer()
   }
@@ -127,7 +131,6 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
     this.board.setActiveDrawing(DrawType.Text)
 
     const position = e.target.absolutePosition()
-    const textBeforeEdit = this.textNode.getAttr('text') ?? ''
 
     // hide node
     this.node.hide()
@@ -184,21 +187,15 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
 
       const newText = convertHtmlToText((<HTMLSpanElement>e.target).innerHTML)
 
-      if (newText !== textBeforeEdit) {
-        this.board.history.create(this.board.layer, [], {
-          undo: () => this.changeText(textBeforeEdit),
-          redo: () => this.changeText(newText)
-        })
-      }
-
-      // update label's text
-      this.textNode.setText(newText)
-
       this.node.show()
       this.node.setAttrs({
         draggable: this.board.settings.selection?.interactive,
         width: this.textNode.width()
       })
+
+      if (newText !== this.textNode.text()) {
+        this.changeText(newText)
+      }
 
       // select node
       this.board.selection.add(this)
@@ -211,8 +208,14 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    * @param value The text value
    */
   private changeText(value: string) {
-    this.textNode.setAttrs({
-      text: value
+    this.board.history.create(this.node, () => {
+      this.textNode.setAttrs({
+        text: value
+      })
+
+      this.node.setAttrs({
+        width: this.textNode.width()
+      })
     })
 
     this.updateTransformer()

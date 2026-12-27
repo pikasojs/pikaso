@@ -1,17 +1,24 @@
 import Konva from 'konva'
 
-import { UnknownObject } from './common'
+import type { Nullable, UnknownObject } from './common'
 
 export type HistoryNode = Konva.Stage | Konva.Layer | Konva.Shape | Konva.Group
-export type HistoryNodeWithChildren = Konva.Stage | Konva.Layer | Konva.Group
-export type HistoryHookFunction = (states: HistoryState[]) => void
-export interface HistoryState {
-  nodes: HistoryNode[]
-  snapshots: UnknownObject[]
+
+export interface HistorySnapshot {
+  attributes: UnknownObject
+  parent: Nullable<Konva.Container>
+  previous: Nullable<Konva.Node>
+  index: number
 }
 
-export interface HistoryHooks {
-  undo?: HistoryHookFunction
-  redo?: HistoryHookFunction
-  execute?: HistoryHookFunction
+export interface HistoryState {
+  node: HistoryNode
+  before: HistorySnapshot
+  after: HistorySnapshot
 }
+
+export interface HistoryStep {
+  states: HistoryState[]
+}
+
+export type HistoryAnimation = Omit<Konva.TweenConfig, 'node'>

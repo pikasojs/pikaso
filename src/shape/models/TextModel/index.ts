@@ -16,7 +16,9 @@ export class TextModel extends ShapeModel<Konva.Text, Konva.TextConfig> {
    * @override
    */
   public rotate(theta: number) {
-    rotateAroundCenter(this.node, theta)
+    this.board.history.create(this.node, () =>
+      rotateAroundCenter(this.node, theta)
+    )
 
     this.board.events.emit('shape:rotate', {
       shapes: [this]

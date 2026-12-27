@@ -2,6 +2,7 @@ import Konva from 'konva'
 
 import { Board } from '../Board'
 import { defaultTransformerSettings } from '../defaultSettings'
+import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
 import { Dimensions, Nullable, Point } from '../types'
 
 /**
@@ -38,7 +39,9 @@ export class Tag {
   constructor(board: Board, defaultVisible = false) {
     this.board = board
 
-    this.node = new Konva.Label()
+    this.node = new Konva.Label({
+      [NODE_OVERLAY_ATTRIBUTE]: true
+    })
     this.backgroundNode = new Konva.Tag(
       this.board.settings.measurement?.background
     )

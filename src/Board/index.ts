@@ -10,8 +10,9 @@ import { Background } from '../Background'
 import { ShapeModel } from '../shape/ShapeModel'
 
 import { isBrowser } from '../utils/detect-environment'
+import { emitHistoryChanges } from '../utils/emit-history-changes'
 
-import type { Settings } from '../types'
+import type { HistoryStep, Settings } from '../types'
 
 /**
  * Board class create and controls the main canvas
@@ -174,6 +175,13 @@ export class Board {
     this.groups = new Groups(this)
 
     this.container = this.settings.container
+
+    this.events.on('history:undo', () =>
+      this.onHistoryChange(this.history.getList()[this.history.getStep() + 1])
+    )
+    this.events.on('history:redo', () =>
+      this.onHistoryChange(this.history.getList()[this.history.getStep()])
+    )
   }
 
   /**
@@ -331,13 +339,24 @@ export class Board {
    * Deletes all removed shapes in order to free up memory
    */
   public gc() {
-    this.shapesList = this.shapesList.filter(shape => {
-      if (shape.isDeleted) {
-        shape.node.destroy()
-        return false
-      }
+    const shapes = this.shapesList.filter(shape => shape.isDeleted)
 
-      return true
-    })
+    this.history.remove(shapes.map(shape => shape.node))
+    this.shapesList = this.shapesList.filter(shape => !shape.isDeleted)
+
+    shapes.forEach(shape => shape.node.destroy())
+  }
+
+  /**
+   * Updates the selection and emits the events of an undone or redone step
+   *
+   * @param step The [[HistoryStep]]
+   */
+  private onHistoryChange({ states }: HistoryStep) {
+    if (this.selection.isVisible) {
+      this.selection.reselect()
+    }
+
+    emitHistoryChanges(this, states)
   }
 }

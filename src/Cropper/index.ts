@@ -15,7 +15,13 @@ import { FlexibleRectangleCropper } from './FlexibleRectangleCropper'
 import { defaultSettings } from '../defaultSettings'
 import { isBrowser } from '../utils/detect-environment'
 
-import type { CropOptions, CropperOptions, Dimensions, Point } from '../types'
+import type {
+  CropOptions,
+  CropperOptions,
+  Dimensions,
+  Nullable,
+  Point
+} from '../types'
 
 type FixedCropper = FixedCircularCropper | FixedRectangleCropper
 type FlexibleCropper = FlexibleCircularCropper | FlexibleRectangleCropper
@@ -200,109 +206,57 @@ export class Cropper {
       return null
     }
 
-    this.board.history.create(this.board.stage, [
-      this.board.stage,
-      ...(this.board.layer.children || [])
-    ])
-
-    const isTransformerVisible = this.board.selection.isVisible
-
     this.stop()
 
-    const stage = this.board.stage
+    const { stage, background } = this.board
+    const angle = convertDegreeToRadian(stage.rotation())
+    const { x, y, scaleX, scaleY } = {
+      ...stage.position(),
+      scaleX: stage.scaleX(),
+      scaleY: stage.scaleY()
+    }
 
     const ratio = Math.min(
       stage.width() / rect.width,
       stage.height() / rect.height
     )
 
-    stage.setAttrs({
-      scale: {
-        x: ratio * stage.scaleX(),
-        y: ratio * stage.scaleY()
-      },
+    const size = {
       width: rect.width * ratio,
-      height: rect.height * ratio,
-      x: -rect.x * ratio + stage.x() * ratio,
-      y: -rect.y * ratio + stage.y() * ratio,
-      rotation: stage.rotation()
-    })
+      height: rect.height * ratio
+    }
 
-    this.board.background.overlay.hide()
-
-    isTransformerVisible && this.board.selection.transformer.hide()
-
-    this.board.activeShapes.forEach(shape => {
-      if (shape.hasGroup()) {
-        return
-      }
-
-      shape.node.hide()
-    })
-
-    // create a snapshot from background image
-    const snapshot = await createImageFromUrl(
-      this.board.stage.toDataURL({
-        pixelRatio: 1
-      })
-    )
-
-    this.board.background.nodes.forEach(node => {
-      ;(node as Konva.Node).setAttrs({
-        width: snapshot.width(),
-        height: snapshot.height(),
-        rotation: 0,
-        x: 0,
-        y: 0,
-        scale: {
-          x: 1,
-          y: 1
-        }
-      })
-    })
-
-    this.board.background.image.node.setAttrs({
-      image: snapshot.image()
-    })
-
-    this.board.shapes.forEach(shape => {
-      if (shape.isDeleted || shape.hasGroup()) {
-        return
-      }
-
-      const node = shape.node
-
-      const center = getRotatedPoint(
-        {
-          x: node.x(),
-          y: node.y()
-        },
-        convertDegreeToRadian(stage.rotation())
-      )
-
-      node
-        .setAttrs({
-          rotation: node.rotation(),
-          x: center.x * stage.scaleX() + stage.x(),
-          y: center.y * stage.scaleY() + stage.y(),
-          scaleX: node.scaleX() * stage.scaleX(),
-          scaleY: node.scaleY() * stage.scaleY()
-        })
-        .show()
-    })
-
-    this.board.background.overlay.show()
-    isTransformerVisible && this.board.selection.transformer.show()
-
-    stage.setAttrs({
-      rotation: 0,
+    const reset = {
+      x: 0,
+      y: 0,
       scaleX: 1,
       scaleY: 1,
-      x: 0,
-      y: 0
-    })
+      rotation: 0
+    }
 
-    stage.batchDraw()
+    const image =
+      this.getCropArea(rect) ?? (await this.createSnapshot(rect, ratio))
+
+    this.board.history.create([stage, ...this.board.getNodes()], () => {
+      stage.setAttrs({ ...size, ...reset })
+      background.nodes.forEach((node: Konva.Node) =>
+        node.setAttrs({ ...size, ...reset })
+      )
+      ;(background.image.node as Konva.Node).setAttrs(image)
+
+      this.board.shapes
+        .filter(shape => !shape.hasGroup())
+        .forEach(({ node }) => {
+          const center = getRotatedPoint(node.position(), angle)
+
+          node.setAttrs({
+            x: (center.x * scaleX + x - rect.x) * ratio,
+            y: (center.y * scaleY + y - rect.y) * ratio,
+            scaleX: node.scaleX() * scaleX * ratio,
+            scaleY: node.scaleY() * scaleY * ratio
+          })
+        })
+    })
 
     this.board.events.emit('crop', {
       data: {
@@ -312,5 +266,107 @@ export class Cropper {
     })
 
     return rect
+  }
+
+  /**
+   * Returns the attributes of the background image that show the given area.
+   * The original image is kept and only the area is stored
+   *
+   * @param rect The area to crop
+   * @returns `null` when the image is rotated or flipped, because it has to be
+   * drawn again
+   */
+  private getCropArea(
+    rect: Point & Dimensions
+  ): Nullable<Partial<Konva.ImageConfig>> {
+    const { stage } = this.board
+    const { node } = this.board.background.image
+
+    if (!node.image()) {
+      return {}
+    }
+
+    const { crop, density } = this.getImageSource()
+
+    if (
+      stage.rotation() !== 0 ||
+      node.rotation() !== 0 ||
+      density.x < 0 ||
+      density.y < 0
+    ) {
+      return null
+    }
+
+    const position = node.getAbsolutePosition()
+
+    return {
+      crop: {
+        x: crop.x + (rect.x - position.x) * density.x,
+        y: crop.y + (rect.y - position.y) * density.y,
+        width: rect.width * density.x,
+        height: rect.height * density.y
+      }
+    }
+  }
+
+  /**
+   * Draws the given area of the background image as a new image. The filters
+   * are left out because they stay on the cropped image
+   *
+   * @param rect The area to draw
+   * @param ratio The scale of the area on the cropped board
+   */
+  private async createSnapshot(
+    rect: Point & Dimensions,
+    ratio: number
+  ): Promise<Partial<Konva.ImageConfig>> {
+    const { node } = this.board.background.image
+    const { density } = this.getImageSource()
+    const isCached = node.isCached()
+
+    if (isCached) {
+      node.clearCache()
+    }
+
+    const url = node.toDataURL({
+      ...rect,
+      pixelRatio: Math.max(ratio, Math.abs(density.x), Math.abs(density.y))
+    })
+
+    if (isCached) {
+      node.cache()
+    }
+
+    const snapshot = await createImageFromUrl(url)
+
+    return {
+      image: snapshot.image(),
+      crop: undefined
+    }
+  }
+
+  /**
+   * Returns the visible area of the background image in its own pixels, and
+   * the number of these pixels in one pixel of the board
+   */
+  private getImageSource() {
+    const { stage } = this.board
+    const { node } = this.board.background.image
+    const image = node.image() as HTMLImageElement
+
+    const crop = {
+      x: node.cropX() ?? 0,
+      y: node.cropY() ?? 0,
+      width: node.cropWidth() || image.naturalWidth || image.width,
+      height: node.cropHeight() || image.naturalHeight || image.height
+    }
+
+    return {
+      crop,
+      density: {
+        x: crop.width / (node.width() * node.scaleX() * stage.scaleX()),
+        y: crop.height / (node.height() * node.scaleY() * stage.scaleY())
+      }
+    }
   }
 }

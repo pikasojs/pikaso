@@ -61,7 +61,11 @@ export { mergeSettings } from './utils/merge-settings'
 export { rotateAroundCenter } from './utils/rotate-around-center'
 export { omit } from './utils/omit'
 
-export { NODE_GROUP_ATTRIBUTE } from './constants'
+export {
+  NODE_DELETED_ATTRIBUTE,
+  NODE_FILTERS_ATTRIBUTE,
+  NODE_OVERLAY_ATTRIBUTE
+} from './constants'
 
 export { defaultSettings, defaultTransformerSettings } from './defaultSettings'
 

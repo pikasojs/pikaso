@@ -26,6 +26,7 @@ export declare type EventListenerNames =
   | 'label:update-text'
   | 'flip:x'
   | 'flip:y'
+  | 'history:create'
   | 'history:undo'
   | 'history:redo'
   | 'history:reset'

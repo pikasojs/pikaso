@@ -2,8 +2,9 @@ import Konva from 'konva'
 
 import { Board } from '../Board'
 import { ShapeModel } from '../shape/ShapeModel'
+import { NODE_FILTERS_ATTRIBUTE } from '../constants'
 
-import type { FilterFunctions, Filters, HistoryState } from '../types'
+import type { FilterFunctions, Filters } from '../types'
 
 export class Filter {
   /**
@@ -105,33 +106,36 @@ export class Filter {
    * @param filters The list of given [[Filters | Filter]]
    */
   public apply(shapes: ShapeModel[], filters: Filters | Filters[]) {
+    const list = Array.isArray(filters) ? filters : [filters]
+
     this.board.history.create(
-      this.board.layer,
       shapes.map(shape => shape.node),
-      {
-        undo: (states: HistoryState[]) => this.clearCache(states),
-        redo: (states: HistoryState[]) => this.addCache(states)
+      () => {
+        shapes.forEach(shape => {
+          shape.node.cache()
+
+          list.forEach(filter => {
+            if ('options' in filter) {
+              shape.node.setAttrs(filter.options)
+            }
+
+            const nodeFilters = shape.node.filters() || []
+            const filterFn = this.getFilterFunction(filter)
+
+            if (nodeFilters.includes(filterFn) === false) {
+              shape.node.filters([...nodeFilters, filterFn])
+            }
+          })
+
+          shape.node.setAttrs({
+            [NODE_FILTERS_ATTRIBUTE]: [
+              ...this.getFiltersDiff(shape, list),
+              ...list
+            ]
+          })
+        })
       }
     )
-
-    shapes.forEach(shape => {
-      shape.node.cache()
-
-      const list = Array.isArray(filters) ? filters : [filters]
-
-      list.forEach(filter => {
-        if ('options' in filter) {
-          shape.node.setAttrs(filter.options)
-        }
-
-        const nodeFilters = shape.node.filters() || []
-        const filterFn = this.getFilterFunction(filter)
-
-        if (nodeFilters.includes(filterFn) === false) {
-          shape.node.filters([...nodeFilters, filterFn])
-        }
-      })
-    })
 
     this.board.events.emit('filter:add', {
       shapes,
@@ -151,34 +155,32 @@ export class Filter {
     shapes: ShapeModel[],
     filters: FilterFunctions | FilterFunctions[]
   ) {
+    const list = Array.isArray(filters) ? filters : [filters]
+    const functions = list.map(this.getFilterFunction)
+
     this.board.history.create(
-      this.board.layer,
       shapes.map(shape => shape.node),
-      {
-        undo: (states: HistoryState[]) => this.addCache(states),
-        redo: (states: HistoryState[]) => this.clearCache(states)
+      () => {
+        shapes.forEach(shape => {
+          if (!shape.node.filters()) {
+            return
+          }
+
+          const nextFilters = shape.node
+            .filters()
+            .filter(filter => !functions.includes(filter))
+
+          if (nextFilters.length === 0) {
+            shape.node.clearCache()
+          }
+
+          shape.node.filters(nextFilters)
+          shape.node.setAttrs({
+            [NODE_FILTERS_ATTRIBUTE]: this.getFiltersDiff(shape, list)
+          })
+        })
       }
     )
-
-    shapes.forEach(shape => {
-      if (!shape.node.filters()) {
-        return
-      }
-
-      const list = Array.isArray(filters)
-        ? filters.map(this.getFilterFunction)
-        : [this.getFilterFunction(filters)]
-
-      const nextFilters = shape.node
-        .filters()
-        .filter(filter => !list.includes(filter))
-
-      if (nextFilters.length === 0) {
-        shape.node.clearCache()
-      }
-
-      shape.node.filters(nextFilters)
-    })
 
     this.board.events.emit('filter:remove', {
       shapes,
@@ -189,44 +191,26 @@ export class Filter {
   }
 
   /**
-   * Caches the state
+   * Returns the filters of the shape without the given filters
    *
-   * The main purpose of this function is make the filters working
-   * with Konva library. basically when an Undo happens the [[History]]
-   * component tries to apply previous attributes but it doesn't know
-   * about methods. so this function does the job
-   *
-   * @param states The history state
+   * @param shape The [[ShapeModel | Shape]]
+   * @param filters The list of filters
    */
-  private addCache(states: HistoryState[]) {
-    states.forEach(({ nodes }) =>
-      nodes.forEach(node => {
-        if (!node.isCached() && node.filters()?.length) {
-          node.cache()
-        }
-      })
+  private getFiltersDiff(shape: ShapeModel, filters: FilterFunctions[]) {
+    return shape.filters.filter(
+      search =>
+        !filters.find(item => {
+          if ('name' in search && 'name' in item) {
+            return item.name === search.name
+          }
+
+          if ('customFn' in search && 'customFn' in item) {
+            return search.customFn === item.customFn
+          }
+
+          return false
+        })
     )
-
-    this.board.selection.reselect()
-  }
-
-  /**
-   * Removes the cache of the states
-   *
-   * @see [[Filter.addCache]]
-   *
-   * @param states The history state
-   */
-  private clearCache(states: HistoryState[]) {
-    states.forEach(({ nodes }) =>
-      nodes.forEach(node => {
-        if (node.isCached() && !node.filters()?.length) {
-          node.clearCache()
-        }
-      })
-    )
-
-    this.board.selection.reselect()
   }
 
   /**

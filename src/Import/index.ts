@@ -5,7 +5,7 @@ import { omit } from '../utils/omit'
 import { Board } from '../Board'
 import { ShapeModel } from '../shape/ShapeModel'
 
-import type { JsonData, BaseShapes } from '../types'
+import type { JsonData, BaseShapes, Nullable } from '../types'
 
 /**
  * @internal
@@ -120,7 +120,7 @@ export class Import {
         }
 
         if (instance) {
-          instance.group = json.group
+          this.attach(instance, json.group)
           instance.node.zIndex(json.zIndex ?? 0)
         }
 
@@ -140,5 +140,23 @@ export class Import {
         }
       })
     )
+  }
+
+  /**
+   * Adds the shape to its group. The position of the shape is already relative
+   * to the group
+   *
+   * @param shape The [[ShapeModel | Shape]]
+   * @param groupName The group name
+   */
+  private attach(shape: ShapeModel, groupName?: Nullable<string>) {
+    if (!groupName) {
+      return
+    }
+
+    const { container } = this.board.groups.findOrCreate(groupName)
+
+    container.node.add(shape.node)
+    shape.node.draggable(false)
   }
 }

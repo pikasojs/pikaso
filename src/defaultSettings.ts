@@ -70,6 +70,7 @@ export const defaultSettings: Omit<Settings, 'container' | 'width' | 'height'> =
       }
     },
     history: {
+      limit: 100,
       keyboard: {
         enabled: true
       }

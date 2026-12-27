@@ -26,7 +26,7 @@ export declare interface JsonData {
     filters?: string[]
     children?: Omit<JsonData['shapes'], 'filters'>
     className: string
-    group: Nullable<string>
+    group?: Nullable<string>
     zIndex?: number
   }[]
 }

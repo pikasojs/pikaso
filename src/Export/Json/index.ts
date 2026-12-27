@@ -2,7 +2,7 @@ import Konva from 'konva'
 
 import { Board } from '../../Board'
 import { omit } from '../../utils/omit'
-import { NODE_GROUP_ATTRIBUTE } from '../../constants'
+import { NODE_DELETED_ATTRIBUTE, NODE_FILTERS_ATTRIBUTE } from '../../constants'
 
 import type { JsonData } from '../../types'
 
@@ -33,18 +33,18 @@ export class JsonExport {
     const shapes = this.board.activeShapes.map(shape => {
       return {
         ...this.nodeToObject(shape.node, []),
-        group: shape.group
+        group: shape.group ?? undefined
       }
     })
 
     const background = {
       image: {
         ...this.nodeToObject(this.board.background.image.node),
-        group: this.board.background.image.group
+        group: this.board.background.image.group ?? undefined
       },
       overlay: {
         ...this.nodeToObject(this.board.background.overlay.node),
-        group: this.board.background.overlay.group
+        group: this.board.background.overlay.group ?? undefined
       }
     }
 
@@ -92,7 +92,13 @@ export class JsonExport {
           {}
         )
       },
-      ['draggable', 'filters', NODE_GROUP_ATTRIBUTE, ...exclude]
+      [
+        'draggable',
+        'filters',
+        NODE_DELETED_ATTRIBUTE,
+        NODE_FILTERS_ATTRIBUTE,
+        ...exclude
+      ]
     )
 
     return {

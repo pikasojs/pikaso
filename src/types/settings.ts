@@ -41,6 +41,7 @@ export declare interface BaseSettings {
     zone: Konva.RectConfig
   }>
   history: Partial<{
+    limit: number
     keyboard: {
       enabled: boolean
     }

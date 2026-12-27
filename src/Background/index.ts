@@ -96,12 +96,6 @@ export class Background {
       size: 'resize'
     }
   ) {
-    this.board.history.create(this.board.layer, [
-      this.board.stage,
-      this.image.node,
-      this.overlay.node
-    ])
-
     const background = await createImageFromUrl(url)
 
     let width = background.width()
@@ -124,29 +118,32 @@ export class Background {
       height *= ratio
     }
 
-    if (options.size === 'resize') {
-      this.board.stage.setAttrs({
-        width,
-        height
-      })
-    }
-
     if (options.size === 'stretch') {
       width = this.board.stage.width()
       height = this.board.stage.height()
     }
 
-    this.image.node.setAttrs({
-      width,
-      height,
-      image: background.image(),
-      x: options.x ?? background.x(),
-      y: options.y ?? background.y()
-    })
+    this.board.history.create([this.board.stage, ...this.nodes], () => {
+      if (options.size === 'resize') {
+        this.board.stage.setAttrs({
+          width,
+          height
+        })
+      }
 
-    this.overlay.node.setAttrs({
-      width,
-      height
+      this.image.node.setAttrs({
+        width,
+        height,
+        image: background.image(),
+        crop: undefined,
+        x: options.x ?? background.x(),
+        y: options.y ?? background.y()
+      })
+
+      this.overlay.node.setAttrs({
+        width,
+        height
+      })
     })
   }
 
@@ -156,12 +153,12 @@ export class Background {
    * @param color The given color in Hex or RGB
    */
   public fill(color: string) {
-    this.board.history.create(this.board.layer, this.overlay.node)
-
-    this.overlay.node.setAttrs({
-      width: this.board.stage.width(),
-      height: this.board.stage.height(),
-      fill: color
+    this.board.history.create(this.overlay.node, () => {
+      this.overlay.node.setAttrs({
+        width: this.board.stage.width(),
+        height: this.board.stage.height(),
+        fill: color
+      })
     })
   }
 }

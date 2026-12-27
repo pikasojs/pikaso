@@ -17,7 +17,9 @@ export class GroupModel extends ShapeModel<Konva.Group, Konva.ContainerConfig> {
    * @override
    */
   public rotate(theta: number) {
-    rotateAroundCenter(this.node, theta)
+    this.board.history.create(this.node, () =>
+      rotateAroundCenter(this.node, theta)
+    )
 
     this.board.events.emit('shape:rotate', {
       shapes: [this]

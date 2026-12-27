@@ -5,6 +5,7 @@ import { Filter } from '../Filter'
 import { Tag } from '../Tag'
 import { LabelModel } from '../shape/models/LabelModel'
 import { ShapeModel } from '../shape/ShapeModel'
+import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
 import { isBrowser } from '../utils/detect-environment'
 
 import type { Point, Filters, FilterFunctions, Dimensions } from '../types'
@@ -152,7 +153,7 @@ export class Selection {
   }
 
   /**
-   * Reselects all selected shapes
+   * Reselects all selected shapes that are still active
    *
    * @example
    * ```ts
@@ -160,10 +161,7 @@ export class Selection {
    * ```
    */
   public reselect() {
-    const list = this.list
-
-    this.deselectAll()
-    this.multi(list)
+    this.multi(this.list.filter(shape => shape.isActive))
   }
 
   /**
@@ -262,9 +260,11 @@ export class Selection {
    * @param shape The [[ShapeModel]]
    */
   public deselect(shape: ShapeModel) {
-    this.list = this.list.filter(item => item !== shape)
+    if (!this.list.includes(shape)) {
+      return
+    }
 
-    this.multi(this.list)
+    this.multi(this.list.filter(item => item !== shape))
   }
 
   /**
@@ -277,17 +277,13 @@ export class Selection {
 
     const shapes = this.list
 
-    this.list = []
-
+    this.deselectAll()
     this.board.stage.getContent().style.cursor = 'inherit'
-    this.transformer.nodes([])
 
-    this.board.history.create(this.board.layer, [], {
-      undo: () => shapes.forEach(shape => shape.undelete()),
-      redo: () => shapes.forEach(shape => shape.delete())
-    })
-
-    shapes.forEach(shape => shape.delete())
+    this.board.history.create(
+      shapes.map(shape => shape.node),
+      () => shapes.forEach(shape => shape.delete())
+    )
 
     this.board.events.emit('selection:delete', {
       shapes
@@ -300,27 +296,22 @@ export class Selection {
    * @param value The value number
    */
   public async moveX(value: number) {
-    return new Promise(resolve => {
-      this.board.history.create(
-        this.board.layer,
-        this.transformer.nodes() as Konva.Shape[]
-      )
-
-      this.list.forEach(shape => {
-        shape.node.to({
-          x: shape.node.x() + value,
-          onFinish: resolve
-        })
+    const animation = this.board.history.animate(
+      this.list.map(shape => shape.node),
+      node => ({
+        x: node.x() + value
       })
+    )
 
-      this.board.events.emit('selection:move', {
-        shapes: this.list,
-        data: {
-          axis: 'x',
-          value
-        }
-      })
+    this.board.events.emit('selection:move', {
+      shapes: this.list,
+      data: {
+        axis: 'x',
+        value
+      }
     })
+
+    await animation
   }
 
   /**
@@ -329,27 +320,22 @@ export class Selection {
    * @param value The value number
    */
   public async moveY(value: number) {
-    return new Promise(resolve => {
-      this.board.history.create(
-        this.board.layer,
-        this.transformer.nodes() as Konva.Shape[]
-      )
-
-      this.list.forEach(shape => {
-        shape.node.to({
-          y: shape.node.y() + value,
-          onFinish: resolve
-        })
+    const animation = this.board.history.animate(
+      this.list.map(shape => shape.node),
+      node => ({
+        y: node.y() + value
       })
+    )
 
-      this.board.events.emit('selection:move', {
-        shapes: this.list,
-        data: {
-          axis: 'y',
-          value
-        }
-      })
+    this.board.events.emit('selection:move', {
+      shapes: this.list,
+      data: {
+        axis: 'y',
+        value
+      }
     })
+
+    await animation
   }
 
   /**
@@ -387,6 +373,7 @@ export class Selection {
   private createZone() {
     this.zone = new Konva.Rect({
       visible: false,
+      [NODE_OVERLAY_ATTRIBUTE]: true,
       ...this.board.settings.selection?.zone
     })
 
@@ -397,7 +384,9 @@ export class Selection {
    * Create the transformer and register its event listeners
    */
   private createTransformer() {
-    this.transformer = new Konva.Transformer()
+    this.transformer = new Konva.Transformer({
+      [NODE_OVERLAY_ATTRIBUTE]: true
+    })
 
     /**
      * registers DragStart event
@@ -407,10 +396,7 @@ export class Selection {
       this.transformer.hide()
       this.dimensionsTag?.hide()
 
-      this.board.history.create(
-        this.board.layer,
-        this.list.map(shape => shape.node)
-      )
+      this.board.history.begin(this.list.map(shape => shape.node))
 
       this.board.events.emit('selection:dragstart', {
         shapes: this.list
@@ -435,6 +421,8 @@ export class Selection {
       this.transformer.show()
       this.dimensionsTag?.measure(this.transformer, this.getTransformerRect())
 
+      this.board.history.end()
+
       this.board.events.emit('selection:dragend', {
         shapes: this.list
       })
@@ -445,13 +433,7 @@ export class Selection {
      * Triggers when the client starts transforming the transformer
      */
     this.transformer.on('transformstart', () => {
-      this.board.history.create(
-        this.board.layer,
-        this.list.map(shape => shape.node),
-        {
-          execute: () => this.board.selection.transformer.forceUpdate()
-        }
-      )
+      this.board.history.begin(this.list.map(shape => shape.node))
 
       this.board.events.emit('selection:transformstart', {
         shapes: this.list
@@ -475,6 +457,16 @@ export class Selection {
      * Triggers when transforming finishes
      */
     this.transformer.on('transformend', () => {
+      // reset the scale that has been stored by the board rotation
+      this.list.forEach(shape =>
+        shape.node.setAttrs({
+          originalScaleX: undefined,
+          originalScaleY: undefined
+        })
+      )
+
+      this.board.history.end()
+
       this.board.events.emit('selection:transformend', {
         shapes: this.list
       })
