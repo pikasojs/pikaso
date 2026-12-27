@@ -249,6 +249,32 @@ describe('Import', () => {
     expect(editor.board.shapes).toEqual([])
   })
 
+  it.each<[string, (editor: Pikaso) => unknown]>([
+    ['another JSON is loaded', editor => editor.load(getJson())],
+    ['the editor is reset', editor => editor.reset()],
+    ['the editor is destroyed', editor => editor.destroy()]
+  ])('should not add a JSON to the board when %s', async (_, action) => {
+    const editor = createEditor()
+    const adding = editor.import.json(JSON.stringify(fixture))
+    const listener = jest.fn()
+    editor.on('shape:create', listener)
+
+    action(editor)
+
+    await expect(adding).rejects.toThrow('The JSON is not loaded')
+    expect(listener).not.toHaveBeenCalled()
+  })
+
+  it('should load while an image is being cropped', async () => {
+    const editor = createEditor()
+    const image = await editor.shapes.image.insert('400x300')
+    image.startCropping()
+
+    await editor.load(editor.export.toJson())
+
+    expect(editor.board.shapes.map(({ type }) => type)).toEqual(['image'])
+  })
+
   it('should emit the events after the board is ready', async () => {
     const editor = createEditor()
     editor.shapes.circle.insert({ radius: 50 })
@@ -327,6 +353,17 @@ describe('Import', () => {
     ).rejects.toThrow('Not allowed')
 
     expect(editor.board.shapes).toEqual([circle])
+  })
+
+  it('should name the original url of an image that is missing', async () => {
+    const json: JsonData = JSON.parse(getJson())
+    json.shapes = [{ className: 'Image', attrs: { url: 'photos/1.jpg' } }]
+
+    await expect(
+      createEditor().load(json, {
+        resolveImage: () => 'missing.png?signature=1'
+      })
+    ).rejects.toThrow(/^The image could not be loaded: photos\/1\.jpg$/)
   })
 
   it('should add a JSON object to the current board as one step', async () => {

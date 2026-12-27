@@ -21,10 +21,11 @@ export async function loadImages(
 ): Promise<Map<string, HTMLImageElement>> {
   const entries = await Promise.all(
     [...new Set(urls)].map(async url => {
-      const node = await createImageFromUrl(
-        await resolveUrl(url, resolveImage),
-        crossOrigin
-      )
+      const source = await resolveUrl(url, resolveImage)
+
+      const node = await createImageFromUrl(source, crossOrigin).catch(() => {
+        throw new Error(`The image could not be loaded: ${url.slice(0, 200)}`)
+      })
       const image = node.image() as HTMLImageElement
 
       imageUrls.set(image, url)

@@ -44,7 +44,15 @@ export class Import {
    * @param options The [[LoadOptions]]
    */
   public async json(source: string | JsonData, options?: Partial<LoadOptions>) {
-    this.build(await this.prepare(source, options))
+    const prepared = await this.prepare(source, options)
+
+    if (this.board.signal.aborted) {
+      throw new Error(
+        'The JSON is not loaded because the workspace was replaced or destroyed'
+      )
+    }
+
+    this.build(prepared)
   }
 
   /**
