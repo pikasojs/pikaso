@@ -1,4 +1,5 @@
 import { createEditor } from '../../../jest/utils/create-editor'
+import { dragHandle } from '../../../jest/utils/drag-handle'
 import { dragPointer } from '../../../jest/utils/drag-pointer'
 
 describe('Selection', () => {
@@ -301,6 +302,75 @@ describe('Selection', () => {
     const { transformer } = editor.selection
     expect(transformer.anchorFill()).toBe('red')
     expect(transformer.enabledAnchors()).toEqual(['top-left'])
+  })
+
+  it.each([
+    { name: 'a shape', attributes: {} },
+    { name: 'a small shape', attributes: { width: 20, height: 20 } },
+    { name: 'a rotated shape', attributes: { rotation: 90 } },
+    { name: 'a flipped shape', attributes: { scaleX: -1 } }
+  ])('should keep the opposite corner of $name still', ({ attributes }) => {
+    const editor = createEditor()
+    const { transformer } = editor.selection
+    const getCorner = (name: string) =>
+      transformer.findOne(`.${name}`)!.getAbsolutePosition()
+
+    editor.shapes.rect
+      .insert({ x: 400, y: 200, width: 300, height: 200, ...attributes })
+      .select()
+
+    const opposite = getCorner('top-left')
+    const corner = getCorner('bottom-right')
+    dragHandle(transformer, 'bottom-right', [{ x: 60, y: 40 }])
+
+    expect(getCorner('top-left').x).toBeCloseTo(opposite.x)
+    expect(getCorner('top-left').y).toBeCloseTo(opposite.y)
+    expect(getCorner('bottom-right').x).toBeCloseTo(corner.x + 60)
+    expect(getCorner('bottom-right').y).toBeCloseTo(corner.y + 40)
+  })
+
+  it('should keep the opposite corner of several shapes still', () => {
+    const editor = createEditor()
+    const { selection } = editor
+    const size = { width: 100, height: 100 }
+    const first = editor.shapes.rect.insert({ x: 300, y: 200, ...size })
+    const second = editor.shapes.rect.insert({ x: 500, y: 300, ...size })
+
+    selection.multi([first, second])
+    dragHandle(selection.transformer, 'bottom-right', [{ x: 150, y: 100 }])
+
+    const { x, y } = first.node.getClientRect()
+    expect(x).toBeCloseTo(300)
+    expect(y).toBeCloseTo(200)
+    expect(second.node.getClientRect().width).toBeCloseTo(150)
+  })
+
+  it.each([
+    { name: 'with the alt key', centeredScaling: undefined, altKey: true },
+    { name: 'with the setting', centeredScaling: true, altKey: false }
+  ])('should resize from the center $name', ({ centeredScaling, altKey }) => {
+    const editor = createEditor({
+      selection: {
+        transformer: { ...(centeredScaling && { centeredScaling }) }
+      }
+    })
+    const rect = editor.shapes.rect.insert({
+      x: 400,
+      y: 200,
+      width: 300,
+      height: 200
+    })
+
+    rect.select()
+    dragHandle(
+      editor.selection.transformer,
+      'middle-right',
+      [{ x: 50, y: 0 }],
+      { altKey }
+    )
+
+    expect(rect.node.getClientRect().x).toBeCloseTo(350)
+    expect(rect.node.getClientRect().width).toBeCloseTo(400)
   })
 
   it('should deselect a shape when it is hidden', () => {

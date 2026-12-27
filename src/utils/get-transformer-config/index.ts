@@ -23,10 +23,7 @@ export function getTransformerConfig(
   const config = shapes.reduce(
     (attributes, shape) => ({
       ...attributes,
-      ...(isResizedAsText(shape) && {
-        centeredScaling: false,
-        keepRatio: true
-      }),
+      ...(isResizedAsText(shape) && { keepRatio: true }),
       ...shape.config.transformer
     }),
     settings

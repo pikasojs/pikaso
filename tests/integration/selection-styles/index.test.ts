@@ -309,7 +309,7 @@ describe('Selection styles', () => {
     })
 
     it('should resize from the real corner', () => {
-      const editor = createEditor({ transformer: { centeredScaling: false } })
+      const editor = createEditor()
       const rect = editor.shapes.rect.insert({
         x: 200,
         y: 200,

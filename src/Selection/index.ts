@@ -223,7 +223,7 @@ export class Selection {
 
     const settings = {
       visible: true,
-      centeredScaling: true,
+      centeredScaling: false,
       rotationSnaps: [0, 45, 90, 135, 180, 225, 270, 315],
       keepRatio: shapes.length > 1,
       rotateEnabled: true,

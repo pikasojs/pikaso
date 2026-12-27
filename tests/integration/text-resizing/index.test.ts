@@ -299,6 +299,20 @@ describe.each<ShapeType>(['text', 'label'])('Text resizing -> %s', type => {
     expect(right).toBeCloseTo(100 + WIDTH - 40)
   })
 
+  it('should resize from the center with the setting', () => {
+    const { shape, transformer } = createShape(
+      type,
+      {},
+      { selection: { transformer: { centeredScaling: true } } }
+    )
+
+    dragHandle(transformer, 'middle-right', [{ x: -40, y: 0 }])
+
+    const { left, right } = getEdges(shape.node)
+    expect(left).toBeCloseTo(140)
+    expect(right).toBeCloseTo(100 + WIDTH - 40)
+  })
+
   it('should not change the size with the rotation handle', () => {
     const { shape, transformer } = createShape(type)
 
