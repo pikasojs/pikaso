@@ -1,9 +1,20 @@
 import Konva from 'konva'
 
+import { fitText } from '../../../utils/fit-text'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
+
+import { Board } from '../../../Board'
 import { ShapeModel } from '../../ShapeModel'
 
-export class TextModel extends ShapeModel<Konva.Text, Konva.TextConfig> {
+import type { ShapeConfig, TextConfig } from '../../../types'
+
+export class TextModel extends ShapeModel<Konva.Text, TextConfig> {
+  constructor(board: Board, node: Konva.Text, config: ShapeConfig = {}) {
+    fitText(node)
+
+    super(board, node, config)
+  }
+
   /**
    * @inheritdoc
    */

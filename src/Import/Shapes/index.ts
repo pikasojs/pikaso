@@ -10,7 +10,8 @@ import type {
   Filters,
   JsonData,
   JsonShape,
-  PreparedJson
+  PreparedJson,
+  TextConfig
 } from '../../types'
 
 interface Drawer {
@@ -146,7 +147,7 @@ export class ShapesImport {
       return this.shapes.label.insert({
         container: attributes,
         tag,
-        text: text as Konva.TextConfig,
+        text: text as TextConfig,
         config
       })
     }

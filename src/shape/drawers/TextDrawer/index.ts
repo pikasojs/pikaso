@@ -7,7 +7,9 @@ import { ShapeDrawer } from '../../ShapeDrawer'
 import { DrawType } from '../../../types'
 import { TextModel } from '../../models/TextModel'
 
-export class TextDrawer extends ShapeDrawer<Konva.Text, Konva.TextConfig> {
+import type { TextConfig } from '../../../types'
+
+export class TextDrawer extends ShapeDrawer<Konva.Text, TextConfig> {
   /**
    * Demonstrates the text shape that is being created
    */
@@ -26,7 +28,7 @@ export class TextDrawer extends ShapeDrawer<Konva.Text, Konva.TextConfig> {
    * @inheritdoc
    * @override
    */
-  public insert(config: Konva.TextConfig): TextModel {
+  public insert(config: TextConfig): TextModel {
     return super.insert(config)
   }
 
@@ -34,7 +36,7 @@ export class TextDrawer extends ShapeDrawer<Konva.Text, Konva.TextConfig> {
    * @inheritdoc
    * @override
    */
-  public draw(config: Partial<Konva.TextConfig> = {}) {
+  public draw(config: Partial<TextConfig> = {}) {
     super.draw(config)
   }
 
@@ -42,7 +44,7 @@ export class TextDrawer extends ShapeDrawer<Konva.Text, Konva.TextConfig> {
    * @inheritdoc
    * @override
    */
-  protected createShape(config: Konva.TextConfig): TextModel {
+  protected createShape(config: TextConfig): TextModel {
     this.node = new Konva.Text(config)
 
     return new TextModel(this.board, this.node)

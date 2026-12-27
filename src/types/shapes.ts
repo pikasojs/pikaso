@@ -33,6 +33,20 @@ export declare interface IShape {
   insert: (config: Konva.ShapeConfig) => void
 }
 
+export interface TextConfig extends Konva.TextConfig {
+  /**
+   * Fits the text into its `width` and `height` with the largest font size up
+   * to this one. A text that has only a `width` stays on its own lines
+   */
+  maxFontSize?: number
+
+  /**
+   * The smallest font size of a text with `maxFontSize`. It is half of
+   * `maxFontSize` by default
+   */
+  minFontSize?: number
+}
+
 export declare interface ShapeConfig {
   transformer?: Konva.TransformerConfig
   selectable?: boolean

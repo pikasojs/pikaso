@@ -1,5 +1,6 @@
 import Konva from 'konva'
 
+import { fitText } from '../../../utils/fit-text'
 import { convertHtmlToText } from '../../../utils/html-to-text'
 
 import { Board } from '../../../Board'
@@ -7,6 +8,8 @@ import { ShapeModel } from '../../ShapeModel'
 import { isBrowser, isNode } from '../../../utils/detect-environment'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 import { DrawType, LabelConfig } from '../../../types'
+
+import type { TextConfig } from '../../../types'
 
 export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   /**
@@ -20,6 +23,8 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   private isEditingEnabled = false
 
   constructor(board: Board, node: Konva.Label, config: LabelConfig = {}) {
+    fitText(node.getText() as Konva.Text)
+
     super(board, node, config)
 
     this.config = config
@@ -86,7 +91,7 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    *
    * @param attributes The list of attributes
    */
-  public updateText(attributes: Partial<Konva.TextConfig>) {
+  public updateText(attributes: Partial<TextConfig>) {
     this.board.history.create(this.textNode, () =>
       this.textNode.setAttrs(attributes)
     )

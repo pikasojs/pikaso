@@ -5,7 +5,7 @@ import { LABEL_TRANSFORMER } from '../../../constants'
 import { Board } from '../../../Board'
 import { LabelModel } from '../../models/LabelModel'
 
-import type { LabelConfig } from '../../../types/shapes'
+import type { LabelConfig, TextConfig } from '../../../types/shapes'
 export class LabelDrawer {
   /**
    * Represents the [[Board]]
@@ -33,7 +33,7 @@ export class LabelDrawer {
     config
   }: {
     container: Konva.LabelConfig
-    text: Konva.TextConfig
+    text: TextConfig
     tag?: Konva.TagConfig
     config?: LabelConfig
   }): LabelModel {
