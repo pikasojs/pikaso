@@ -12,6 +12,7 @@ import { Cropper } from './Cropper'
 import { Rotation } from './Rotation'
 import { SnapGrid } from './SnapGrid'
 import { Selection } from './Selection'
+import { Zoom } from './Zoom'
 
 import { SvgDrawer } from './shape/drawers/SvgDrawer'
 import { TextDrawer } from './shape/drawers/TextDrawer'
@@ -66,6 +67,11 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * Represents the [[Selection]] component
    */
   public selection: Selection
+
+  /**
+   * Represents the [[Zoom]] component
+   */
+  public zoom: Zoom
 
   /**
    * Represents the [[Rotation]] component
@@ -280,6 +286,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
     const board = new Board(this.settings, this.events, history)
 
     this.selection = board.selection
+    this.zoom = board.zoom
 
     this.flip = new Flip(board)
     this.filters = new Filter(board)

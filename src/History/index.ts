@@ -1,5 +1,6 @@
 import Konva from 'konva'
 
+import { cacheNode } from '../utils/cache-node'
 import { isBrowser } from '../utils/detect-environment'
 import { isEditableElement } from '../utils/is-editable-element'
 import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
@@ -95,17 +96,18 @@ export class History {
    *
    * @param node The node or nodes that the action changes
    * @param action The function that changes the nodes
+   * @returns The value that the action returns
    *
    * @example
    * ```ts
    * editor.history.create(shape.node, () => shape.node.x(100))
    * ```
    */
-  public create(node: HistoryNode | HistoryNode[], action: () => void) {
+  public create<T>(node: HistoryNode | HistoryNode[], action: () => T): T {
     this.begin(node)
 
     try {
-      action()
+      return action()
     } finally {
       this.end()
     }
@@ -449,7 +451,7 @@ export class History {
 
     cached.forEach(node => {
       if (node.isVisible()) {
-        node.cache()
+        cacheNode(node)
       }
     })
   }

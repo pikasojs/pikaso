@@ -3,6 +3,7 @@ import Konva from 'konva'
 import { History } from '../History'
 import { Events } from '../Events'
 import { Groups } from '../grouping/Groups'
+import { Zoom } from '../Zoom'
 
 import { Selection } from '../Selection'
 import { Background } from '../Background'
@@ -12,7 +13,7 @@ import { ShapeModel } from '../shape/ShapeModel'
 import { isBrowser } from '../utils/detect-environment'
 import { emitHistoryChanges } from '../utils/emit-history-changes'
 
-import type { HistoryStep, Settings } from '../types'
+import type { HistoryStep, Point, Settings } from '../types'
 
 /**
  * Board class create and controls the main canvas
@@ -44,7 +45,7 @@ export class Board {
   /**
    * The background of main layer that contains image and overlay
    *
-   * @remark
+   * @remarks
    * Background component is a not selectable shape that represents Image and Rect nodes.
    * The nodes are accessible with `background.image` and `background.overlay` APIs
    * @see [[https://konvajs.org/api/Konva.Image.html | Image]] and [[ https://konvajs.org/api/Konva.Rect.html | Rect]]
@@ -109,6 +110,11 @@ export class Board {
    * @see [[Groups]]
    */
   public readonly groups: Groups
+
+  /**
+   * @see [[Zoom]]
+   */
+  public readonly zoom: Zoom
 
   /**
    * The array that contains all created shapes including active and deleted items. this property is managing by [[ShapeDrawer]] and [[Selection]]
@@ -179,6 +185,7 @@ export class Board {
     this.background = new Background(this)
     this.selection = new Selection(this)
     this.groups = new Groups(this)
+    this.zoom = new Zoom(this)
 
     this.container = this.settings.container
   }
@@ -227,6 +234,19 @@ export class Board {
         this.stage.height() ||
         this.settings.height!
     }
+  }
+
+  /**
+   * Returns the position of the pointer on the board. Unlike the position on
+   * the stage, it does not depend on the zoom
+   *
+   * @example
+   * ```ts
+   * const { x, y } = editor.board.getPointerPosition()
+   * ```
+   */
+  public getPointerPosition(): Point {
+    return this.layer.getRelativePointerPosition() ?? { x: 0, y: 0 }
   }
 
   /**

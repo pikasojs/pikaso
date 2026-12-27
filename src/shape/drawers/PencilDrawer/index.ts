@@ -71,7 +71,7 @@ export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
       return
     }
 
-    const point = this.board.stage.getPointerPosition()!
+    const point = this.board.getPointerPosition()
     this.node.points(this.node.points().concat([point.x, point.y]))
   }
 

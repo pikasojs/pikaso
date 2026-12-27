@@ -17,7 +17,7 @@ export class SvgModel extends ShapeModel<Konva.Path, Konva.PathConfig> {
    * @override
    */
   public width() {
-    return this.node.getClientRect().width
+    return this.node.getClientRect({ relativeTo: this.board.layer }).width
   }
 
   /**
@@ -25,7 +25,7 @@ export class SvgModel extends ShapeModel<Konva.Path, Konva.PathConfig> {
    * @override
    */
   public height() {
-    return this.node.getClientRect().height
+    return this.node.getClientRect({ relativeTo: this.board.layer }).height
   }
 
   /**

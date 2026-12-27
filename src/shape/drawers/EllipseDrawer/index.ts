@@ -80,7 +80,7 @@ export class EllipseDrawer extends ShapeDrawer<
       return
     }
 
-    const point = this.board.stage.getPointerPosition()!
+    const point = this.board.getPointerPosition()
 
     const radiusX = Math.abs(point.x - this.node.x())
     const radiusY = Math.abs(point.y - this.node.y())

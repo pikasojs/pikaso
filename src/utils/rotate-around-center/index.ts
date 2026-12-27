@@ -11,7 +11,8 @@ export function rotateAroundCenter(
   node: Konva.Group | Konva.Shape | Konva.Layer | Konva.Stage,
   theta: number
 ) {
-  const rect = node.getClientRect()
+  const relativeTo = node.getParent() ?? undefined
+  const rect = node.getClientRect({ relativeTo })
 
   const center = {
     x: rect.x + rect.width / 2,
@@ -20,7 +21,7 @@ export function rotateAroundCenter(
 
   node.rotation(theta)
 
-  const newRect = node.getClientRect()
+  const newRect = node.getClientRect({ relativeTo })
 
   // x = newCenter.x - center.x and y = newCenter.y - center.y
   const distance = {

@@ -131,6 +131,8 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
     this.board.setActiveDrawing(DrawType.Text)
 
     const position = e.target.absolutePosition()
+    const scale = this.node.getAbsoluteScale()
+    const padding = this.textNode.padding() * scale.y
 
     // hide node
     this.node.hide()
@@ -155,16 +157,16 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
     Object.assign(input.style, {
       position: 'absolute',
       display: 'inline-block',
-      left: `${position.x - this.textNode.padding()}px`,
-      top: `${position.y - this.textNode.padding()}px`,
-      width: `${this.textNode.width() * this.node.scaleX()}px`,
-      minWidth: `${this.textNode.padding() * 2}px`,
-      maxWidth: `${this.textNode.width() * this.node.scaleX()}px`,
-      minHeight: `${this.textNode.height() * this.node.scaleY()}px`,
-      fontSize: `${this.textNode.fontSize() * this.node.scaleY()}px`,
+      left: `${position.x - padding}px`,
+      top: `${position.y - padding}px`,
+      width: `${this.textNode.width() * scale.x}px`,
+      minWidth: `${padding * 2}px`,
+      maxWidth: `${this.textNode.width() * scale.x}px`,
+      minHeight: `${this.textNode.height() * scale.y}px`,
+      fontSize: `${this.textNode.fontSize() * scale.y}px`,
       border: 'none',
-      padding: `${this.textNode.padding()}px`,
-      margin: `${this.textNode.padding()}px`,
+      padding: `${padding}px`,
+      margin: `${padding}px`,
       overflow: 'hidden',
       background: this.tagNode.fill(),
       borderRadius: `${this.tagNode.cornerRadius()}px`,

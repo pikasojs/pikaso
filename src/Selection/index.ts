@@ -297,6 +297,26 @@ export class Selection {
   }
 
   /**
+   * Duplicates the selected shapes and selects the copies
+   *
+   * @returns The new shapes
+   *
+   * @example
+   * ```ts
+   * editor.selection.duplicate()
+   * ```
+   */
+  public duplicate() {
+    const shapes = this.board.history.create([], () =>
+      this.list.map(shape => shape.duplicate())
+    )
+
+    this.multi(shapes)
+
+    return shapes
+  }
+
+  /**
    * Moves the selected shape horizontally
    *
    * @param value The value number
@@ -515,7 +535,7 @@ export class Selection {
       return
     }
 
-    this.startPointerPosition = this.board.stage.getPointerPosition()!
+    this.startPointerPosition = this.board.getPointerPosition()
 
     this.zone
       .setAttrs({
@@ -535,7 +555,7 @@ export class Selection {
       return
     }
 
-    const { x, y } = this.board.stage.getPointerPosition()!
+    const { x, y } = this.board.getPointerPosition()
 
     this.zone.setAttrs({
       x: Math.min(this.startPointerPosition.x, x),
@@ -683,16 +703,21 @@ export class Selection {
   }
 
   /**
-   * Returns Position and Dimensions of the transformer
+   * Returns Position and Dimensions of the transformer on the board
    *
    * @returns x, y, width and height of the transformer
    */
   private getTransformerRect(): Point & Dimensions {
+    const { layer } = this.board
+    const scale = layer.getAbsoluteScale()
+
     return {
-      x: this.transformer.x(),
-      y: this.transformer.y(),
-      width: this.transformer.width(),
-      height: this.transformer.height()
+      ...layer.getAbsoluteTransform().copy().invert().point({
+        x: this.transformer.x(),
+        y: this.transformer.y()
+      }),
+      width: this.transformer.width() / scale.x,
+      height: this.transformer.height() / scale.y
     }
   }
 }

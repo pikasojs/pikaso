@@ -76,7 +76,7 @@ export class ArrowDrawer extends ShapeDrawer<Konva.Arrow, Konva.ArrowConfig> {
       return
     }
 
-    const point = this.board.stage.getPointerPosition()!
+    const point = this.board.getPointerPosition()
     this.node.points([...this.node.points().slice(0, 2), point.x, point.y])
   }
 }

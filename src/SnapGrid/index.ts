@@ -146,9 +146,11 @@ export class SnapGrid {
    * @returns the list of line stops
    */
   private getLineStops(node: Konva.Shape): LineStops {
+    const { x, y, width, height } = this.board.zoom.getRect()
+
     const list = {
-      vertical: [0, this.board.stage.width() / 2, this.board.stage.width()],
-      horizontal: [0, this.board.stage.height() / 2, this.board.stage.height()]
+      vertical: [x, x + width / 2, x + width],
+      horizontal: [y, y + height / 2, y + height]
     }
 
     this.board.activeShapes.forEach(shape => {
@@ -273,6 +275,9 @@ export class SnapGrid {
       return
     }
 
+    const { stage, layer } = this.board
+    const scale = layer.getAbsoluteScale()
+
     guideLines.forEach(guideLine => {
       const options: Konva.LineConfig = {
         stroke: '#000',
@@ -282,9 +287,9 @@ export class SnapGrid {
       }
 
       if (guideLine.orientation === 'vertical') {
-        options.points = [0, 0, 0, this.board.stage.height()]
+        options.points = [0, 0, 0, stage.height() / scale.y]
       } else if (guideLine.orientation === 'horizontal') {
-        options.points = [0, 0, this.board.stage.width(), 0]
+        options.points = [0, 0, stage.width() / scale.x, 0]
       }
 
       const line = new Konva.Line(options)

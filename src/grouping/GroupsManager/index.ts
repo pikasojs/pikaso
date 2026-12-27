@@ -277,7 +277,7 @@ export abstract class GroupsManager {
   /**
    * Checks whether the group can be dragged
    *
-   * @Returns a boolean value indicating whether a group can be dragged
+   * @returns a boolean value indicating whether a group can be dragged
    */
   private isDraggable(): boolean {
     return this.board.settings.selection?.interactive ?? true

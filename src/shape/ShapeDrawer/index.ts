@@ -183,7 +183,7 @@ export abstract class ShapeDrawer<
    * initial shape for drawing that
    */
   protected onStartDrawing() {
-    const { x, y } = this.board.stage.getPointerPosition()!
+    const { x, y } = this.board.getPointerPosition()
 
     this.startPoint = { x, y }
   }
@@ -200,7 +200,10 @@ export abstract class ShapeDrawer<
       this.board.stage.container().style.cursor = 'crosshair'
 
       if (this.node && this.dimensionsTag) {
-        this.dimensionsTag.measure(this.node, this.node.getClientRect())
+        this.dimensionsTag.measure(
+          this.node,
+          this.node.getClientRect({ relativeTo: this.board.layer })
+        )
       }
     }
   }

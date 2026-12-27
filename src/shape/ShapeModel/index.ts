@@ -4,6 +4,7 @@ import { Board } from '../../Board'
 import { Filter } from '../../Filter'
 import { Flip } from '../../Flip'
 import { NODE_DELETED_ATTRIBUTE, NODE_FILTERS_ATTRIBUTE } from '../../constants'
+import { cloneNode } from '../../utils/clone-node'
 
 import type {
   Filters,
@@ -46,6 +47,11 @@ export abstract class ShapeModel<
    * Represents whether the shape is selectable or not
    */
   private selectable: boolean = false
+
+  /**
+   * Represents whether the shape is being dragged or not
+   */
+  private dragging = false
 
   /**
    * Creates a new shape
@@ -314,6 +320,52 @@ export abstract class ShapeModel<
   }
 
   /**
+   * Creates a copy of the shape above the other shapes. The copy stays in the
+   * group of the shape
+   *
+   * @param attributes The attributes of the copy. It is placed 10 pixels away
+   * from the shape by default
+   * @returns The new shape
+   *
+   * @example
+   * ```ts
+   * const copy = shape.duplicate({ x: 200, y: 100 })
+   * ```
+   */
+  public duplicate(attributes: Partial<P> = {}): this {
+    const Model = this.constructor as new (
+      board: Board,
+      node: T,
+      config: ShapeConfig
+    ) => this
+
+    const container = this.node.getParent()
+    const node = cloneNode(this.node)
+
+    node.setAttrs({
+      id: undefined,
+      x: this.x() + 10,
+      y: this.y() + 10,
+      ...attributes
+    })
+
+    return this.board.history.create([], () => {
+      const shape = new Model(this.board, node, {
+        ...this.config,
+        internal: false,
+        selectable: this.selectable
+      })
+
+      if (container && this.hasGroup()) {
+        container.add(node)
+        node.draggable(false)
+      }
+
+      return shape
+    })
+  }
+
+  /**
    * Rotates the node around its center without transforming
    *
    * @param theta The rotation angle
@@ -436,7 +488,22 @@ export abstract class ShapeModel<
 
       if (this.selectable === false || this.board.selection.isDisabled) {
         this.node.stopDrag()
+        return
       }
+
+      this.dragging = true
+      this.board.events.emit('shape:dragstart', {
+        shapes: [this]
+      })
+    })
+
+    /**
+     * dragging move event
+     */
+    this.node.addEventListener('dragmove', () => {
+      this.board.events.emit('shape:dragmove', {
+        shapes: [this]
+      })
     })
 
     /**
@@ -444,6 +511,15 @@ export abstract class ShapeModel<
      */
     this.node.addEventListener('dragend', () => {
       this.board.history.end()
+
+      if (!this.dragging) {
+        return
+      }
+
+      this.dragging = false
+      this.board.events.emit('shape:dragend', {
+        shapes: [this]
+      })
     })
   }
 

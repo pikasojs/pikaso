@@ -23,11 +23,9 @@ export class JsonExport {
    * Exports the current workspace to JSON format
    */
   export(): JsonData {
-    const stage = this.nodeToObject(this.board.stage, [
-      'container',
-      'children',
-      'zIndex'
-    ])
+    const stage = this.board.zoom.runWithoutZoom(() =>
+      this.nodeToObject(this.board.stage, ['container', 'children', 'zIndex'])
+    )
     const layer = this.nodeToObject(this.board.layer, ['children', 'zIndex'])
 
     const shapes = this.board.activeShapes.map(shape => {

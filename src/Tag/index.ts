@@ -132,7 +132,8 @@ export class Tag {
     let y = containerRect.y + containerRect.height + margin
 
     if (y + this.node.height() > this.board.getDimensions().height) {
-      y = containerRect.y + node.height() - this.node.height() * 2 - margin
+      y =
+        containerRect.y + containerRect.height - this.node.height() * 2 - margin
     }
 
     this.position = {

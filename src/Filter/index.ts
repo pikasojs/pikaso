@@ -3,6 +3,7 @@ import Konva from 'konva'
 import { Board } from '../Board'
 import { ShapeModel } from '../shape/ShapeModel'
 import { NODE_FILTERS_ATTRIBUTE } from '../constants'
+import { cacheNode } from '../utils/cache-node'
 
 import type { FilterFunctions, Filters } from '../types'
 
@@ -87,6 +88,15 @@ export class Filter {
    * ```
    *
    * @example
+   * Lets a filter draw outside of the image, like an outline
+   * ```ts
+   * editor.board.background.image.addFilter({
+   *  customFn: imageData => drawOutline(imageData),
+   *  padding: 20
+   * })
+   * ```
+   *
+   * @example
    * Directly access to filters
    *
    * ```ts
@@ -112,7 +122,15 @@ export class Filter {
       shapes.map(shape => shape.node),
       () => {
         shapes.forEach(shape => {
-          shape.node.cache()
+          const padding = Math.max(
+            (shape.node as Konva.Node).getAttr('filterPadding') ?? 0,
+            ...list.map(filter => filter.padding ?? 0)
+          )
+
+          shape.node.setAttrs({
+            filterPadding: padding || undefined
+          })
+          cacheNode(shape.node)
 
           list.forEach(filter => {
             if ('options' in filter) {
@@ -172,6 +190,9 @@ export class Filter {
 
           if (nextFilters.length === 0) {
             shape.node.clearCache()
+            shape.node.setAttrs({
+              filterPadding: undefined
+            })
           }
 
           shape.node.filters(nextFilters)

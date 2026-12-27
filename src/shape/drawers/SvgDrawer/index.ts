@@ -7,7 +7,7 @@ import { Board } from '../../../Board'
 import { ShapeDrawer } from '../../ShapeDrawer'
 import { SvgModel } from '../../models/SvgModel'
 
-import { DrawType, Point, Dimensions } from '../../../types'
+import { DrawType, Dimensions } from '../../../types'
 
 export class SvgDrawer extends ShapeDrawer<Konva.Path, Konva.PathConfig> {
   /**
@@ -77,7 +77,9 @@ export class SvgDrawer extends ShapeDrawer<Konva.Path, Konva.PathConfig> {
      * Keep track of the initial size based on 0.001 scale to be able
      * to calculate the current scale based on the mouse distance
      */
-    this.initialDimensions = this.node.getClientRect()
+    this.initialDimensions = this.node.getClientRect({
+      relativeTo: this.board.layer
+    })
   }
 
   /**
@@ -91,7 +93,7 @@ export class SvgDrawer extends ShapeDrawer<Konva.Path, Konva.PathConfig> {
     }
 
     const initialDimensions = this.initialDimensions as Dimensions
-    const point = this.board.stage.getPointerPosition() as Point
+    const point = this.board.getPointerPosition()
     const distance = getPointsDistance(point, this.getShapePosition())
 
     if (!distance) {

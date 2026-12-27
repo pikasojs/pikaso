@@ -257,4 +257,37 @@ describe('Filter', () => {
       customFn
     })
   })
+
+  it('should draw outside of the shape with padding', () => {
+    const editor = createEditor()
+    const rect = editor.shapes.rect.insert({ width: 100, height: 50 })
+    const cache = jest.spyOn(rect.node, 'cache')
+
+    rect.addFilter({ name: 'Blur', options: { blurRadius: 5 }, padding: 20 })
+    expect(cache).toHaveBeenLastCalledWith({ offset: 20 })
+
+    rect.addFilter({ name: 'Invert' })
+    expect(cache).toHaveBeenLastCalledWith({ offset: 20 })
+  })
+
+  it('should keep the padding in the exported json', async () => {
+    const editor = createEditor()
+    editor.shapes.rect
+      .insert({ width: 100, height: 50 })
+      .addFilter({ name: 'Blur', padding: 20 })
+
+    await editor.load(JSON.stringify(editor.export.toJson()))
+
+    expect(editor.board.shapes[0].node.attrs.filterPadding).toBe(20)
+  })
+
+  it('should remove the padding with the last filter', () => {
+    const editor = createEditor()
+    const rect = editor.shapes.rect.insert({ width: 100, height: 50 })
+
+    rect.addFilter({ name: 'Blur', padding: 20 })
+    rect.removeFilter({ name: 'Blur' })
+
+    expect(rect.node.getAttr('filterPadding')).toBeUndefined()
+  })
 })

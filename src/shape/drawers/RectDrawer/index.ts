@@ -75,7 +75,7 @@ export class RectDrawer extends ShapeDrawer<Konva.Rect, Konva.RectConfig> {
       return
     }
 
-    const point = this.board.stage.getPointerPosition()!
+    const point = this.board.getPointerPosition()
 
     const width = Math.abs(point.x - this.startPoint.x)
     const height = Math.abs(point.y - this.startPoint.y)

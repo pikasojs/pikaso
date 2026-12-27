@@ -81,7 +81,7 @@ export class CircleDrawer extends ShapeDrawer<
       return
     }
 
-    const point = this.board.stage.getPointerPosition()!
+    const point = this.board.getPointerPosition()
 
     this.node.setAttrs({
       radius: getPointsDistance(point, this.getShapePosition())

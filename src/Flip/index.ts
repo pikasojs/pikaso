@@ -48,11 +48,12 @@ export class Flip {
 
     this.board.history.create(nodes, () => {
       nodes.forEach(node => {
-        const rect = node.getClientRect()
+        const relativeTo = node.getParent() ?? undefined
+        const rect = node.getClientRect({ relativeTo })
 
         node.scaleX(node.scaleX() * -1)
 
-        const newRect = node.getClientRect()
+        const newRect = node.getClientRect({ relativeTo })
 
         node.setAttrs({
           x: node.x() + (rect.x - newRect.x),
@@ -80,11 +81,12 @@ export class Flip {
 
     this.board.history.create(nodes, () => {
       nodes.forEach(node => {
-        const rect = node.getClientRect()
+        const relativeTo = node.getParent() ?? undefined
+        const rect = node.getClientRect({ relativeTo })
 
         node.scaleY(node.scaleY() * -1)
 
-        const newRect = node.getClientRect()
+        const newRect = node.getClientRect({ relativeTo })
 
         node.setAttrs({
           x: node.x() + (rect.x - newRect.x),

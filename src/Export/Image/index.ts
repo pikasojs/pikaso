@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { Board } from '../../Board'
+import { NODE_OVERLAY_ATTRIBUTE } from '../../constants'
 
 import type { ExportImageConfig } from '../../types'
 
@@ -24,22 +25,21 @@ export class ImageExport {
    * @param config The [[ExportImageConfig | config]]
    */
   export(config?: Partial<ExportImageConfig>) {
-    // find visible transformers to exclude them from the exported image
-    const transformers = this.board.stage.children?.flatMap(layer => {
-      return layer.children?.filter(
-        node =>
-          node.getClassName() === 'Transformer' &&
-          (node as Konva.Transformer).nodes().length > 0
-      )
-    })
+    // the transformers and the other overlays are not part of the image
+    const overlays = this.board.stage.find(
+      (node: Konva.Node) =>
+        node.visible() &&
+        (node.getClassName() === 'Transformer' ||
+          node.getAttr(NODE_OVERLAY_ATTRIBUTE))
+    )
 
-    // hide visible transformers
-    transformers?.forEach(node => node?.hide())
+    overlays.forEach(node => node.hide())
 
-    const url = this.board.stage.toDataURL(config)
+    const url = this.board.zoom.runWithoutZoom(() =>
+      this.board.stage.toDataURL(config)
+    )
 
-    // revert transformers to their previous state
-    transformers?.forEach(node => node?.show())
+    overlays.forEach(node => node.show())
 
     return url
   }

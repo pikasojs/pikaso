@@ -2,7 +2,9 @@ import Konva from 'konva'
 
 import { Board } from '../Board'
 
+import { cacheNode } from '../utils/cache-node'
 import { createImageFromUrl } from '../utils/create-image-from-url'
+import { getImageSource } from '../utils/get-image-source'
 import { getRotatedPoint } from '../utils/get-rotated-point'
 import { convertDegreeToRadian } from '../utils/degree-to-radian'
 import { mergeOptions } from '../utils/merge-options'
@@ -87,6 +89,7 @@ export class Cropper {
 
     // deselect all shapes
     this.board.selection.deselectAll()
+    this.board.zoom.disable()
 
     const isCircular = options.circular
     const isFixed = options.fixed && this.board.stage.rotation() === 0
@@ -133,6 +136,7 @@ export class Cropper {
     }
 
     this.active = false
+    this.board.zoom.enable()
 
     this.instance.layer.remove()
 
@@ -209,6 +213,7 @@ export class Cropper {
     }
 
     this.stop()
+    this.board.zoom.reset()
 
     const { stage, background } = this.board
     const angle = convertDegreeToRadian(stage.rotation())
@@ -288,7 +293,7 @@ export class Cropper {
       return {}
     }
 
-    const { crop, density } = this.getImageSource()
+    const { crop, density } = this.getVisibleArea()
 
     if (
       stage.rotation() !== 0 ||
@@ -323,7 +328,7 @@ export class Cropper {
     ratio: number
   ): Promise<Partial<Konva.ImageConfig>> {
     const { node } = this.board.background.image
-    const { density } = this.getImageSource()
+    const { density } = this.getVisibleArea()
     const isCached = node.isCached()
 
     if (isCached) {
@@ -336,7 +341,7 @@ export class Cropper {
     })
 
     if (isCached) {
-      node.cache()
+      cacheNode(node)
     }
 
     const snapshot = await createImageFromUrl(url)
@@ -349,19 +354,12 @@ export class Cropper {
 
   /**
    * Returns the visible area of the background image in its own pixels, and
-   * the number of these pixels in one pixel of the board
+   * the number of these pixels in one pixel of the stage
    */
-  private getImageSource() {
+  private getVisibleArea() {
     const { stage } = this.board
     const { node } = this.board.background.image
-    const image = node.image() as HTMLImageElement
-
-    const crop = {
-      x: node.cropX() ?? 0,
-      y: node.cropY() ?? 0,
-      width: node.cropWidth() || image.naturalWidth || image.width,
-      height: node.cropHeight() || image.naturalHeight || image.height
-    }
+    const { crop } = getImageSource(node)
 
     return {
       crop,

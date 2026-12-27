@@ -144,4 +144,24 @@ describe('Grouping -> Core', () => {
     expect(editor.board.groups.find('g1')).toBe(undefined)
     expect(editor.board.activeShapes.length).toBe(0)
   })
+
+  it('should clip the shapes of a group', async () => {
+    const editor = createEditor()
+    const rect = editor.shapes.rect.insert({ width: 300, height: 300 })
+    const clip = { clipX: 50, clipY: 50, clipWidth: 100, clipHeight: 80 }
+
+    const { container } = editor.board.groups.attach([rect], 'frame')
+    container.update(clip)
+
+    expect(container.node.attrs).toMatchObject(clip)
+
+    editor.undo()
+    expect(container.node.clipWidth()).toBeUndefined()
+
+    editor.redo()
+    await editor.load(JSON.stringify(editor.export.toJson()))
+    expect(
+      editor.board.groups.find('frame')?.container.node.attrs
+    ).toMatchObject(clip)
+  })
 })

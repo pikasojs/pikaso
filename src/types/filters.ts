@@ -1,4 +1,4 @@
-export declare type Filters =
+export declare type Filters = (
   | {
       name: 'Blur'
       options?: Partial<{
@@ -121,5 +121,11 @@ export declare type Filters =
   | {
       customFn: (imageData: ImageData) => void
     }
+) & {
+  /**
+   * The space around the shape that the filter can draw on
+   */
+  padding?: number
+}
 
 export declare type FilterFunctions = Exclude<Filters, 'options'>

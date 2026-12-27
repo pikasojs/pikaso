@@ -13,8 +13,8 @@ describe('Events', () => {
   it('should emit an event', () => {
     const event = new Events()
 
-    event.on('shape:move', callback)
-    event.emit('shape:move', obj)
+    event.on('shape:rotate', callback)
+    event.emit('shape:rotate', obj)
 
     expect(callback).toHaveBeenCalledTimes(1)
   })
@@ -32,10 +32,10 @@ describe('Events', () => {
   it('should work with a multi event callback', () => {
     const event = new Events()
 
-    event.on(['shape:create', 'shape:move'], callback)
+    event.on(['shape:create', 'shape:rotate'], callback)
 
     event.emit('shape:create', obj)
-    event.emit('shape:move', obj)
+    event.emit('shape:rotate', obj)
 
     expect(callback).toHaveBeenCalledTimes(2)
   })
