@@ -3,9 +3,11 @@ import Konva from 'konva'
 import { Board } from '../Board'
 import { Filter } from '../Filter'
 import { Tag } from '../Tag'
+import { TextResizer } from '../TextResizer'
 import { ShapeModel } from '../shape/ShapeModel'
-import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
+import { NODE_OVERLAY_ATTRIBUTE, TRANSFORMER_ANCHORS } from '../constants'
 import { isBrowser } from '../utils/detect-environment'
+import { getTransformerConfig } from '../utils/get-transformer-config'
 import { isEditableElement } from '../utils/is-editable-element'
 
 import type { Point, Filters, FilterFunctions, Dimensions } from '../types'
@@ -42,12 +44,18 @@ export class Selection {
   private dimensionsTag: Tag | undefined
 
   /**
+   * Represents the [[TextResizer]]
+   */
+  private readonly textResizer: TextResizer
+
+  /**
    * Represents the start point of selection zone rectangle
    */
   private startPointerPosition: Point
 
   constructor(board: Board) {
     this.board = board
+    this.textResizer = new TextResizer(board)
 
     this.filter = new Filter(board)
 
@@ -184,36 +192,14 @@ export class Selection {
       rotationSnaps: [0, 45, 90, 135, 180, 225, 270, 315],
       keepRatio: shapes.length > 1,
       rotateEnabled: true,
-      enabledAnchors: [
-        'top-left',
-        'top-right',
-        'bottom-left',
-        'bottom-right',
-        'top-center',
-        'bottom-center',
-        'middle-left',
-        'middle-right'
-      ],
+      enabledAnchors: TRANSFORMER_ANCHORS,
       ...this.board.settings.transformer,
       ...this.board.settings.selection?.transformer
     } as Konva.TransformerConfig
 
-    const attrs: Partial<Konva.TransformerConfig> = shapes.reduce(
-      (acc, item) => {
-        const enabledAnchors = item.node.isCached()
-          ? []
-          : (item.config.transformer?.enabledAnchors ?? acc.enabledAnchors)
-
-        return {
-          ...acc,
-          ...item.config.transformer,
-          enabledAnchors
-        }
-      },
-      settings
-    )
-
-    this.transformer.setAttrs(attrs).nodes(shapes.map(shape => shape.node))
+    this.transformer
+      .setAttrs(getTransformerConfig(shapes, settings))
+      .nodes(shapes.map(shape => shape.node))
     this.dimensionsTag?.measure(this.transformer, this.getTransformerRect())
 
     this.transformer.show()
@@ -469,6 +455,7 @@ export class Selection {
      */
     this.transformer.on('transformstart', () => {
       this.board.history.begin(this.list.map(shape => shape.node))
+      this.textResizer.start(this.list)
 
       this.board.events.emit('selection:transformstart', {
         shapes: this.list
@@ -479,8 +466,14 @@ export class Selection {
      * registers Transform event
      * Triggers when the client transforming the transformer
      */
-    this.transformer.on('transform', () => {
-      this.dimensionsTag?.measure(this.transformer, this.getTransformerRect())
+    this.transformer.on('transform', e => {
+      // the event is fired for each shape, after all of them have changed
+      if (e.target === this.list[0]?.node) {
+        this.textResizer.resize(
+          this.transformer.centeredScaling() || e.evt.altKey
+        )
+        this.measure()
+      }
 
       this.board.events.emit('selection:transform', {
         shapes: this.list
@@ -492,6 +485,7 @@ export class Selection {
      * Triggers when transforming finishes
      */
     this.transformer.on('transformend', () => {
+      this.textResizer.stop()
       this.board.history.end()
 
       this.board.events.emit('selection:transformend', {
@@ -500,6 +494,19 @@ export class Selection {
     })
 
     this.board.layer.add(this.transformer)
+  }
+
+  /**
+   * Shows the size of the selection while it is resized
+   */
+  private measure() {
+    if (!this.dimensionsTag) {
+      return
+    }
+
+    // the transformer still has the size before the event
+    this.transformer.forceUpdate()
+    this.dimensionsTag.measure(this.transformer, this.getTransformerRect())
   }
 
   /**

@@ -55,6 +55,10 @@ export declare interface ShapeConfig {
 }
 
 export declare interface LabelConfig extends ShapeConfig {
+  /**
+   * Whether the letters keep their shape while the text is resized. If it is
+   * `false`, the handles stretch the text like a picture
+   */
   keepScale?: boolean
 }
 

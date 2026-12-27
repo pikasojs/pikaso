@@ -4,6 +4,7 @@ import { omit } from '../../utils/omit'
 
 import { Board } from '../../Board'
 import { ShapeModel } from '../../shape/ShapeModel'
+import { TextModel } from '../../shape/models/TextModel'
 
 import type {
   BaseShapes,
@@ -125,7 +126,11 @@ export class ShapesImport {
     images: PreparedJson['images']
   ): ShapeModel {
     const attributes = this.getAttributes(json, images)
-    const { type = '', children = [], config } = json
+    const { type = '', children = [] } = json
+    const config = {
+      keepScale: json.config?.keepScale,
+      transformer: json.config?.transformer ?? {}
+    }
 
     if (type === 'group') {
       return this.board.groups.create(attributes.name ?? '', attributes)
@@ -158,6 +163,10 @@ export class ShapesImport {
       throw new Error(
         `The shape type "${type}" cannot be loaded because its insert() does not return a shape`
       )
+    }
+
+    if (shape instanceof TextModel) {
+      shape.config = { ...shape.config, ...config }
     }
 
     return shape

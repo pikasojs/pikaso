@@ -7,19 +7,25 @@ import { Board } from '../../../Board'
 import { TextEditor } from '../../../TextEditor'
 import { ShapeModel } from '../../ShapeModel'
 
-import type { ShapeConfig, TextConfig } from '../../../types'
+import type { LabelConfig, TextConfig } from '../../../types'
 
 export class TextModel extends ShapeModel<Konva.Text, TextConfig> {
+  /**
+   * @inheritdoc
+   */
+  public config: LabelConfig
+
   /**
    * Represents the [[TextEditor]]
    */
   private readonly editor: TextEditor
 
-  constructor(board: Board, node: Konva.Text, config: ShapeConfig = {}) {
+  constructor(board: Board, node: Konva.Text, config: LabelConfig = {}) {
     fitText(node)
 
     super(board, node, config)
 
+    this.config = { transformer: {}, ...config }
     this.editor = new TextEditor(board, this)
   }
 

@@ -1,7 +1,5 @@
 import Konva from 'konva'
 
-import { LABEL_TRANSFORMER } from '../../../constants'
-
 import { Board } from '../../../Board'
 import { LabelModel } from '../../models/LabelModel'
 
@@ -47,12 +45,6 @@ export class LabelDrawer {
 
     label.add(tagNode).add(textNode)
 
-    return new LabelModel(this.board, label, {
-      ...config,
-      transformer: {
-        ...LABEL_TRANSFORMER,
-        ...(config?.transformer ?? {})
-      }
-    })
+    return new LabelModel(this.board, label, config)
   }
 }

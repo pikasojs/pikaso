@@ -1,7 +1,8 @@
 import Konva from 'konva'
 
 import { getImageUrl } from '../../utils/get-image-url'
-import { getLabelConfig } from '../../utils/get-label-config'
+import { getTextShapeConfig } from '../../utils/get-text-shape-config'
+import { isTextShape } from '../../utils/is-text-shape'
 import { omit } from '../../utils/omit'
 
 import { Board } from '../../Board'
@@ -107,7 +108,6 @@ export class JsonExport {
     positions: Map<Konva.Node, number>
   ): JsonShape {
     const { node, type, isSelectable } = shape
-    const isLabel = shape instanceof LabelModel
     const interactive = this.board.settings.selection?.interactive ?? true
 
     const { attrs, ...rest } = this.nodeToObject(node)
@@ -122,8 +122,10 @@ export class JsonExport {
           [required]: (node as Konva.Node).getAttr(required)
         })
       },
-      ...(isLabel && {
-        config: getLabelConfig(shape.config),
+      ...(isTextShape(shape) && {
+        config: getTextShapeConfig(shape.config)
+      }),
+      ...(shape instanceof LabelModel && {
         children: shape.node.getChildren().map(child => ({
           attrs: this.getAttributes(child),
           className: child.getClassName()

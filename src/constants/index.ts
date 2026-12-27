@@ -6,10 +6,20 @@ export const NODE_OVERLAY_ATTRIBUTE = '__overlay__'
 
 export const JSON_VERSION = 4
 
-export const LABEL_TRANSFORMER = {
-  centeredScaling: false,
-  enabledAnchors: ['middle-left', 'middle-right']
-}
+export const CORNER_ANCHORS = [
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right'
+]
+
+export const TEXT_ANCHORS = [...CORNER_ANCHORS, 'middle-left', 'middle-right']
+
+export const TRANSFORMER_ANCHORS = [
+  ...TEXT_ANCHORS,
+  'top-center',
+  'bottom-center'
+]
 
 /**
  * The types of the shapes whose JSON object has no type

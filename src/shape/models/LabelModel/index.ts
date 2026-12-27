@@ -25,10 +25,8 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
 
     super(board, node, config)
 
-    this.config = config
+    this.config = { transformer: {}, ...config }
     this.editor = new TextEditor(board, this)
-
-    node.on('transform', this.transform.bind(this))
   }
 
   /**
@@ -121,28 +119,6 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
     )
 
     this.updateTransformer()
-  }
-
-  /**
-   * Controls transforming the label
-   * This function rescales the text node and label node
-   * to avoid from stretching that
-   */
-  private transform() {
-    if (
-      this.config.keepScale === false ||
-      this.board.selection.transformer.getActiveAnchor() === 'rotater'
-    ) {
-      return
-    }
-
-    this.textNode.setAttrs({
-      width: this.node.width() * this.node.scaleX(),
-      scaleX: this.node.scaleY()
-    })
-
-    this.node.scaleX(this.textNode.scaleY())
-    this.tagNode.scaleX(this.node.scaleY())
   }
 
   /**

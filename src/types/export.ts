@@ -34,7 +34,7 @@ export interface JsonShape {
    */
   children?: Pick<JsonShape, 'attrs' | 'className'>[]
   /**
-   * The options of a label
+   * The options of a text or a label
    */
   config?: Pick<LabelConfig, 'keepScale' | 'transformer'>
   /**

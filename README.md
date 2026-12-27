@@ -195,6 +195,19 @@ new Pikaso({
 
 A text with a fixed `height`, or with a `width` and `wrap: 'none'`, shows only the part that fits, also while it is edited. Use `maxFontSize` to fit all of it.
 
+#### Resize a text
+
+The handles on the sides of a text or a label change its `width`, so the text wraps. The corners change its `fontSize`, and the padding, borders and shadows follow in proportion. `fontSize()` is always the size on the screen.
+
+To stretch a text like a picture instead, turn `keepScale` off. If the text is already selected, `reselect()` updates its handles:
+
+```js
+text.config.keepScale = false
+editor.selection.reselect()
+```
+
+If several shapes are selected, the board shows the handles that all of them have. A text has only its corners then.
+
 #### Fit a text into its box
 
 `maxFontSize` turns on fitting. The font size follows every change of the text and its box, and no word is broken:
