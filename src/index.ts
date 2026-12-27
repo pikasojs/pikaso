@@ -39,7 +39,8 @@ import type {
   BackgroundOptions,
   JsonData,
   LoadOptions,
-  TemplateValues
+  TemplateValues,
+  SubscribedEvents
 } from './types'
 
 /**
@@ -236,12 +237,23 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * Subscribes to one or multiple events
    *
    * This method is a shortcut to [[Events.on]]
+   *
+   * @returns A function that unsubscribes the callback again
+   *
+   * @example
+   * ```ts
+   * const unsubscribe = editor.on('board:zoom', ({ data }) => {
+   *   console.log(data.scale)
+   * })
+   *
+   * unsubscribe()
+   * ```
    */
-  public on(
-    name: EventListenerNames | EventListenerNames[],
-    callback: ListenerCallback
+  public on<Name extends EventListenerNames>(
+    name: Name | Name[],
+    callback: ListenerCallback<SubscribedEvents<Name>>
   ) {
-    this.events.on(name, callback)
+    return this.events.on(name, callback)
   }
 
   /**
@@ -249,9 +261,9 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    *
    * This method is a shortcut to [[Events.off]]
    */
-  public off(
-    name: EventListenerNames | EventListenerNames[],
-    callback: ListenerCallback
+  public off<Name extends EventListenerNames>(
+    name: Name | Name[],
+    callback: ListenerCallback<SubscribedEvents<Name>>
   ) {
     this.events.off(name, callback)
   }
@@ -265,7 +277,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
 
     this.board.destroy()
     this.init()
-    this.events.emit('history:reset')
+    this.history.clear()
   }
 
   /**

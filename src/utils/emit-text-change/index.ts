@@ -1,6 +1,6 @@
 import { Board } from '../../Board'
+import { LabelModel } from '../../shape/models/LabelModel'
 
-import type { LabelModel } from '../../shape/models/LabelModel'
 import type { TextModel } from '../../shape/models/TextModel'
 
 /**
@@ -10,12 +10,12 @@ import type { TextModel } from '../../shape/models/TextModel'
  * @param shape The text or the label
  */
 export function emitTextChange(board: Board, shape: LabelModel | TextModel) {
-  const name = shape.type === 'label' ? 'label:update-text' : 'text:update-text'
+  const data = { text: shape.textNode.text() }
 
-  board.events.emit(name, {
-    shapes: [shape],
-    data: {
-      text: shape.textNode.text()
-    }
-  })
+  if (shape instanceof LabelModel) {
+    board.events.emit('label:update-text', { shapes: [shape], data })
+    return
+  }
+
+  board.events.emit('text:update-text', { shapes: [shape], data })
 }

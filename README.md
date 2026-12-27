@@ -168,6 +168,36 @@ shape.removeFilter({ css: 'blur(20px)' })
 
 `blur`, `brightness`, `contrast`, `grayscale`, `invert` and `sepia` work everywhere. The other CSS filters do not work in Safari and NodeJs, or together with the filters that are not CSS.
 
+#### Listen to events
+
+`on()` returns a function that unsubscribes again. TypeScript knows the content of each event by its name.
+
+```ts
+const unsubscribe = editor.on('selection:change', ({ shapes }) => {
+  console.log(shapes.length)
+})
+
+unsubscribe()
+
+editor.on('*', event => {
+  if (event.name === 'group:create') {
+    console.log(event.data.groupName)
+  }
+})
+```
+
+A listener that is written on its own gets its type from `ListenerCallback`:
+
+```ts
+import type { ListenerCallback } from 'pikaso'
+
+const onZoom: ListenerCallback<'board:zoom'> = ({ data }) => {
+  console.log(data.scale)
+}
+
+editor.on('board:zoom', onZoom)
+```
+
 #### Drag events
 
 ```js

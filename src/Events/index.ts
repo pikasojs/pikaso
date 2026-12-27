@@ -1,44 +1,47 @@
 import type {
-  EventListenerCallbackEvent,
   EventListenerNames,
+  EventPayloads,
   ListenerCallback,
-  Nullable
+  Nullable,
+  SubscribedEvents
 } from '../types'
 
-interface EventListeners {
-  [key: string]: ListenerCallback[]
+interface Subscription {
+  // a method also accepts the callbacks of a single event
+  callback(event: { name: string; shapes?: unknown; data?: unknown }): void
 }
 
 export class Events {
   /**
    * Represents the list of all event listeneres
    */
-  private listeners: EventListeners = {}
+  private readonly listeners: Partial<
+    Record<EventListenerNames, Subscription[]>
+  > = {}
 
   /**
    * Represents the events that wait for a deferred action
    */
-  private queue: Nullable<Parameters<Events['emit']>[]> = null
+  private queue: Nullable<(() => void)[]> = null
 
   /**
    * Subscribes to one or multiple events
    *
    * @param eventName The event name or array of event names. it can be one of [[EventListenerNames]]
    * @param callback The callback [[EventListenerCallbackEvent]]
+   * @returns A function that unsubscribes the callback again
    */
-  public on(
-    eventName: EventListenerNames | EventListenerNames[],
-    callback: ListenerCallback
+  public on<Name extends EventListenerNames>(
+    eventName: Name | Name[],
+    callback: ListenerCallback<SubscribedEvents<Name>>
   ) {
     const list = Array.isArray(eventName) ? eventName : [eventName]
 
     list.forEach(name => {
-      if (!this.listeners[name]) {
-        this.listeners[name] = []
-      }
-
-      this.listeners[name].push(callback)
+      this.listeners[name] = [...(this.listeners[name] ?? []), { callback }]
     })
+
+    return () => this.off(eventName, callback)
   }
 
   /**
@@ -47,21 +50,17 @@ export class Events {
    * @param eventName The event name. it can be one of [[EventListenerNames]]
    * @param callback The callback [[EventListenerCallbackEvent]]
    */
-  public off(
-    eventName: EventListenerNames | EventListenerNames[],
-    callback: ListenerCallback
+  public off<Name extends EventListenerNames>(
+    eventName: Name | Name[],
+    callback: ListenerCallback<SubscribedEvents<Name>>
   ) {
     const list = Array.isArray(eventName) ? eventName : [eventName]
 
     list.forEach(name => {
-      if (!this.listeners[name]) {
-        return
-      }
+      const listeners = this.listeners[name] ?? []
+      const removed = listeners.find(item => item.callback === callback)
 
-      const index = this.listeners[name].indexOf(callback)
-      if (index > -1) {
-        this.listeners[name].splice(index, 1)
-      }
+      this.listeners[name] = listeners.filter(item => item !== removed)
     })
   }
 
@@ -69,31 +68,28 @@ export class Events {
    * Emits an event to all subscribers of that event
    *
    * @param eventName The event Name [[EventListenerNames]]
-   * @param data The event data [[EventListenerCallbackEvent]]
+   * @param payload The content of the event [[EventPayloads]]
    */
-  public emit(
-    eventName: EventListenerNames,
-    data?: EventListenerCallbackEvent
+  public emit<Name extends keyof EventPayloads>(
+    eventName: Name,
+    payload: EventPayloads[Name]
   ) {
     if (this.queue) {
-      this.queue.push([eventName, data])
+      this.queue.push(() => this.emit(eventName, payload))
       return
     }
 
-    if (!this.listeners[eventName] && !this.listeners['*']) {
-      return
-    }
+    const event = { name: eventName, ...payload }
+    const names: EventListenerNames[] = ['*', eventName]
 
-    const events = ['*', eventName]
-
-    events.forEach(name => {
-      this.listeners[name]?.forEach(fn => {
-        fn({
-          name: eventName,
-          ...data
-        })
+    names.forEach(name =>
+      this.listeners[name]?.forEach(listener => {
+        // another listener can unsubscribe this one
+        if (this.listeners[name]?.includes(listener)) {
+          listener.callback(event)
+        }
       })
-    })
+    )
   }
 
   /**
@@ -105,7 +101,7 @@ export class Events {
    * @internal
    */
   public defer(action: () => void) {
-    const queue: Parameters<Events['emit']>[] = []
+    const queue: (() => void)[] = []
 
     this.queue = queue
 
@@ -115,6 +111,6 @@ export class Events {
       this.queue = null
     }
 
-    queue.forEach(([eventName, data]) => this.emit(eventName, data))
+    queue.forEach(emit => emit())
   }
 }

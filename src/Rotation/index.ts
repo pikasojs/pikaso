@@ -137,7 +137,7 @@ export class Rotation {
       })
     })
 
-    this.board.events.emit('rotation:transform')
+    this.board.events.emit('rotation:transform', {})
   }
 
   /**
@@ -171,7 +171,7 @@ export class Rotation {
       })
     })
 
-    this.board.events.emit('rotation:straighten')
+    this.board.events.emit('rotation:straighten', {})
   }
 
   /**
