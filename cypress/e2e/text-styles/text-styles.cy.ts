@@ -15,8 +15,12 @@ const LATIN =
   'Open house Sunday, 2 to 4 pm. The AV Tower To Let WAVE $2,480,000 fi ffl well-known soft\u00ADhyphen a\u200Bb 東京は 日本の首都 https://pikaso.app/a-b long—dash'.split(
     ' '
   )
-const HEBREW = 'שלום עולם, טוב מחיר $2,500 (דירה) יפה! 12 חדרים'.split(' ')
-const ARABIC = 'مرحبا بالعالم الجميل، السعر 2500 $90 منزل للبيع؟'.split(' ')
+const HEBREW =
+  'שלום עולם, טוב מחיר $2,500 (דירה) יפה! 12 חדרים 50% "בית" [א (ב)] 2-3'.split(
+    ' '
+  )
+const ARABIC =
+  'مرحبا بالعالم الجميل، السعر 2500 $90 منزل للبيع؟ ٢٥٠٠ ٥٠٪ (٣)'.split(' ')
 const ENGLISH = LATIN.slice(0, 14)
 
 describe('Text styles', () => {
@@ -166,6 +170,8 @@ function getRandomConfig(random: (max: number) => number): TextConfig {
       { stroke: '#f00', strokeWidth: 1 + random(4) },
       { stroke: '#f00', strokeWidth: 4, fillAfterStrokeEnabled: true },
       { shadowColor: '#00f', shadowBlur: 4, shadowOffsetX: 4 },
+      { shadowColor: '#00f', shadowOffsetX: 4, opacity: 0.6 },
+      { height: 40 + random(100), ellipsis: true },
       { textDecoration: align === 'justify' ? '' : 'underline line-through' }
     ])
   }

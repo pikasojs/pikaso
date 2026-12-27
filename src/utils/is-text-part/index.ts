@@ -1,22 +1,23 @@
 import type { TextPart } from '../../types'
 
+const STYLES = ['fontStyle', 'textDecoration', 'fill']
+
 /**
  * Checks whether a value is a part of a text with its own style
  *
  * @param value The value
  */
 export function isTextPart(value: unknown): value is TextPart {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
-  const { start, end, fontStyle, textDecoration, fill } = value as TextPart
-
   return (
-    Number.isInteger(start) &&
-    Number.isInteger(end) &&
-    [fontStyle, textDecoration, fill].every(
-      style => style === undefined || typeof style === 'string'
+    typeof value === 'object' &&
+    value !== null &&
+    'start' in value &&
+    'end' in value &&
+    Number.isInteger(value.start) &&
+    Number.isInteger(value.end) &&
+    Object.entries(value).every(
+      ([name, style]) =>
+        !STYLES.includes(name) || ['string', 'undefined'].includes(typeof style)
     )
   )
 }

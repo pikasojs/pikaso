@@ -12,6 +12,8 @@ describe('getTextRange', () => {
     ['a part of a flag', '🇩🇪🇫🇷', [0, 2], [0, 4]],
     ['a letter without its accent', 'e\u0301a', [0, 1], [0, 2]],
     ['a part of an Arabic word', 'مرحبا بالعالم', [7, 9], [6, 13]],
+    ['an Arabic digit', 'سعر ٥٠٪', [4, 5], [4, 5]],
+    ['an Arabic sign', 'للبيع؟', [5, 6], [5, 6]],
     ['a part of a Hebrew word', 'שלום עולם', [6, 8], [6, 8]]
   ])(
     'should return the range of %s',

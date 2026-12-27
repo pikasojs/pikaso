@@ -1,5 +1,6 @@
 import { isBrowser } from '../utils/detect-environment'
 import { getFontSize } from '../utils/get-font-size'
+import { getTextUpdate } from '../utils/get-text-update'
 import { loadFonts } from '../utils/load-fonts'
 import { loadImage } from '../utils/load-image'
 
@@ -73,9 +74,9 @@ export class Template {
         )
       ),
       loadFonts(
-        texts.map(({ shape, text }) => ({
-          ...shape.textNode.getAttrs(),
-          text
+        texts.map(({ shape: { textNode }, text }) => ({
+          ...textNode.getAttrs(),
+          ...getTextUpdate(textNode, { text })
         }))
       )
     ])
@@ -91,10 +92,13 @@ export class Template {
       )
     }
 
-    texts.forEach(({ id, shape, text }) => {
-      const attributes = shape.textNode.getAttrs()
+    texts.forEach(({ id, shape: { textNode }, text }) => {
+      const attributes = {
+        ...textNode.getAttrs(),
+        ...getTextUpdate(textNode, { text })
+      }
 
-      if (!getFontSize({ ...attributes, text }).isFitting) {
+      if (!getFontSize(attributes).isFitting) {
         throw new Error(`The text of "${id}" does not fit its box`)
       }
     })

@@ -7,7 +7,7 @@ import type { TextRange } from '../../types'
  * letters are joined, or a letter
  */
 const UNITS = new RegExp(
-  `[\\p{Script=Arabic}\\p{M}\\u0640\\u200C\\u200D]+|${LETTERS.source}`,
+  `(?:(?=[\\p{L}\\p{M}\\u200C\\u200D])[\\p{Script=Arabic}\\p{M}\\u0640\\u200C\\u200D])+|${LETTERS.source}`,
   'gu'
 )
 

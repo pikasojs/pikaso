@@ -22,7 +22,9 @@ export function getLineParts({
   const last = line.length - 1
   // dots that are not in the text have the style of the letter before them
   const length =
-    line.endsWith('…') && text[start + last] !== '…' ? last : line.length
+    last > 0 && line.endsWith('…') && text[start + last] !== '…'
+      ? last
+      : line.length
 
   return parts
     .map(part => ({

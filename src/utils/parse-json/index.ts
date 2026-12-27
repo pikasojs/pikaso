@@ -183,7 +183,7 @@ function setImageUrls(
  * @param node The node of the text
  */
 function checkStyles(label: string, { attrs }: JsonNode) {
-  const { styles = [] } = attrs as { styles?: unknown }
+  const { styles = [] }: Record<string, unknown> = attrs
 
   if (!Array.isArray(styles) || !styles.every(isTextPart)) {
     throw new Error(`${label} of the JSON has invalid styles`)

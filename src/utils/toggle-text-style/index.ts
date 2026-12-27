@@ -11,7 +11,10 @@ import type {
   TextStyleName
 } from '../../types'
 
-const LINES = { underline: 'underline', strikethrough: 'line-through' }
+const LINES: { name: TextStyleName; line: string }[] = [
+  { name: 'underline', line: 'underline' },
+  { name: 'strikethrough', line: 'line-through' }
+]
 
 /**
  * Adds a style to a part of a text, or removes it if the whole part has it
@@ -46,10 +49,10 @@ export function toggleTextStyle(
       }
 
       return {
-        textDecoration: Object.keys(LINES)
-          .map(key => key as keyof typeof LINES)
-          .filter(key => (key === name ? isAdded : hasStyle(style, key)))
-          .map(key => LINES[key])
+        textDecoration: LINES.filter(decoration =>
+          decoration.name === name ? isAdded : hasStyle(style, decoration.name)
+        )
+          .map(({ line }) => line)
           .join(' ')
       }
     },
@@ -75,7 +78,10 @@ function hasStyle(
     return parseFontStyle(fontStyle).isItalic
   }
 
-  return textDecoration.includes(LINES[name])
+  return LINES.some(
+    decoration =>
+      decoration.name === name && textDecoration.includes(decoration.line)
+  )
 }
 
 /**

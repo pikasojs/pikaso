@@ -173,6 +173,22 @@ describe.each<ShapeType>(['text', 'label'])('Text styles -> %s', type => {
     expect(shape.textNode.fontStyle()).toBe('italic')
   })
 
+  it('should fill a box that has no room for the old bold part', async () => {
+    const { editor, shape } = createShape(type, {
+      width: BOLD_WIDTH,
+      height: FONT_SIZE,
+      maxFontSize: FONT_SIZE,
+      minFontSize: FONT_SIZE,
+      wrap: 'none'
+    })
+    shape.toggleStyle('bold', OPEN)
+    const text = 'x'.repeat((BOLD_WIDTH * 2) / FONT_SIZE)
+
+    await editor.fillTemplate({ headline: text })
+
+    expect(shape.textNode.text()).toBe(text)
+  })
+
   it('should save and load the parts', async () => {
     const { editor, shape } = createShape(type)
     shape.toggleStyle('bold', OPEN)

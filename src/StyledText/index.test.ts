@@ -104,6 +104,12 @@ describe('StyledText', () => {
 
     expect(getLines({ ...config, ...bold(1, 2) })).toEqual([['aa…', 5]])
     expect(getLines({ ...config, ...bold(0, 5) })).toEqual([['a…', 4]])
+    expect(
+      getLines({ ...config, text: 'a\n\nb', height: 4, ...bold(0, 4) })
+    ).toEqual([
+      ['a', 2],
+      ['…', 2]
+    ])
   })
 
   it('should find the paragraph after a line with dots', () => {

@@ -93,9 +93,10 @@ export class StyledText extends Konva.Text {
    */
   public _setTextData() {
     const text = this.text()
+    const { styles }: TextConfig = this.attrs
     const paragraphs = [...text.matchAll(/\n/g)].map(({ index }) => index + 1)
 
-    this.parts = getTextParts(text, (this.attrs as TextConfig).styles)
+    this.parts = getTextParts(text, styles)
     this.lineStarts = []
     // Konva measures the dots before the first paragraph
     this.paragraphs = [...(this.ellipsis() ? [0] : []), 0, ...paragraphs]
@@ -291,6 +292,8 @@ export class StyledText extends Konva.Text {
     const parts = this.getParts(line, this.lineStarts[index])
     const letterSpacing = isRightToLeft ? this.letterSpacing() : 0
     // only the canvas knows which letters of a right-to-left text get a space
+    // shortcut: Chrome puts a space at a styled quote mark before an Arabic
+    // word, measure the mark with its word when spaced Arabic texts need it
     const measure = (text: string, fontStyle?: string) =>
       letterSpacing
         ? measureText({
