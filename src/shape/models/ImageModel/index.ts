@@ -1,5 +1,7 @@
 import Konva from 'konva'
 
+import { getCoverAttributes } from '../../../utils/get-cover-attributes'
+import { loadImage } from '../../../utils/load-image'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 
 import { Board } from '../../../Board'
@@ -13,6 +15,11 @@ export class ImageModel extends ShapeModel<Konva.Image, Konva.ImageConfig> {
    * Represents the [[ImageCropper]]
    */
   private readonly cropper: ImageCropper
+
+  /**
+   * Represents the number of requested images
+   */
+  private requests = 0
 
   constructor(board: Board, node: Konva.Image, config: ShapeConfig = {}) {
     super(board, node, config)
@@ -32,6 +39,52 @@ export class ImageModel extends ShapeModel<Konva.Image, Konva.ImageConfig> {
    */
   public get isCropping() {
     return this.cropper.isActive
+  }
+
+  /**
+   * Replaces the image and keeps its frame, rotation, corners and filters. The
+   * new image covers the frame from the center, so it is not stretched
+   *
+   * It is ignored when another image is set, or the shape is destroyed, before
+   * it is loaded
+   *
+   * @param source The image [[File]], url or node
+   *
+   * @example
+   * ```ts
+   * await image.setImage('<IMAGE_URL>')
+   * ```
+   */
+  public async setImage(source: File | Konva.Image | string) {
+    this.requests += 1
+
+    const request = this.requests
+    const image = await loadImage(
+      source,
+      this.board.settings.image?.crossOrigin
+    )
+
+    if (request !== this.requests || !this.node.getLayer()) {
+      return
+    }
+
+    this.replaceImage(image)
+  }
+
+  /**
+   * Replaces the image with one that is already loaded
+   *
+   * @param image The node of the new image
+   *
+   * @internal
+   */
+  public replaceImage(image: Konva.Image) {
+    // an image that is still loading is older than this one
+    this.requests += 1
+
+    this.board.history.create(this.node, () =>
+      (this.node as Konva.Node).setAttrs(getCoverAttributes(this.node, image))
+    )
   }
 
   /**

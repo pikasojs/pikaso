@@ -1,8 +1,6 @@
 import Konva from 'konva'
 
-import { imageToDataUrl } from '../../../utils/image-to-url'
-import { createImageFromUrl } from '../../../utils/create-image-from-url'
-import { isBrowser } from '../../../utils/detect-environment'
+import { loadImage } from '../../../utils/load-image'
 
 import { Board } from '../../../Board'
 import { ImageModel } from '../../models/ImageModel'
@@ -32,23 +30,9 @@ export class ImageDrawer {
     image: File | Konva.Image | string,
     config: Partial<Konva.ImageConfig> = {}
   ): Promise<ImageModel> {
-    let imageInstance: Konva.Image
+    const node = await loadImage(image, this.board.settings.image?.crossOrigin)
 
-    if (image instanceof Konva.Image) {
-      imageInstance = image
-    } else {
-      const url =
-        isBrowser() && image instanceof File
-          ? await imageToDataUrl(image)
-          : image
-
-      imageInstance = await createImageFromUrl(
-        url as string,
-        this.board.settings.image?.crossOrigin
-      )
-    }
-
-    return this.createShape(imageInstance, config)
+    return this.createShape(node, config)
   }
 
   /**
