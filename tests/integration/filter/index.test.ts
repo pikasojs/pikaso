@@ -2,6 +2,8 @@ import Konva from 'konva'
 
 import { createEditor } from '../../../jest/utils/create-editor'
 
+import type { Filters } from '../../../src/types'
+
 describe('Filter', () => {
   const shapeConfig = {
     x: 200,
@@ -289,5 +291,27 @@ describe('Filter', () => {
     rect.removeFilter({ name: 'Blur' })
 
     expect(rect.node.getAttr('filterPadding')).toBeUndefined()
+  })
+
+  it.each<[string, Filters, object]>([
+    [
+      'Brightness',
+      { name: 'Brightness', options: { brightness: 1.5 } },
+      { brightness: 1.5 }
+    ],
+    [
+      'Threshold',
+      { name: 'Threshold', options: { threshold: 0.4 } },
+      { threshold: 0.4 }
+    ]
+  ])('should save and load the %s filter', async (name, filter, options) => {
+    const editor = createEditor()
+
+    editor.shapes.circle.insert(shapeConfig).addFilter(filter)
+    await editor.load(JSON.stringify(editor.export.toJson()))
+
+    const [shape] = editor.board.shapes
+    expect(shape.filters).toEqual([{ name }])
+    expect(shape.node.attrs).toMatchObject(options)
   })
 })

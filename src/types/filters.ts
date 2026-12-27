@@ -18,6 +18,24 @@ export declare type Filters = (
       }>
     }
   | {
+      name: 'Brightness'
+      options?: Partial<{
+        /**
+         * Multiplies the colors like the CSS filter. `1` does not change them
+         */
+        brightness: number
+      }>
+    }
+  | {
+      name: 'Threshold'
+      options?: Partial<{
+        /**
+         * The level between `0` and `1` that separates black and white
+         */
+        threshold: number
+      }>
+    }
+  | {
       name: 'Solarize'
       options?: Partial<{
         threshold: number
