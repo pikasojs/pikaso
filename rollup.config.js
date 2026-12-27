@@ -54,7 +54,9 @@ export default [
       dir: 'lib',
       format: 'cjs',
       exports: 'named',
-      interop: 'auto'
+      interop: 'auto',
+      // NodeJs does not find the name of a live export like Konva
+      externalLiveBindings: false
     }
   },
   {
