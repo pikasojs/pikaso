@@ -4,6 +4,7 @@ import { Board } from '../../Board'
 import { Filter } from '../../Filter'
 import { Flip } from '../../Flip'
 import { NODE_DELETED_ATTRIBUTE, NODE_FILTERS_ATTRIBUTE } from '../../constants'
+import { arrangeShapes } from '../../utils/arrange-shapes'
 import { cloneNode } from '../../utils/clone-node'
 
 import type {
@@ -363,6 +364,55 @@ export abstract class ShapeModel<
 
       return shape
     })
+  }
+
+  /**
+   * Moves the shape in front of all other shapes of its group or board
+   *
+   * @example
+   * ```ts
+   * shape.bringToFront()
+   * ```
+   */
+  public bringToFront() {
+    arrangeShapes(this.board, [this], 'front')
+  }
+
+  /**
+   * Moves the shape behind all other shapes of its group or board.
+   * The background image stays behind it
+   *
+   * @example
+   * ```ts
+   * shape.sendToBack()
+   * ```
+   */
+  public sendToBack() {
+    arrangeShapes(this.board, [this], 'back')
+  }
+
+  /**
+   * Moves the shape in front of the next shape above it
+   *
+   * @example
+   * ```ts
+   * shape.bringForward()
+   * ```
+   */
+  public bringForward() {
+    arrangeShapes(this.board, [this], 'forward')
+  }
+
+  /**
+   * Moves the shape behind the next shape below it
+   *
+   * @example
+   * ```ts
+   * shape.sendBackward()
+   * ```
+   */
+  public sendBackward() {
+    arrangeShapes(this.board, [this], 'backward')
   }
 
   /**

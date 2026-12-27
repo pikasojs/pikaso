@@ -56,6 +56,8 @@ export interface TextConfig extends Konva.TextConfig {
   styles?: TextPart[]
 }
 
+export type Arrangement = 'front' | 'back' | 'forward' | 'backward'
+
 export declare interface ShapeConfig {
   transformer?: Konva.TransformerConfig
   selectable?: boolean

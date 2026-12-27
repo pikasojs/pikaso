@@ -9,6 +9,7 @@ import { Tag } from '../Tag'
 import { TextResizer } from '../TextResizer'
 import { ShapeModel } from '../shape/ShapeModel'
 import { NODE_OVERLAY_ATTRIBUTE, TRANSFORMER_ANCHORS } from '../constants'
+import { arrangeShapes } from '../utils/arrange-shapes'
 import { isBrowser } from '../utils/detect-environment'
 import { getPixelSize } from '../utils/get-pixel-size'
 import { getTransformerConfig } from '../utils/get-transformer-config'
@@ -379,6 +380,55 @@ export class Selection {
     this.multi(shapes)
 
     return shapes
+  }
+
+  /**
+   * Moves the selected shapes in front of all other shapes of their group or board
+   *
+   * @example
+   * ```ts
+   * editor.selection.bringToFront()
+   * ```
+   */
+  public bringToFront() {
+    arrangeShapes(this.board, this.list, 'front')
+  }
+
+  /**
+   * Moves the selected shapes behind all other shapes of their group or board.
+   * The background image stays behind them
+   *
+   * @example
+   * ```ts
+   * editor.selection.sendToBack()
+   * ```
+   */
+  public sendToBack() {
+    arrangeShapes(this.board, this.list, 'back')
+  }
+
+  /**
+   * Moves the selected shapes in front of the next shape above them
+   *
+   * @example
+   * ```ts
+   * editor.selection.bringForward()
+   * ```
+   */
+  public bringForward() {
+    arrangeShapes(this.board, this.list, 'forward')
+  }
+
+  /**
+   * Moves the selected shapes behind the next shape below them
+   *
+   * @example
+   * ```ts
+   * editor.selection.sendBackward()
+   * ```
+   */
+  public sendBackward() {
+    arrangeShapes(this.board, this.list, 'backward')
   }
 
   /**

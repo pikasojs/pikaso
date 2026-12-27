@@ -122,6 +122,21 @@ const copy = shape.duplicate()
 editor.selection.duplicate()
 ```
 
+#### Change the order of shapes
+
+```js
+shape.bringToFront()
+shape.sendToBack()
+
+// one step at a time
+shape.bringForward()
+shape.sendBackward()
+
+editor.selection.bringToFront()
+```
+
+Several shapes keep their own order and are one step of the history. The shapes of a group change their order in the group, and the background image always stays at the back.
+
 #### Clip shapes
 
 A group can hide everything outside of an area:
@@ -430,6 +445,7 @@ Using Pikaso in a NodeJs environment is similar to using it in a browser.
 - [State Management (Undo/Redo)](https://pikaso.app/#/core/history)
 - [Flipping  ](https://pikaso.app/#/core/flip)
 - [Zoom and Pan](#zoom-and-pan)
+- [Layer Order](#change-the-order-of-shapes)
 - [Image Cropping](#crop-an-image)
 - [Interactive Selection Management](https://pikaso.app/#/core/selection)
 - [Snap to Grid](https://pikaso.app/#/core/snap-grid)
