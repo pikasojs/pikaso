@@ -1,25 +1,23 @@
 {
   "compilerOptions": {
-    "module": "ES6",
-    "target": "ES5",
-    "noImplicitAny": true,
+    "module": "ES2020",
+    "target": "ES2020",
+    "strict": true,
+    "strictPropertyInitialization": false,
     "noEmit": true,
-    "strictNullChecks": true,
     "removeComments": true,
     "preserveConstEnums": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
-    "moduleResolution": "Node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
+    "types": ["jest", "node"],
     "skipLibCheck": true,
     "rootDir": "src",
-    "baseUrl": "/",
     "lib": [
-      "ES2017",
-      "ES2019.array",
+      "ES2020",
       "dom"
-    ],
-    "downlevelIteration": true
+    ]
   },
   "compileOnSave": true,
   "include": [

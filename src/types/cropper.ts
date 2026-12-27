@@ -48,5 +48,4 @@ export interface CircularCropperOptions extends BaseCropperOptions {
 }
 
 export declare type CropperOptions =
-  | RectangleCropperOptions
-  | CircularCropperOptions
+  RectangleCropperOptions | CircularCropperOptions

@@ -2,7 +2,7 @@ import path from 'path'
 import { fileURLToPath } from 'node:url'
 
 import { fixupConfigRules, fixupPluginRules } from '@eslint/compat'
-import _import from 'eslint-plugin-import'
+import importPlugin from 'eslint-plugin-import-x'
 import prettier from 'eslint-plugin-prettier'
 import typescriptEslint from '@typescript-eslint/eslint-plugin'
 import globals from 'globals'
@@ -22,15 +22,12 @@ export default [
   ...fixupConfigRules(
     compat.extends(
       'prettier',
-      'plugin:prettier/recommended',
-      'plugin:import/errors',
-      'plugin:import/warnings',
-      'plugin:import/typescript'
+      'plugin:prettier/recommended'
     )
   ),
   {
     plugins: {
-      import: fixupPluginRules(_import),
+      import: importPlugin,
       prettier: fixupPluginRules(prettier),
       '@typescript-eslint': typescriptEslint
     },
@@ -50,9 +47,9 @@ export default [
     },
 
     settings: {
-      'import/resolver': {
+      'import-x/resolver': {
         node: {
-          'import/extensions': ['.js', '.ts', '.d.ts', '.json']
+          extensions: ['.js', '.ts', '.d.ts', '.json']
         },
 
         typescript: {}

@@ -14,8 +14,8 @@ const banner = `/* Pikaso v${pkg.version} by [${
 
 export default [
   {
+    external: [/^konva/],
     plugins: [
-      ignore(['canvas']),
       nodeResolve(),
       commonjs({
         exclude: '/node_modules/'
@@ -35,7 +35,7 @@ export default [
     }
   },
   {
-    external: ['canvas'],
+    external: [/^konva/],
     plugins: [
       nodeResolve(),
       commonjs({
@@ -53,7 +53,8 @@ export default [
       banner,
       dir: 'lib',
       format: 'cjs',
-      exports: 'named'
+      exports: 'named',
+      interop: 'auto'
     }
   },
   {

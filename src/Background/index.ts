@@ -96,11 +96,11 @@ export class Background {
       size: 'resize'
     }
   ) {
-    this.board.history.create(
-      this.board.layer,
-      [this.board.stage, this.image.node, this.overlay.node],
-      this.board.rescale.bind(this)
-    )
+    this.board.history.create(this.board.layer, [
+      this.board.stage,
+      this.image.node,
+      this.overlay.node
+    ])
 
     const background = await createImageFromUrl(url)
 

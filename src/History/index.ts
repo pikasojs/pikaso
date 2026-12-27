@@ -195,7 +195,7 @@ export class History {
   private getNodesTree(node: HistoryNode | HistoryNode[]): HistoryNode[] {
     if (node) {
       const list = Array.isArray(node) ? node : [node]
-      return list.reduce(
+      return list.reduce<HistoryNode[]>(
         (acc, item) => [
           ...acc,
           item,

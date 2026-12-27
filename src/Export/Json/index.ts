@@ -70,11 +70,11 @@ export class JsonExport {
       data.attrs.url = node.attrs.image.src
     }
 
-    const filters = (node.filters() || []).map(filter => {
-      return Object.keys(Konva.Filters).find(
-        (name: keyof typeof Konva.Filters) => Konva.Filters[name] === filter
-      )
-    }) as string[]
+    const names = Object.keys(Konva.Filters) as (keyof typeof Konva.Filters)[]
+
+    const filters = (node.filters() || []).map(filter =>
+      names.find(name => Konva.Filters[name] === filter)
+    ) as string[]
 
     const attrs = omit(
       {

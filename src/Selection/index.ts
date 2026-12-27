@@ -582,7 +582,7 @@ export class Selection {
    * @see [[Selection.onDragZoneEnd]]
    *
    */
-  private onWindowMouseUp(e: MouseEvent) {
+  private onWindowMouseUp(e: MouseEvent | TouchEvent) {
     if (e.target instanceof HTMLCanvasElement) {
       return
     }
@@ -647,7 +647,7 @@ export class Selection {
   private getParentNode(
     node: Konva.Stage | Konva.Group | Konva.Shape
   ): Konva.Group | Konva.Shape {
-    let item = node
+    let item = node as Konva.Group | Konva.Shape
 
     while (item.parent && item.parent?.getType() !== 'Layer') {
       item = item.parent as Konva.Group | Konva.Shape

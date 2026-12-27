@@ -18,11 +18,13 @@ export interface DrawingOptions {
 }
 
 export declare interface IDrawableShape {
-  draw: (config: Partial<Konva.ShapeConfig>) => void
-  stopDrawing: () => void
+  draw(config: Partial<Konva.ShapeConfig>): void
+  stopDrawing(): void
 }
 
-export interface TriangleConfig
-  extends Omit<Konva.RegularPolygonConfig, 'sides'> {
+export interface TriangleConfig extends Omit<
+  Konva.RegularPolygonConfig,
+  'sides'
+> {
   sides?: 3
 }

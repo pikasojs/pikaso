@@ -129,10 +129,10 @@ export class Import {
           Array.isArray(json.filters) &&
           json.filters?.length > 0
         ) {
-          json.filters.forEach((name: keyof typeof Konva.Filters) => {
+          json.filters.forEach(name => {
             instance!.node.filters([
               ...(instance?.node.filters() || []),
-              Konva.Filters[name]
+              Konva.Filters[name as keyof typeof Konva.Filters]
             ])
           })
 

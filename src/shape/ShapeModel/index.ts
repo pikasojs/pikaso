@@ -457,22 +457,22 @@ export abstract class ShapeModel<
     /**
      * resets originalX and originalY that has been set by [[Rotation]]
      */
-    this.node.on('dragend', node =>
-      node.currentTarget.setAttrs({
+    this.node.addEventListener('dragend', () => {
+      this.node.setAttrs({
         originalX: undefined,
         originalY: undefined
       })
-    )
+    })
 
     /**
      * resets scaleX and scaleX that has been set by [[Rotation]]
      */
-    this.node.on('transformend', node =>
-      node.currentTarget.setAttrs({
+    this.node.addEventListener('transformend', () => {
+      this.node.setAttrs({
         originalScaleX: undefined,
         originalScaleY: undefined
       })
-    )
+    })
   }
 
   /**

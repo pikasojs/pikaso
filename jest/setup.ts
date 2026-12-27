@@ -1,7 +1,10 @@
 if (global.document) {
   global.document.createElement = (function (create) {
-    return function () {
-      const element: HTMLElement = create.apply(this, arguments)
+    return function (
+      this: Document,
+      ...parameters: [tagName: string, options?: ElementCreationOptions]
+    ) {
+      const element: HTMLElement = create.apply(this, parameters)
 
       if (element.tagName === 'IMG') {
         setTimeout(() => {
