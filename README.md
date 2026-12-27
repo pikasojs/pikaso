@@ -184,7 +184,7 @@ editor.on(['text:editstart', 'text:editend'], ({ name, shapes }) => {
 })
 ```
 
-`text:update-text` and `label:update-text` tell you about the new text. If your app has its own text editor, turn this one off:
+`text:update-text` and `label:update-text` tell you about a changed text or a changed style. If your app has its own text editor, turn this one off:
 
 ```js
 new Pikaso({

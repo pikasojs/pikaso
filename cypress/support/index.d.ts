@@ -19,6 +19,7 @@ declare namespace Cypress {
       options?: Partial<Cypress.Loggable & Cypress.Timeoutable>
     ): Cypress.Chainable<string>
     loadImage(fileName: string, mimeType?: string): Cypress.Chainable<string>
+    pressKeys(...keys: string[]): Cypress.Chainable<null>
     getEditor(): PromiseLike<import('../../src').default>
   }
 }

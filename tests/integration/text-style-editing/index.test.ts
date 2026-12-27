@@ -64,7 +64,7 @@ describe.each<ShapeType>(['text', 'label'])(
       shape.stopEditing()
 
       expect(editor.history.getList().length).toBe(steps + 1)
-      expect(onUpdate).not.toHaveBeenCalled()
+      expect(onUpdate).toHaveBeenCalledTimes(1)
 
       editor.undo()
       expect(shape.textNode.getAttrs().styles).toBeUndefined()

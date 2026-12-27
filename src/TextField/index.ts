@@ -1,9 +1,8 @@
 import Konva from 'konva'
 
-import { getFontRuns } from '../utils/get-font-runs'
-import { parseFontStyle } from '../utils/parse-font-style'
+import { createTextSpans } from '../utils/create-text-spans'
 
-import type { Nullable, TextConfig, TextFieldRange } from '../types'
+import type { Nullable, TextFieldRange } from '../types'
 
 /**
  * The events of the field that the board and the page do not get. They would
@@ -206,32 +205,16 @@ export class TextField {
   }
 
   /**
-   * Creates an element for each part of the text that has its own font
+   * Creates the elements of the text
    */
-  private createChildren() {
-    const { text = '', styles }: TextConfig = this.textNode.getAttrs()
-
-    const children: HTMLElement[] = getFontRuns(text, styles).map(run => {
-      const child = document.createElement('span')
-
-      child.textContent = run.text
-      // another font does not change the height of the line
-      Object.assign(child.style, { all: 'unset', verticalAlign: 'top' })
-
-      if (run.fontStyle) {
-        const { isItalic, weight = 'normal' } = parseFontStyle(run.fontStyle)
-
-        child.style.fontStyle = isItalic ? 'italic' : 'normal'
-        child.style.fontWeight = weight
-      }
-
-      return child
-    })
+  private createChildren(): HTMLElement[] {
+    const text = this.textNode.text()
+    const spans = createTextSpans(this.textNode)
 
     // a browser shows an empty last line only with this element
     return text === '' || text.endsWith('\n')
-      ? [...children, document.createElement('br')]
-      : children
+      ? [...spans, document.createElement('br')]
+      : spans
   }
 
   /**

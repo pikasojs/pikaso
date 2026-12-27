@@ -259,9 +259,7 @@ export class TextEditor {
 
     history.setPendingAction(this.record)
 
-    if (attributes.text !== recorded.text) {
-      emitTextChange(this.board, this.shape)
-    }
+    emitTextChange(this.board, this.shape)
   }
 
   /**

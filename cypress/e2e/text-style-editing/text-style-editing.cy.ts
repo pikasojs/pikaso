@@ -1,8 +1,6 @@
 /// <reference types="cypress" />
 /// <reference path="../../support/index.d.ts" />
 
-import { pressKeys } from '../../support/utils/press-keys'
-
 import type { Pikaso } from '../../../src/index.all'
 import type { TextConfig, TextPart } from '../../../src/types'
 
@@ -94,12 +92,37 @@ TYPES.forEach(type => {
       )
     })
 
+    it('should paste plain text in the style at the cursor', () => {
+      cy.getEditor().then(editor => {
+        const shape = insertShape(editor, type, { text: TEXT, styles: [HOUSE] })
+        startEditing(shape, 10)
+
+        const clipboardData = new DataTransfer()
+        clipboardData.setData('text/plain', 's\nand')
+        clipboardData.setData('text/html', '<h1>s</h1><i>and</i>')
+        getField(shape).dispatchEvent(
+          new ClipboardEvent('paste', {
+            clipboardData,
+            bubbles: true,
+            cancelable: true
+          })
+        )
+
+        cy.pressKeys('y').then(() => {
+          expect(shape.textNode.text()).equal('Open houses\nandy Sunday')
+          expect(getStyles(shape.textNode.getAttrs())).equal(
+            'houses\nandy=bold'
+          )
+        })
+      })
+    })
+
     it('should bring back the text and the styles with Escape', () => {
       cy.getEditor().then(editor => {
         const shape = insertShape(editor, type, { text: TEXT, styles: [HOUSE] })
         startEditing(shape, 0)
 
-        pressKeys(...selectWord, 'Ctrl+i', 'x', 'Escape').then(() => {
+        cy.pressKeys(...selectWord, 'Ctrl+i', 'x', 'Escape').then(() => {
           expect(shape.isEditing).equal(false)
           expect(shape.textNode.text()).equal(TEXT)
           expect(shape.textNode.getAttrs().styles).deep.equal([HOUSE])
@@ -113,7 +136,7 @@ TYPES.forEach(type => {
         const step = editor.history.getStep()
         startEditing(shape, 0)
 
-        pressKeys('Ctrl+z', 'Ctrl+z', 'Backspace', 'ArrowRight').then(() => {
+        cy.pressKeys('Ctrl+z', 'Ctrl+z', 'Backspace', 'ArrowRight').then(() => {
           expect(editor.history.getStep()).equal(step)
           expect(shape.isEditing).equal(true)
           expect(shape.node.x()).equal(100)
@@ -130,7 +153,7 @@ TYPES.forEach(type => {
         editor.board.container?.after(button)
         startEditing(shape, 0)
 
-        pressKeys(...selectWord)
+        cy.pressKeys(...selectWord)
         cy.wrap(button)
           .click()
           .then(() => {
@@ -149,6 +172,8 @@ TYPES.forEach(type => {
           { text: 'Open house\nSunday', width: 260, align: 'center' },
           { text: `${TEXT}\nand Monday`, align: 'right', lineHeight: 1.4 },
           { letterSpacing: 4, padding: 12 },
+          // Chromium moves these letters closer on a page than on a canvas
+          { text: 'Your Way To A New View', styles: [], width: 900 },
           // Konva draws it from the left
           {
             text: 'שלום עולם',
@@ -213,7 +238,7 @@ function checkKeys(
     startEditing(shape, cursor)
 
     steps.forEach(([keys, expected]) => {
-      pressKeys(...keys).then(() => {
+      cy.pressKeys(...keys).then(() => {
         expect(getStyles(shape.textNode.getAttrs())).equal(expected)
         expect(getField(shape).textContent).equal(shape.textNode.text())
       })
