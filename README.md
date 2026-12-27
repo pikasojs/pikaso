@@ -187,7 +187,7 @@ const editor = new Pikaso({
 })
 ```
 
-The opposite corner stays in its place while a shape is resized. Hold Alt to resize it from its center, or set `centeredScaling: true` to always do that.
+The opposite corner stays in its place while a shape is resized. Hold Alt to resize it from its center, or set `centeredScaling: true` to always do that. The corners keep the proportions of images, of groups with an image, and of several selected shapes.
 
 All options of [Konva.Transformer](https://konvajs.org/api/Konva.Transformer.html) work here, also `anchorStyleFunc` for a completely different look.
 

@@ -2,6 +2,8 @@ import { createEditor } from '../../../jest/utils/create-editor'
 import { dragHandle } from '../../../jest/utils/drag-handle'
 import { dragPointer } from '../../../jest/utils/drag-pointer'
 
+import type { ShapeModel } from '../../../src/shape/ShapeModel'
+
 describe('Selection', () => {
   const shapeConfig = {
     x: 100,
@@ -371,6 +373,108 @@ describe('Selection', () => {
 
     expect(rect.node.getClientRect().x).toBeCloseTo(350)
     expect(rect.node.getClientRect().width).toBeCloseTo(400)
+  })
+
+  describe('Proportions of an image', () => {
+    const position = { x: 300, y: 200, width: 200, height: 100 }
+
+    const createImage = async (keepRatio?: boolean) => {
+      const editor = createEditor({
+        selection: {
+          transformer: { ...(keepRatio !== undefined && { keepRatio }) }
+        }
+      })
+      const image = await editor.shapes.image.insert('200x100', position)
+
+      return { editor, image }
+    }
+
+    const createGroup = async (keepRatio?: boolean) => {
+      const { editor, image } = await createImage(keepRatio)
+      const rect = editor.shapes.rect.insert({ ...position, y: 350 })
+      const { container } = editor.board.groups.attach([image, rect], 'photo')
+
+      return { editor, image, container }
+    }
+
+    const getRatio = ({ node }: ShapeModel) => {
+      const { width, height } = node.getClientRect()
+
+      return width / height
+    }
+
+    it('should stay with a corner', async () => {
+      const { editor, image } = await createImage()
+
+      image.select()
+      dragHandle(editor.selection.transformer, 'bottom-right', [
+        { x: 100, y: 0 }
+      ])
+
+      expect(image.node.getClientRect().width).toBeGreaterThan(200)
+      expect(getRatio(image)).toBeCloseTo(2)
+    })
+
+    it('should change with a side', async () => {
+      const { editor, image } = await createImage()
+
+      image.select()
+      dragHandle(editor.selection.transformer, 'middle-right', [
+        { x: 100, y: 0 }
+      ])
+
+      expect(getRatio(image)).toBeCloseTo(3)
+    })
+
+    it('should stay in a group', async () => {
+      const { editor, image, container } = await createGroup()
+
+      container.select()
+      dragHandle(editor.selection.transformer, 'bottom-right', [
+        { x: 100, y: 0 }
+      ])
+
+      expect(image.node.getClientRect().width).toBeGreaterThan(200)
+      expect(getRatio(image)).toBeCloseTo(2)
+    })
+
+    it('should change in a group with the setting', async () => {
+      const { editor, image, container } = await createGroup(false)
+
+      container.select()
+      dragHandle(editor.selection.transformer, 'bottom-right', [
+        { x: 100, y: 0 }
+      ])
+
+      expect(getRatio(image)).toBeCloseTo(3)
+    })
+
+    it('should stay for the background image', async () => {
+      const editor = createEditor()
+      await editor.loadFromUrl('200x100')
+      const image = editor.board.background.image
+      image.isSelectable = true
+
+      image.select()
+      dragHandle(editor.selection.transformer, 'bottom-right', [
+        { x: -300, y: 0 }
+      ])
+
+      expect(editor.selection.list).toEqual([image])
+      expect(getRatio(image)).toBeCloseTo(2)
+    })
+  })
+
+  it('should stretch a shape that is not an image with its corners', () => {
+    const editor = createEditor()
+    const size = { width: 200, height: 100 }
+    const rect = editor.shapes.rect.insert({ x: 300, y: 200, ...size })
+
+    rect.select()
+    dragHandle(editor.selection.transformer, 'bottom-right', [{ x: 100, y: 0 }])
+
+    expect(rect.node.getClientRect().width).toBeCloseTo(300)
+    expect(rect.node.getClientRect().height).toBeCloseTo(100)
   })
 
   it('should deselect a shape when it is hidden', () => {

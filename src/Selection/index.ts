@@ -12,6 +12,7 @@ import { NODE_OVERLAY_ATTRIBUTE, TRANSFORMER_ANCHORS } from '../constants'
 import { isBrowser } from '../utils/detect-environment'
 import { getPixelSize } from '../utils/get-pixel-size'
 import { getTransformerConfig } from '../utils/get-transformer-config'
+import { hasImage } from '../utils/has-image'
 import { isEditableElement } from '../utils/is-editable-element'
 
 import type {
@@ -225,7 +226,7 @@ export class Selection {
       visible: true,
       centeredScaling: false,
       rotationSnaps: [0, 45, 90, 135, 180, 225, 270, 315],
-      keepRatio: shapes.length > 1,
+      keepRatio: shapes.length > 1 || shapes.some(hasImage),
       rotateEnabled: true,
       enabledAnchors: TRANSFORMER_ANCHORS,
       ...this.board.settings.selection?.transformer
