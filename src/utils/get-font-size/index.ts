@@ -1,4 +1,4 @@
-import Konva from 'konva'
+import { StyledText } from '../../StyledText'
 
 import type { TextConfig } from '../../types'
 
@@ -19,15 +19,15 @@ const WORDS =
 export function getFontSize(config: TextConfig) {
   const { width, height, wrap, ellipsis, maxFontSize, minFontSize } = config
 
-  const box = new Konva.Text({
+  const box = new StyledText({
     ...config,
     fontSize: maxFontSize || config.fontSize,
     ellipsis: false
   })
-  const lines = new Konva.Text({ ...box.getAttrs(), height: undefined })
-  const words = new Konva.Text({
+  const lines = new StyledText({ ...box.getAttrs(), height: undefined })
+  const words = new StyledText({
     ...box.getAttrs(),
-    text: getWords(config),
+    ...getWords(config),
     width: undefined,
     height: undefined
   })
@@ -88,15 +88,36 @@ export function getFontSize(config: TextConfig) {
  *
  * @param config The attributes of the text
  */
-function getWords({ text = '', height, wrap, maxFontSize }: TextConfig) {
+function getWords({
+  text = '',
+  height,
+  wrap,
+  maxFontSize,
+  styles = []
+}: TextConfig): TextConfig {
   if (wrap === 'none' || (maxFontSize && typeof height !== 'number')) {
-    return text
+    return { text, styles }
   }
 
-  if (wrap === 'char') {
-    return [...text].join('\n')
-  }
+  const words = [...text.matchAll(wrap === 'char' ? /./gu : WORDS)].map(
+    ({ 0: word, index }) => ({ word, start: index, end: index + word.length })
+  )
+  let position = 0
 
-  // a line that ends at a soft hyphen shows a dash
-  return (text.replace(/\u00AD/g, '-').match(WORDS) ?? []).join('\n')
+  return {
+    // a line that ends at a soft hyphen shows a dash
+    text: words.map(({ word }) => word.replace(/\u00AD/g, '-')).join('\n'),
+    styles: words.flatMap(({ start, end }) => {
+      const shift = position - start
+      position += end - start + 1
+
+      return styles
+        .filter(part => part.start < end && part.end > start)
+        .map(part => ({
+          ...part,
+          start: Math.max(part.start, start) + shift,
+          end: Math.min(part.end, end) + shift
+        }))
+    })
+  }
 }

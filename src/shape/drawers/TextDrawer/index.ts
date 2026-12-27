@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { Board } from '../../../Board'
+import { StyledText } from '../../../StyledText'
 
 import { ShapeDrawer } from '../../ShapeDrawer'
 
@@ -47,7 +48,7 @@ export class TextDrawer extends ShapeDrawer<Konva.Text, TextConfig> {
    * @override
    */
   protected createShape(config: TextConfig): TextModel {
-    this.node = new Konva.Text(config)
+    this.node = new StyledText(config)
 
     return new TextModel(this.board, this.node)
   }

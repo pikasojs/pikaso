@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { isBrowser } from '../detect-environment'
+import { getTextFonts } from '../get-text-fonts'
 import { loadFonts } from '../load-fonts'
 import { updateCache } from '../update-cache'
 
@@ -73,7 +74,9 @@ function isFontReady(node: Konva.Text) {
   }
 
   try {
-    return document.fonts.check(node._getContextFont(), node.text())
+    return getTextFonts(node.getAttrs()).every(({ font, text }) =>
+      document.fonts.check(font, text)
+    )
   } catch {
     // the canvas ignores an invalid font name
     return true

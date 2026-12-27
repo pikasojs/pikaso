@@ -1,5 +1,6 @@
 import { JSON_VERSION, SHAPE_TYPES } from '../../constants'
 import { isFilterName } from '../is-filter-name'
+import { isTextPart } from '../is-text-part'
 import { upgradeJson } from '../upgrade-json'
 
 import type { JsonData, JsonNode, JsonShape } from '../../types'
@@ -95,6 +96,10 @@ function checkShape(
     throw new Error(`${label} of the JSON has no className`)
   }
 
+  if (className === 'Text') {
+    checkStyles(label, shape)
+  }
+
   if (className === 'Image' && !attrs.url) {
     throw new Error(`${label} of the JSON has no url`)
   }
@@ -111,6 +116,7 @@ function checkShape(
 
     checkNode(`The tag of shape ${position}`, tag)
     checkNode(`The text of shape ${position}`, text)
+    checkStyles(`The text of shape ${position}`, text)
     setImageUrls(`The tag of shape ${position}`, tag, images)
     setImageUrls(`The text of shape ${position}`, text, images)
   }
@@ -168,6 +174,20 @@ function setImageUrls(
 
     attributes[name] = images[url]
   })
+}
+
+/**
+ * Checks the parts of a text that have their own style
+ *
+ * @param label The name of the node in the error
+ * @param node The node of the text
+ */
+function checkStyles(label: string, { attrs }: JsonNode) {
+  const { styles = [] } = attrs as { styles?: unknown }
+
+  if (!Array.isArray(styles) || !styles.every(isTextPart)) {
+    throw new Error(`${label} of the JSON has invalid styles`)
+  }
 }
 
 /**

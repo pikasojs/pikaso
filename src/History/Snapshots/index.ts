@@ -2,6 +2,7 @@ import Konva from 'konva'
 
 import { batchUpdates } from '../../utils/batch-updates'
 import { cacheNode } from '../../utils/cache-node'
+import { isTextPart } from '../../utils/is-text-part'
 import { NODE_OVERLAY_ATTRIBUTE } from '../../constants'
 
 import type {
@@ -243,7 +244,13 @@ export class Snapshots {
 
     return (
       first.length === second.length &&
-      first.every((value, index) => value === second[index])
+      first.every(
+        (value, index) =>
+          value === second[index] ||
+          // the parts of a styled text are objects
+          (isTextPart(value) &&
+            JSON.stringify(value) === JSON.stringify(second[index]))
+      )
     )
   }
 }

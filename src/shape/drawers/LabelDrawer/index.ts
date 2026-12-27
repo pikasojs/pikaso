@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { Board } from '../../../Board'
+import { StyledText } from '../../../StyledText'
 import { LabelModel } from '../../models/LabelModel'
 
 import type { LabelConfig, TextConfig } from '../../../types/shapes'
@@ -40,7 +41,7 @@ export class LabelDrawer {
       draggable: this.board.settings.selection?.interactive
     })
 
-    const textNode = new Konva.Text(text)
+    const textNode = new StyledText(text)
     const tagNode = new Konva.Tag(tag)
 
     label.add(tagNode).add(textNode)

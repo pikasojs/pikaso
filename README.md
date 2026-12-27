@@ -208,6 +208,27 @@ editor.selection.reselect()
 
 If several shapes are selected, the board shows the handles that all of them have. A text has only its corners then.
 
+#### Style a part of a text
+
+A part of a text or a label can have its own weight, slant, lines and color. The positions are the ones of the letters in `text()`:
+
+```js
+label.toggleStyle('bold', { start: 0, end: 10 })
+label.updateStyle({ fill: '#c00' }, { start: 11, end: 17 })
+```
+
+`toggleStyle()` knows `bold`, `italic`, `underline` and `strikethrough`, and removes a style that the whole part already has. Without a range, both methods change the whole text. The parts can also be inserted with the text:
+
+```js
+editor.shapes.text.insert({
+  text: 'Open house Sunday',
+  fontSize: 40,
+  styles: [{ start: 0, end: 10, fontStyle: 'bold' }]
+})
+```
+
+`updateText()` of a label, `update()` of a text and `fillTemplate()` remove the parts if they change the text, unless they get new `styles`. A bold or an italic part needs the bold or the italic file of its font.
+
 #### Web fonts
 
 A text can be inserted before its font is loaded. It is measured, fitted and drawn again when the font arrives, which is not a step of the history. The page has to know the font before the text is inserted, by its CSS or `document.fonts.add()`. Browsers do not tell when a font is added later, so the text would keep its wrong size.

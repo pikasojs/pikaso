@@ -3,12 +3,21 @@ import Konva from 'konva'
 import { fitText } from '../../../utils/fit-text'
 import { followFont } from '../../../utils/follow-font'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
+import { toggleTextStyle } from '../../../utils/toggle-text-style'
+import { updateText } from '../../../utils/update-text'
+import { updateTextStyle } from '../../../utils/update-text-style'
 
 import { Board } from '../../../Board'
 import { TextEditor } from '../../../TextEditor'
 import { ShapeModel } from '../../ShapeModel'
 
-import type { LabelConfig, TextConfig } from '../../../types'
+import type {
+  LabelConfig,
+  TextConfig,
+  TextRange,
+  TextStyle,
+  TextStyleName
+} from '../../../types'
 
 export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   /**
@@ -117,10 +126,38 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    * @param attributes The list of attributes
    */
   public updateText(attributes: Partial<TextConfig>) {
-    this.board.history.create(this.textNode, () =>
-      this.textNode.setAttrs(attributes)
-    )
+    updateText(this.board, this, attributes)
+  }
 
-    this.board.selection.updateMeasurement()
+  /**
+   * Adds a style to a part of the text, or removes it if the whole part has it
+   *
+   * @param name The [[TextStyleName]]
+   * @param range The [[TextRange]], the whole text by default
+   *
+   * @example
+   * ```ts
+   * label.toggleStyle('bold', { start: 0, end: 4 })
+   * ```
+   */
+  public toggleStyle(name: TextStyleName, range?: TextRange) {
+    this.updateText(toggleTextStyle(this.textNode.getAttrs(), name, range))
+  }
+
+  /**
+   * Changes the style of a part of the text
+   *
+   * @param style The [[TextStyle]]
+   * @param range The [[TextRange]], the whole text by default
+   *
+   * @example
+   * ```ts
+   * label.updateStyle({ fill: 'red' }, { start: 0, end: 4 })
+   * ```
+   */
+  public updateStyle(style: TextStyle, range?: TextRange) {
+    this.updateText(
+      updateTextStyle(this.textNode.getAttrs(), () => style, range)
+    )
   }
 }

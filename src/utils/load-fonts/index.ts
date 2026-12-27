@@ -1,6 +1,7 @@
-import Konva from 'konva'
-
 import { isBrowser } from '../detect-environment'
+import { getTextFonts } from '../get-text-fonts'
+
+import type { TextConfig } from '../../types'
 
 /**
  * Waits for the fonts of the given texts, so the texts have the right size.
@@ -8,22 +9,15 @@ import { isBrowser } from '../detect-environment'
  *
  * @param texts The attributes of the texts
  */
-export async function loadFonts(texts: Partial<Konva.TextConfig>[]) {
+export async function loadFonts(texts: Partial<TextConfig>[]) {
   if (!isBrowser() || !document.fonts) {
     return
   }
 
   const fonts = new Map<string, string>()
 
-  texts.forEach(({ text, fontFamily, fontSize, fontStyle, fontVariant }) => {
-    const font = new Konva.Text({
-      fontFamily,
-      fontSize,
-      fontStyle,
-      fontVariant
-    })._getContextFont()
-
-    fonts.set(font, `${fonts.get(font) ?? ''}${text ?? ''}`)
+  texts.flatMap(getTextFonts).forEach(({ font, text }) => {
+    fonts.set(font, `${fonts.get(font) ?? ''}${text}`)
   })
 
   await Promise.all([...fonts].map(([font, text]) => loadFont(font, text)))

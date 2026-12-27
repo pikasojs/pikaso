@@ -8,7 +8,13 @@ import { parseJson } from '../utils/parse-json'
 import { Board } from '../Board'
 import { ShapesImport } from './Shapes'
 
-import type { JsonData, BaseShapes, LoadOptions, PreparedJson } from '../types'
+import type {
+  JsonData,
+  BaseShapes,
+  LoadOptions,
+  PreparedJson,
+  TextConfig
+} from '../types'
 
 /**
  * @internal
@@ -140,7 +146,7 @@ export class Import {
    *
    * @param json The [[JsonData]]
    */
-  private getTexts({ shapes }: JsonData): Partial<Konva.TextConfig>[] {
+  private getTexts({ shapes }: JsonData): Partial<TextConfig>[] {
     return shapes
       .flatMap(shape => [shape, ...(shape.children ?? [])])
       .filter(({ className }) => className === 'Text')

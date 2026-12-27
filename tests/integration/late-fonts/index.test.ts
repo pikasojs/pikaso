@@ -34,6 +34,17 @@ describe.each<ShapeType>(['text', 'label'])('Late fonts -> %s', type => {
     expect(shape.node.getClientRect().width).toBe(WIDTH)
   })
 
+  it('should measure a styled part again when its font arrives', async () => {
+    const { shape } = createShape(type, {
+      styles: [{ start: 0, end: 6, fontStyle: 'bold' }]
+    })
+    expect(shape.textNode.width()).toBe(WIDTH * 2)
+
+    await font.arrive()
+
+    expect(shape.textNode.width()).toBe(WIDTH)
+  })
+
   it('should fit the text again when its font arrives', async () => {
     const { shape } = createShape(type, {
       width: WIDTH,

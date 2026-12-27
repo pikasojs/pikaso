@@ -2,13 +2,23 @@ import Konva from 'konva'
 
 import { fitText } from '../../../utils/fit-text'
 import { followFont } from '../../../utils/follow-font'
+import { getTextUpdate } from '../../../utils/get-text-update'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
+import { toggleTextStyle } from '../../../utils/toggle-text-style'
+import { updateText } from '../../../utils/update-text'
+import { updateTextStyle } from '../../../utils/update-text-style'
 
 import { Board } from '../../../Board'
 import { TextEditor } from '../../../TextEditor'
 import { ShapeModel } from '../../ShapeModel'
 
-import type { LabelConfig, TextConfig } from '../../../types'
+import type {
+  LabelConfig,
+  TextConfig,
+  TextRange,
+  TextStyle,
+  TextStyleName
+} from '../../../types'
 
 export class TextModel extends ShapeModel<Konva.Text, TextConfig> {
   /**
@@ -91,5 +101,51 @@ export class TextModel extends ShapeModel<Konva.Text, TextConfig> {
     this.board.events.emit('shape:rotate', {
       shapes: [this]
     })
+  }
+
+  /**
+   * @inheritdoc
+   * @override
+   */
+  public update(attributes: Partial<TextConfig>) {
+    updateText(this.board, this, attributes)
+  }
+
+  /**
+   * @inheritdoc
+   * @override
+   */
+  public duplicate(attributes: Partial<TextConfig> = {}) {
+    return super.duplicate(getTextUpdate(this.node, attributes))
+  }
+
+  /**
+   * Adds a style to a part of the text, or removes it if the whole part has it
+   *
+   * @param name The [[TextStyleName]]
+   * @param range The [[TextRange]], the whole text by default
+   *
+   * @example
+   * ```ts
+   * text.toggleStyle('bold', { start: 0, end: 4 })
+   * ```
+   */
+  public toggleStyle(name: TextStyleName, range?: TextRange) {
+    this.update(toggleTextStyle(this.node.getAttrs(), name, range))
+  }
+
+  /**
+   * Changes the style of a part of the text
+   *
+   * @param style The [[TextStyle]]
+   * @param range The [[TextRange]], the whole text by default
+   *
+   * @example
+   * ```ts
+   * text.updateStyle({ fill: 'red' }, { start: 0, end: 4 })
+   * ```
+   */
+  public updateStyle(style: TextStyle, range?: TextRange) {
+    this.update(updateTextStyle(this.node.getAttrs(), () => style, range))
   }
 }

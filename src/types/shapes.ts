@@ -14,6 +14,9 @@ import type { PencilDrawer } from '../shape/drawers/PencilDrawer'
 import { SvgDrawer } from '../shape/drawers/SvgDrawer'
 
 import { Board } from '../Board'
+
+import type { TextPart } from './text-styles'
+
 export declare interface BaseShapes {
   line: LineDrawer
   rect: RectDrawer
@@ -45,6 +48,12 @@ export interface TextConfig extends Konva.TextConfig {
    * `maxFontSize` by default
    */
   minFontSize?: number
+
+  /**
+   * The parts of the text that have their own style. A new list replaces the
+   * old one, a list is never changed in place
+   */
+  styles?: TextPart[]
 }
 
 export declare interface ShapeConfig {
