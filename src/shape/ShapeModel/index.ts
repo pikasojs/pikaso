@@ -555,6 +555,7 @@ export abstract class ShapeModel<
      * dragging move event
      */
     this.node.addEventListener('dragmove', () => {
+      this.board.snapGrid.snap(this)
       this.board.events.emit('shape:dragmove', {
         shapes: [this]
       })
@@ -564,6 +565,7 @@ export abstract class ShapeModel<
      * dragging end event
      */
     this.node.addEventListener('dragend', () => {
+      this.board.snapGrid.stop(this)
       this.board.history.end()
 
       if (!this.dragging) {

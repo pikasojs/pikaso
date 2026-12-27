@@ -10,7 +10,6 @@ import { Flip } from './Flip'
 import { Filter } from './Filter'
 import { Cropper } from './Cropper'
 import { Rotation } from './Rotation'
-import { SnapGrid } from './SnapGrid'
 import { Template } from './Template'
 import { Selection } from './Selection'
 import { Zoom } from './Zoom'
@@ -30,6 +29,7 @@ import { TriangleDrawer } from './shape/drawers/TriangleDrawer'
 
 import { isBrowser } from './utils/detect-environment'
 
+import type { SnapGrid } from './SnapGrid'
 import type {
   Settings,
   EventListenerNames,
@@ -269,8 +269,8 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   }
 
   /**
-   * Resets everything and reinitializes the editor. The event listeners are
-   * kept
+   * Resets everything and reinitializes the editor. The event listeners and
+   * the options of the snap grid are kept
    */
   public reset() {
     this.requests += 1
@@ -395,14 +395,19 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
     const history = new History(this.settings, this.events)
     const board = new Board(this.settings, this.events, history)
 
+    // the first board has no snap grid before it
+    if (this.snapGrid) {
+      board.snapGrid.copy(this.snapGrid)
+    }
+
     this.selection = board.selection
+    this.snapGrid = board.snapGrid
     this.zoom = board.zoom
 
     this.flip = new Flip(board)
     this.filters = new Filter(board)
     this.cropper = new Cropper(board)
     this.rotation = new Rotation(board)
-    this.snapGrid = new SnapGrid(board)
 
     this.shapes = {
       arrow: new ArrowDrawer(board),

@@ -1,20 +1,23 @@
 import Konva from 'konva'
 
-import { Board } from '../Board'
+import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
 
-import {
+import type { Board } from '../Board'
+import type { ShapeModel } from '../shape/ShapeModel'
+import type {
+  Dimensions,
   GuideLine,
   LineStops,
-  NodeEdgeBound,
+  Nullable,
   Orientation,
-  Nullable
+  Point
 } from '../types'
 
 export class SnapGrid {
   /**
    * Represents the [[Board]]
    */
-  private board: Board
+  private readonly board: Board
 
   /**
    * List of the created guide lines
@@ -35,6 +38,11 @@ export class SnapGrid {
    * The active state of the snap grid
    */
   private active = false
+
+  /**
+   * The shape under the pointer, which snaps the other dragged shapes with it
+   */
+  private leader: Nullable<ShapeModel> = null
 
   /**
    * Creates a new SnapGrid instance
@@ -70,13 +78,6 @@ export class SnapGrid {
     this.board = board
     this.options = options
     this.active = options !== null
-
-    this.onDragMove = this.onDragMove.bind(this)
-    this.onDragEnd = this.onDragEnd.bind(this)
-
-    if (this.active) {
-      this.registerEvents()
-    }
   }
 
   /**
@@ -119,273 +120,204 @@ export class SnapGrid {
    * Enables snap grid
    */
   public enable() {
-    if (this.active) {
-      return
-    }
-
     this.active = true
-    this.registerEvents()
   }
 
   /**
    * Disables snap grid
    */
   public disable() {
-    if (this.active === false) {
+    this.active = false
+    this.clear()
+  }
+
+  /**
+   * Takes over the state and the options of another snap grid
+   *
+   * @param snapGrid The [[SnapGrid]] of the replaced board
+   */
+  public copy({ active, offset, options }: SnapGrid) {
+    this.active = active
+    this.offset = offset
+    this.options = options
+  }
+
+  /**
+   * Moves the dragged shapes to the nearest lines and draws these lines. All
+   * of the dragged shapes move as one
+   *
+   * @param shape The dragged [[ShapeModel | shape]]
+   */
+  public snap(shape: ShapeModel) {
+    if (!shape.node.isDragging()) {
       return
     }
 
-    this.active = false
-    this.unregisterEvents()
-  }
+    // Konva starts to drag the other selected shapes after the first move
+    const isStarting =
+      this.leader === null && this.board.selection.list.length > 1
 
-  /**
-   * Creates list of line stops to find guide lines
-   *
-   * @param node the dragging node
-   * @returns the list of line stops
-   */
-  private getLineStops(node: Konva.Shape): LineStops {
-    const { x, y, width, height } = this.board.zoom.getRect()
+    this.leader ??= shape
 
-    const list = {
-      vertical: [x, x + width / 2, x + width],
-      horizontal: [y, y + height / 2, y + height]
+    if (!this.active || this.leader !== shape || isStarting) {
+      return
     }
 
-    this.board.activeShapes.forEach(shape => {
-      if (shape.node === node || shape.hasGroup()) {
-        return
-      }
+    const { activeShapes, zoom } = this.board
+    const shapes = activeShapes.filter(({ node }) => node.isDragging())
 
-      const box = shape.node.getClientRect()
+    if (!shapes.includes(shape)) {
+      return
+    }
 
-      list.vertical.push(box.x, box.x + box.width, box.x + box.width / 2)
-      list.horizontal.push(box.y, box.y + box.height, box.y + box.height / 2)
-    })
+    const others = activeShapes.filter(
+      shape => !shape.node.isDragging() && !shape.hasGroup()
+    )
+    const guideLines = this.getGuideLines(
+      this.getEdges(shapes),
+      this.getLineStops([zoom.getRect(), ...others.map(this.getRect)])
+    )
 
-    return list
+    this.clear()
+    this.draw(guideLines)
+    this.move(shapes, guideLines)
   }
 
   /**
-   * Creates the edge bounds list for a given dragging node
+   * Removes the guide lines when the drag of the shape ends
    *
-   * @param node the dragging node
-   * @returns the list of edge bounds
+   * @param shape The dragged [[ShapeModel | shape]]
    */
-  private getNodeEdgeBounds(node: Konva.Shape): NodeEdgeBound[] {
-    const box = node.getClientRect()
-    const pos = node.absolutePosition()
+  public stop(shape: ShapeModel) {
+    if (this.leader !== shape) {
+      return
+    }
 
-    return [
-      {
-        guide: Math.round(box.x),
-        offset: Math.round(pos.x - box.x),
-        snap: 'start',
-        orientation: 'vertical'
-      },
-      {
-        guide: Math.round(box.x + box.width / 2),
-        offset: Math.round(pos.x - box.x - box.width / 2),
-        snap: 'center',
-        orientation: 'vertical'
-      },
-      {
-        guide: Math.round(box.x + box.width),
-        offset: Math.round(pos.x - box.x - box.width),
-        snap: 'end',
-        orientation: 'vertical'
-      },
-      {
-        guide: Math.round(box.y),
-        offset: Math.round(pos.y - box.y),
-        snap: 'start',
-        orientation: 'horizontal'
-      },
-      {
-        guide: Math.round(box.y + box.height / 2),
-        offset: Math.round(pos.y - box.y - box.height / 2),
-        snap: 'center',
-        orientation: 'horizontal'
-      },
-      {
-        guide: Math.round(box.y + box.height),
-        offset: Math.round(pos.y - box.y - box.height),
-        snap: 'end',
-        orientation: 'horizontal'
-      }
-    ]
+    this.leader = null
+    this.clear()
   }
 
   /**
-   * Creates the guide lines based on the given line stops and edge bounds
-   *
-   * @param lineStops the line stops
-   * @param nodeEdgeBounds the node edge bounds
-   * @returns the list of guide lines
+   * Removes the guide lines
    */
-  private getGuideLines(
-    lineStops: LineStops,
-    nodeEdgeBounds: NodeEdgeBound[]
-  ): GuideLine[] {
-    const list: GuideLine[] = []
+  private clear() {
+    this.lines.forEach(line => line.destroy())
+    this.lines = []
+  }
 
-    nodeEdgeBounds.forEach(nodeEdgeBound => {
-      Object.entries(lineStops).forEach(([orientation, stops]) => {
-        if (orientation !== nodeEdgeBound.orientation) {
-          return
-        }
+  /**
+   * Returns the visible box of the shape without its shadow
+   *
+   * @param shape The [[ShapeModel | shape]]
+   */
+  private getRect(shape: ShapeModel) {
+    return shape.node.getClientRect({ skipShadow: true })
+  }
 
-        stops.forEach(stop => {
-          const diff = Math.abs(stop - nodeEdgeBound.guide)
+  /**
+   * Returns the positions of the sides and the centers of the given boxes
+   *
+   * @param rects The list of the boxes
+   */
+  private getLineStops(rects: Array<Point & Dimensions>): LineStops {
+    return {
+      vertical: rects.flatMap(({ x, width }) => [x, x + width / 2, x + width]),
+      horizontal: rects.flatMap(({ y, height }) => [
+        y,
+        y + height / 2,
+        y + height
+      ])
+    }
+  }
 
-          if (diff >= this.offset) {
-            return
-          }
+  /**
+   * Returns the sides and the center of the box around the given shapes
+   *
+   * @param shapes The list of the [[ShapeModel | shapes]]
+   */
+  private getEdges(shapes: ShapeModel[]): LineStops {
+    const { vertical, horizontal } = this.getLineStops(shapes.map(this.getRect))
+    const x = Math.min(...vertical)
+    const y = Math.min(...horizontal)
 
-          list.push({
-            diff,
-            stop,
-            snap: nodeEdgeBound.snap,
-            offset: nodeEdgeBound.offset,
-            orientation: nodeEdgeBound.orientation
-          })
-        })
-      })
-    })
+    return this.getLineStops([
+      {
+        x,
+        y,
+        width: Math.max(...vertical) - x,
+        height: Math.max(...horizontal) - y
+      }
+    ])
+  }
 
-    const getMinByOrientation = (orientation: Orientation) =>
-      list
-        .filter(line => line.orientation === orientation)
-        .sort((a, b) => a.diff - b.diff)[0]
+  /**
+   * Returns the nearest line of each orientation that is close enough
+   *
+   * @param edges The edges of the dragged shapes
+   * @param stops The positions that the edges can snap to
+   */
+  private getGuideLines(edges: LineStops, stops: LineStops): GuideLine[] {
+    const orientations: Orientation[] = ['vertical', 'horizontal']
 
-    return [
-      getMinByOrientation('vertical'),
-      getMinByOrientation('horizontal')
-    ].filter(item => !!item)
+    return orientations.flatMap(orientation =>
+      edges[orientation]
+        .flatMap(edge =>
+          stops[orientation]
+            .filter(stop => Math.abs(stop - edge) < this.offset)
+            .map(stop => ({ stop, distance: stop - edge, orientation }))
+        )
+        .sort((a, b) => Math.abs(a.distance) - Math.abs(b.distance))
+        .slice(0, 1)
+    )
   }
 
   /**
    * Draws the guide lines
    *
-   * @param guideLines the list of guide lines
+   * @param guideLines The list of the guide lines
    */
   private draw(guideLines: GuideLine[]) {
-    if (!guideLines.length) {
-      return
-    }
-
     const { stage, layer } = this.board
     const scale = layer.getAbsoluteScale()
 
-    guideLines.forEach(guideLine => {
-      const options: Konva.LineConfig = {
+    this.lines = guideLines.map(({ orientation, stop }) => {
+      const isVertical = orientation === 'vertical'
+      const line = new Konva.Line({
         stroke: '#000',
         strokeWidth: 1,
         dash: [2, 6],
-        ...this.options
-      }
+        ...this.options,
+        points: isVertical
+          ? [0, 0, 0, stage.height() / scale.y]
+          : [0, 0, stage.width() / scale.x, 0],
+        listening: false,
+        [NODE_OVERLAY_ATTRIBUTE]: true
+      })
 
-      if (guideLine.orientation === 'vertical') {
-        options.points = [0, 0, 0, stage.height() / scale.y]
-      } else if (guideLine.orientation === 'horizontal') {
-        options.points = [0, 0, stage.width() / scale.x, 0]
-      }
+      layer.add(line)
+      line.absolutePosition(isVertical ? { x: stop, y: 0 } : { x: 0, y: stop })
 
-      const line = new Konva.Line(options)
-
-      if (guideLine.orientation === 'vertical') {
-        line.absolutePosition({
-          x: guideLine.stop,
-          y: 0
-        })
-      } else if (guideLine.orientation === 'horizontal') {
-        line.absolutePosition({
-          x: 0,
-          y: guideLine.stop
-        })
-      }
-
-      this.board.layer.add(line)
-      this.lines.push(line)
+      return line
     })
   }
 
   /**
-   * Sets the node's absolute position to the nearest snap line
+   * Moves the shapes by the distance to the guide lines
    *
-   * @param node The node of dragging shape
-   * @param guideLines The list of guide lines
+   * @param shapes The list of the dragged [[ShapeModel | shapes]]
+   * @param guideLines The list of the guide lines
    */
-  private setNodePosition(node: Konva.Shape, guideLines: GuideLine[]) {
-    guideLines.forEach(({ orientation, stop: stop, offset }) => {
-      const position = node.absolutePosition()
+  private move(shapes: ShapeModel[], guideLines: GuideLine[]) {
+    const getDistance = (orientation: Orientation) =>
+      guideLines.find(line => line.orientation === orientation)?.distance ?? 0
 
-      if (orientation === 'vertical') {
-        position.x = stop + offset
-      } else if (orientation === 'horizontal') {
-        position.y = stop + offset
-      }
+    shapes.forEach(({ node }) => {
+      const { x, y } = node.absolutePosition()
 
-      node.absolutePosition(position)
+      node.absolutePosition({
+        x: x + getDistance('vertical'),
+        y: y + getDistance('horizontal')
+      })
     })
-  }
-
-  /**
-   * Triggers when a node is dragged on the board
-   *
-   * @param event the KonvaEventObject
-   * @returns
-   */
-  private onDragMove(event: Konva.KonvaEventObject<Konva.Shape>) {
-    const node = event.target as Konva.Shape
-
-    // Check if the node target is an active shape
-    if (!this.board.activeShapes.find(shape => shape.node === node)) {
-      return
-    }
-
-    this.destroy()
-
-    const guideLines = this.getGuideLines(
-      this.getLineStops(node),
-      this.getNodeEdgeBounds(node)
-    )
-
-    this.draw(guideLines)
-    this.setNodePosition(node, guideLines)
-  }
-
-  /**
-   * Triggers when dragging finishes
-   */
-  private onDragEnd() {
-    this.destroy()
-  }
-
-  /**
-   * Removes all snap lines
-   */
-  private destroy() {
-    if (this.lines.length > 0) {
-      this.lines.forEach(line => line.destroy())
-      this.lines = []
-    }
-  }
-
-  /**
-   * Registers dragging events required for snapping to grid
-   */
-  private registerEvents() {
-    this.board.layer.on('dragmove', this.onDragMove)
-    this.board.layer.on('dragend', this.onDragEnd)
-  }
-
-  /**
-   * Removes the dragging events from the event register
-   */
-  private unregisterEvents() {
-    this.board.layer.off('dragmove', this.onDragMove)
-    this.board.layer.off('dragend', this.onDragEnd)
   }
 }

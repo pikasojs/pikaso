@@ -1,4 +1,5 @@
 import { createEditor } from '../../../jest/utils/create-editor'
+import { dragNode } from '../../../jest/utils/drag-node'
 import { dragPointer } from '../../../jest/utils/drag-pointer'
 
 describe('Zoom', () => {
@@ -164,11 +165,19 @@ describe('Zoom', () => {
   it('should snap to the edges of the board', () => {
     const editor = createEditor({ snapToGrid: {} })
     editor.zoom.to(2, { x: 100, y: 100 })
-    const rect = editor.shapes.rect.insert({ ...shapeConfig, x: 1 })
+    const rect = editor.shapes.rect.insert(shapeConfig)
 
-    rect.node.fire('dragmove', {}, true)
+    const release = dragNode(rect.node, [{ x: -197, y: 0 }])
+    const [line] = editor.board.layer.find('Line')
 
     expect(rect.x()).toBe(0)
+    expect(line.getClientRect({ skipStroke: true })).toMatchObject({
+      x: -100,
+      y: 0,
+      height: editor.board.stage.height()
+    })
+
+    release()
   })
 
   it('should not be part of the exported json', () => {

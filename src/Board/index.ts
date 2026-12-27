@@ -3,6 +3,7 @@ import Konva from 'konva'
 import { History } from '../History'
 import { Events } from '../Events'
 import { Groups } from '../grouping/Groups'
+import { SnapGrid } from '../SnapGrid'
 import { Zoom } from '../Zoom'
 
 import { Selection } from '../Selection'
@@ -117,6 +118,11 @@ export class Board {
   public readonly zoom: Zoom
 
   /**
+   * @see [[SnapGrid]]
+   */
+  public readonly snapGrid: SnapGrid
+
+  /**
    * The array that contains all created shapes including active and deleted items. this property is managing by [[ShapeDrawer]] and [[Selection]]
    *
    * @see [[Board.addShape]] and [[Board.setShapes]]
@@ -186,6 +192,7 @@ export class Board {
     this.selection = new Selection(this)
     this.groups = new Groups(this)
     this.zoom = new Zoom(this)
+    this.snapGrid = new SnapGrid(this)
 
     this.container = this.settings.container
   }
