@@ -67,7 +67,6 @@ export class Handles {
 
     // the texts, the zoom and the animations change the size without an event
     board.layer.on('beforeDraw', () => this.update())
-    board.events.on('board:rescale', () => board.layer.draw())
   }
 
   /**

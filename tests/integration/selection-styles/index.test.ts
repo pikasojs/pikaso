@@ -3,6 +3,7 @@ import Konva from 'konva'
 import { createEditor } from '../../../jest/utils/create-editor'
 import { dragHandle } from '../../../jest/utils/drag-handle'
 
+import type {} from 'jest-canvas-mock'
 import type Pikaso from '../../../src'
 import type { Point } from '../../../src/types'
 
@@ -32,15 +33,15 @@ function getCenter(editor: Pikaso, name: string): Point {
  * Draws the board and returns the first corner of each outline
  */
 function getOutlines({ board }: Pikaso): Point[] {
-  const context = board.layer.getNativeCanvasElement().getContext('2d') as any
+  const context = board.layer.getNativeCanvasElement().getContext('2d')!
 
   context.__clearEvents()
   board.layer.draw()
 
   return context
     .__getEvents()
-    .filter(({ type, props }: any) => type === 'moveTo' && props.y > 0)
-    .map(({ props }: { props: Point }) => ({ x: props.x, y: props.y }))
+    .filter(({ type, props }) => type === 'moveTo' && props.y > 0)
+    .map(({ props }) => ({ x: props.x, y: props.y }))
 }
 
 /**
@@ -113,14 +114,40 @@ describe('Selection styles', () => {
       expect(editor.selection.transformer.borderStrokeWidth()).toBe(1.5 * 4)
     })
 
-    it('should keep the size on the screen when the board is rescaled', () => {
+    it('should keep the size on the screen when the board is rescaled', async () => {
       const editor = createEditor()
       editor.shapes.rect.insert(large).select()
 
       resizeOnScreen(editor, 0.5)
-      editor.board.events.emit('board:rescale', { data: { transform: '' } })
+      editor.board.rescale()
+      await new Promise(requestAnimationFrame)
 
       expect(getHandle(editor, 'top-left').width()).toBe(12 * 2)
+    })
+
+    it('should not draw the board that was replaced', async () => {
+      const editor = createEditor()
+      const { layer } = editor.board
+
+      editor.reset()
+      await new Promise(requestAnimationFrame)
+
+      const draw = jest.spyOn(layer, 'draw')
+      editor.board.rescale()
+      await new Promise(requestAnimationFrame)
+
+      expect(draw).not.toHaveBeenCalled()
+    })
+
+    it('should look the same after the workspace is loaded', async () => {
+      const editor = createEditor()
+      editor.shapes.rect.insert(large)
+
+      await editor.load(editor.export.toJson())
+      editor.selection.selectAll()
+
+      expect(getHandle(editor, 'top-left').stroke()).toBe(COLOR)
+      expect(getHandle(editor, 'top-left').width()).toBe(12)
     })
 
     it('should be bars on the sides', () => {

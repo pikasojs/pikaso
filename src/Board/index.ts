@@ -328,6 +328,9 @@ export class Board {
 
     this.stage.content.style.transform = transform
 
+    // the handles of the selection keep their size on the screen
+    this.draw()
+
     this.events.emit('board:rescale', {
       data: {
         transform
