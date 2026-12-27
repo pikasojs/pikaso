@@ -35,24 +35,25 @@
 
 #### NPM
 
-Pikaso provides both ES module and CommonJS bundles, which is easy to use with the popular bundlers
+Pikaso provides both ES module and CommonJS bundles, which is easy to use with the popular bundlers.
+[Konva](https://konvajs.org) is a peer dependency and needs to be installed next to it
 
-```js
-npm install pikaso --save
+```sh
+npm install pikaso konva
 ```
 
 #### Yarn
-```js
-yarn add pikaso
+```sh
+yarn add pikaso konva
 ```
 
 
 #### <script> tag
 
-Pikaso also supports UMD loading
+Pikaso also supports UMD loading. This bundle includes Konva
 
-```js
-<srcipt src="https://cdn.jsdelivr.net/npm/pikaso@latest/umd/pikaso.min.js" type="text/javascript" />
+```html
+<script src="https://cdn.jsdelivr.net/npm/pikaso@latest/umd/pikaso.min.js"></script>
 ```
 
 
@@ -64,6 +65,126 @@ import Pikaso from 'pikaso'
 const editor = new Pikaso({
   container: document.getElementById('<YOUR_DIV_ID>'),
 })
+```
+
+Call `editor.destroy()` when the editor is not needed anymore. It removes the canvas and all of the listeners.
+
+## Recipes
+
+#### Zoom and pan
+
+The zoom only changes the view. It is not part of the history, the exported image and the exported JSON.
+
+```js
+editor.zoom.to(2)
+editor.zoom.pan({ x: 50, y: 0 })
+editor.zoom.fit(editor.selection.list)
+editor.zoom.reset()
+
+editor.on('board:zoom', ({ data }) => console.log(data.scale))
+```
+
+Zoom with the mouse wheel around the pointer:
+
+```js
+const { stage } = editor.board
+
+stage.on('wheel', e => {
+  e.evt.preventDefault()
+
+  editor.zoom.by(e.evt.deltaY > 0 ? 0.9 : 1.1, stage.getPointerPosition())
+})
+```
+
+Zooming is paused while the board is being cropped. The stage belongs to the board, so add the `wheel` listener again after `editor.load()` and `editor.reset()`.
+
+#### Crop an image
+
+The original image is kept, so the hidden parts can be brought back later.
+
+```js
+const image = await editor.shapes.image.insert('<IMAGE_URL>')
+
+// crop to an area of the image
+image.crop({ x: 20, y: 20, width: 200, height: 100 })
+
+// let the user crop the image after a double click
+image.node.on('dblclick', () => image.startCropping())
+```
+
+It stops when the image is deselected or by calling `image.stopCropping()`.
+
+#### Duplicate shapes
+
+```js
+const copy = shape.duplicate()
+
+editor.selection.duplicate()
+```
+
+#### Clip shapes
+
+A group can hide everything outside of an area:
+
+```js
+const { container } = editor.board.groups.attach([image], 'frame')
+
+container.update({ clip: { x: 50, y: 50, width: 300, height: 200 } })
+```
+
+The selection box still surrounds the whole group, including the hidden parts.
+
+#### Space around filters
+
+Filters such as `Blur` are cut at the edges of the shape unless they have some space:
+
+```js
+shape.addFilter({ name: 'Blur', options: { blurRadius: 20 }, padding: 20 })
+```
+
+#### Drag events
+
+```js
+editor.on(['shape:dragstart', 'shape:dragmove', 'shape:dragend'], e => {
+  console.log(e.name, e.shapes)
+})
+```
+
+#### Find a shape
+
+`name` does not need to be unique, and shapes do not have a default name. Use `id` to identify a shape:
+
+```js
+editor.shapes.rect.insert({ id: 'cover', width: 200, height: 100 })
+
+const cover = editor.board.shapes.find(shape => shape.node.id() === 'cover')
+```
+
+#### Images of other domains
+
+Images are requested with `crossOrigin: 'anonymous'`, so their server needs to allow it. To show images of a server that does not allow it, set it to `null`. The browser does not let a board with such an image be exported:
+
+```js
+new Pikaso({
+  container: document.getElementById('<YOUR_DIV_ID>'),
+  image: { crossOrigin: null }
+})
+```
+
+#### Export to PDF
+
+Pikaso does not create PDF files, but the exported image can be used with a library such as [jsPDF](https://github.com/parallax/jsPDF):
+
+```js
+const { width, height } = editor.board.stage.size()
+const pdf = new jsPDF({
+  orientation: width > height ? 'landscape' : 'portrait',
+  unit: 'px',
+  format: [width, height]
+})
+
+pdf.addImage(editor.export.toImage({ pixelRatio: 2 }), 'PNG', 0, 0, width, height)
+pdf.save('board.pdf')
 ```
 
 ## React 
@@ -94,6 +215,8 @@ Using Pikaso in a NodeJs environment is similar to using it in a browser.
 - [Event Management](https://pikaso.app/#/core/events)
 - [State Management (Undo/Redo)](https://pikaso.app/#/core/history)
 - [Flipping  ](https://pikaso.app/#/core/flip)
+- [Zoom and Pan](#zoom-and-pan)
+- [Image Cropping](#crop-an-image)
 - [Interactive Selection Management](https://pikaso.app/#/core/selection)
 - [Snap to Grid](https://pikaso.app/#/core/snap-grid)
 - [Measurement Tag](https://pikaso.app/#/core/measurement-tag)
@@ -133,6 +256,9 @@ Pikaso is built on top of Konva to provide a couple of advanced features that Ko
 [![Stargazers repo roster for @pikasojs/pikaso](https://reporoster.com/stars/pikasojs/pikaso)](https://github.com/pikasojs/pikaso/stargazers)
 
   
+## Contributing
+See the [contributing guide](CONTRIBUTING.md).
+
 ## License
 According to the terms of the [MIT license](LICENSE), Pikaso is freely distributable.
 
