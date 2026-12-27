@@ -1,20 +1,24 @@
 import Konva from 'konva'
 
+import type { Nullable } from '../../types'
+
 /**
  * Create an image node from the given url
  *
  * @returns an image node
  * @param url The image url
+ * @param crossOrigin The cross origin mode of the request
  */
-export function createImageFromUrl(url: string): Promise<Konva.Image> {
+export function createImageFromUrl(
+  url: string,
+  crossOrigin: Nullable<string> = 'anonymous'
+): Promise<Konva.Image> {
   return new Promise((resolve, reject) => {
-    Konva.Image.fromURL(url, (image: Konva.Image) => {
-      if (!image) {
-        reject()
-        return
-      }
+    const image = Konva.Util.createImageElement()
 
-      resolve(image)
-    })
+    image.onload = () => resolve(new Konva.Image({ image }))
+    image.onerror = () => reject(new Error('The image could not be loaded'))
+    image.crossOrigin = crossOrigin
+    image.src = url
   })
 }

@@ -11,7 +11,7 @@ export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
   /**
    * Demonstrates the point (line) node that is being created
    */
-  public node: Konva.Line
+  public node: Konva.Line | null
 
   /**
    * Creates a new free drawing component
@@ -37,9 +37,11 @@ export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
    * @override
    */
   protected createShape(config: Konva.LineConfig): LineModel {
-    this.node = new Konva.Line(config)
+    const node = new Konva.Line(config)
 
-    return new LineModel(this.board, this.node)
+    this.node = node
+
+    return new LineModel(this.board, node)
   }
 
   /**
@@ -74,13 +76,18 @@ export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
   }
 
   /**
+   * Finishes the current line. The pencil stays active to draw another one
+   *
    * @override
-   * @inheritdoc
    */
   protected onFinishDrawing(): void {
-    super.onFinishDrawing()
+    if (!this.node) {
+      return
+    }
 
-    // start another pencil drawing once the current one is finished
-    this.draw(this.config)
+    this.selectDrawnShape()
+    this.board.selection.transformer.hide()
+
+    this.node = null
   }
 }

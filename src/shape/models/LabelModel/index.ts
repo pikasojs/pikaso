@@ -178,28 +178,32 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
       transform: `${input.style.transform} rotateZ(${this.node.rotation()}deg)`
     })
 
-    input.addEventListener('blur', (e: Event) => {
-      this.isEditingEnabled = false
+    input.addEventListener(
+      'blur',
+      () => {
+        this.isEditingEnabled = false
 
-      input.parentNode?.removeChild(input)
+        input.parentNode?.removeChild(input)
 
-      this.board.setActiveDrawing(null)
+        this.board.setActiveDrawing(null)
 
-      const newText = convertHtmlToText((<HTMLSpanElement>e.target).innerHTML)
+        const newText = convertHtmlToText(input.innerHTML)
 
-      this.node.show()
-      this.node.setAttrs({
-        draggable: this.board.settings.selection?.interactive,
-        width: this.textNode.width()
-      })
+        this.node.show()
+        this.node.setAttrs({
+          draggable: this.board.settings.selection?.interactive,
+          width: this.textNode.width()
+        })
 
-      if (newText !== this.textNode.text()) {
-        this.changeText(newText)
-      }
+        if (newText !== this.textNode.text()) {
+          this.changeText(newText)
+        }
 
-      // select node
-      this.board.selection.add(this)
-    })
+        // select node
+        this.board.selection.add(this)
+      },
+      { signal: this.board.signal }
+    )
   }
 
   /**

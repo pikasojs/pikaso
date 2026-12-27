@@ -4,8 +4,9 @@ import { omit } from '../utils/omit'
 
 import { Board } from '../Board'
 import { ShapeModel } from '../shape/ShapeModel'
+import { GroupModel } from '../shape/models/GroupModel'
 
-import type { JsonData, BaseShapes, Nullable } from '../types'
+import type { JsonData, BaseShapes, Filters } from '../types'
 
 /**
  * @internal
@@ -32,15 +33,20 @@ export class Import {
    * @param data The [[JsonData | data]]
    */
   public async json({ stage, layer, background, shapes }: JsonData) {
-    this.board.background.overlay.update(background.overlay)
+    const { image, overlay } = this.board.background
 
     if (background.image.attrs.url) {
       await this.board.background.setImageFromUrl(
         background.image.attrs.url as string
       )
 
-      this.board.background.image.update(omit(background.image.attrs, ['url']))
+      image.update(omit(background.image.attrs, ['url']))
     }
+
+    overlay.update(background.overlay.attrs)
+
+    this.addFilters(image, background.image.filters)
+    this.addFilters(overlay, background.overlay.filters)
 
     // update layer attributes
     this.board.layer.setAttrs(omit(layer.attrs, ['width', 'height']))
@@ -49,97 +55,100 @@ export class Import {
     this.board.stage.setAttrs(stage.attrs)
 
     // create groups instances
-    shapes.forEach(json => {
-      if (json.className === 'Group') {
-        this.board.groups.create(json.attrs.name, json.attrs)
+    const groups = new Map<string, GroupModel>()
+
+    shapes
+      .filter(({ className }) => className === 'Group')
+      .forEach(({ attrs }) => {
+        const { container } = this.board.groups.create(attrs.name, attrs)
+
+        groups.set(attrs.name, container)
+      })
+
+    const instances = await Promise.all(
+      shapes.map(async json => ({
+        json,
+        shape: await this.createShape(json)
+      }))
+    )
+
+    // the images finish loading in any order, so the shapes are sorted at the end
+    instances
+      .sort((a, b) => (a.json.zIndex ?? 0) - (b.json.zIndex ?? 0))
+      .forEach(({ json, shape }) => {
+        if (!shape) {
+          return
+        }
+
+        if (json.group) {
+          this.attach(
+            shape,
+            groups.get(json.group) ??
+              this.board.groups.findOrCreate(json.group).container
+          )
+        }
+
+        shape.node.moveToTop()
+      })
+
+    instances.forEach(({ json, shape }) => {
+      if (shape) {
+        this.addFilters(shape, json.filters)
       }
     })
+  }
 
-    // create shape instances
-    await Promise.all(
-      shapes.map(async json => {
-        let instance: ShapeModel | undefined
+  /**
+   * Creates the shape of the given JSON object
+   *
+   * @param json The JSON object of the shape
+   */
+  private async createShape({
+    className,
+    attrs,
+    children
+  }: JsonData['shapes'][0]): Promise<ShapeModel | undefined> {
+    switch (className) {
+      case 'Image':
+        return this.shapes.image.insert(
+          attrs.url as string,
+          omit(attrs, ['url'])
+        )
 
-        switch (json.className) {
-          case 'Image':
-            instance = await this.shapes.image.insert(
-              json.attrs.url as string,
-              omit(json.attrs, ['url'])
-            )
-            break
+      case 'Label':
+        return this.shapes.label.insert({
+          container: attrs as Konva.LabelConfig,
+          tag: children![0].attrs as Konva.TagConfig,
+          text: children![1].attrs as Konva.TextConfig
+        })
 
-          case 'Label':
-            instance = this.shapes.label.insert({
-              container: json.attrs as Konva.LabelConfig,
-              tag: json.children![0].attrs as Konva.TagConfig,
-              text: json.children![1].attrs as Konva.TextConfig
-            })
-            break
+      case 'Text':
+        return this.shapes.text.insert(attrs as Konva.TextConfig)
 
-          case 'Text':
-            instance = this.shapes.text.insert(json.attrs as Konva.TextConfig)
-            break
+      case 'Line':
+        return this.shapes.line.insert(attrs as Konva.LineConfig)
 
-          case 'Line':
-            instance = this.shapes.line.insert(json.attrs as Konva.LineConfig)
-            break
+      case 'Arrow':
+        return this.shapes.arrow.insert(attrs as Konva.ArrowConfig)
 
-          case 'Arrow':
-            instance = this.shapes.arrow.insert(json.attrs as Konva.ArrowConfig)
-            break
+      case 'Circle':
+        return this.shapes.circle.insert(attrs as Konva.CircleConfig)
 
-          case 'Circle':
-            instance = this.shapes.circle.insert(
-              json.attrs as Konva.CircleConfig
-            )
-            break
+      case 'Ellipse':
+        return this.shapes.ellipse.insert(attrs as Konva.EllipseConfig)
 
-          case 'Ellipse':
-            instance = this.shapes.ellipse.insert(
-              json.attrs as Konva.EllipseConfig
-            )
-            break
+      case 'RegularPolygon':
+        return this.shapes.polygon.insert(attrs as Konva.RegularPolygonConfig)
 
-          case 'RegularPolygon':
-            instance = this.shapes.polygon.insert(
-              json.attrs as Konva.RegularPolygonConfig
-            )
-            break
+      case 'Rect':
+        return this.shapes.rect.insert(attrs as Konva.RectConfig)
 
-          case 'Rect':
-            instance = this.shapes.rect.insert(json.attrs as Konva.RectConfig)
-            break
+      case 'Path':
+        return this.shapes.svg.insert(attrs as Konva.PathConfig)
 
-          case 'Path':
-            instance = this.shapes.svg.insert(json.attrs as Konva.PathConfig)
-            break
-
-          case 'Group':
-            instance = this.board.groups.find(json.attrs.name)?.container
-            break
-        }
-
-        if (instance) {
-          this.attach(instance, json.group)
-          instance.node.zIndex(json.zIndex ?? 0)
-        }
-
-        if (
-          instance &&
-          Array.isArray(json.filters) &&
-          json.filters?.length > 0
-        ) {
-          json.filters.forEach(name => {
-            instance!.node.filters([
-              ...(instance?.node.filters() || []),
-              Konva.Filters[name as keyof typeof Konva.Filters]
-            ])
-          })
-
-          instance.node.cache()
-        }
-      })
-    )
+      case 'Group':
+        return this.board.groups.find(attrs.name)?.container
+    }
   }
 
   /**
@@ -147,16 +156,27 @@ export class Import {
    * to the group
    *
    * @param shape The [[ShapeModel | Shape]]
-   * @param groupName The group name
+   * @param container The container of the group
    */
-  private attach(shape: ShapeModel, groupName?: Nullable<string>) {
-    if (!groupName) {
-      return
-    }
-
-    const { container } = this.board.groups.findOrCreate(groupName)
-
+  private attach(shape: ShapeModel, container: GroupModel) {
     container.node.add(shape.node)
     shape.node.draggable(false)
+  }
+
+  /**
+   * Adds the filters to the shape. Custom filters are functions, so they are
+   * not part of the JSON object
+   *
+   * @param shape The [[ShapeModel | Shape]]
+   * @param names The names of the filters
+   */
+  private addFilters(shape: ShapeModel, names: string[] = []) {
+    const filters = names
+      .filter(name => name in Konva.Filters)
+      .map(name => ({ name }) as Filters)
+
+    if (filters.length > 0) {
+      shape.addFilter(filters)
+    }
   }
 }

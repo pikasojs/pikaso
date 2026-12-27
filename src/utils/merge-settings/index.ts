@@ -1,6 +1,5 @@
-import merge from 'deepmerge'
-
 import { defaultSettings } from '../../defaultSettings'
+import { mergeOptions } from '../merge-options'
 import { omit } from '../omit'
 
 import type { Settings } from '../../types'
@@ -14,6 +13,6 @@ import type { Settings } from '../../types'
 export function mergeSettings(settings: Settings): Settings {
   return {
     container: settings.container,
-    ...merge(defaultSettings, omit(settings, ['container']))
+    ...mergeOptions<Settings>(defaultSettings, omit(settings, ['container']))
   }
 }

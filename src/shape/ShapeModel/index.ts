@@ -89,9 +89,11 @@ export abstract class ShapeModel<
     // register shape events
     this.registerEvents()
 
-    this.board.events.emit('shape:create', {
-      shapes: [this]
-    })
+    if (this.config.internal === false) {
+      this.board.events.emit('shape:create', {
+        shapes: [this]
+      })
+    }
   }
 
   /**
@@ -168,6 +170,10 @@ export abstract class ShapeModel<
       this.board.addShape(this)
     } else {
       this.deselect()
+    }
+
+    // the background is on the list of the shapes only while it is selectable
+    if (!selectable && this.config.internal) {
       this.board.removeShape(this)
     }
 
@@ -434,14 +440,9 @@ export abstract class ShapeModel<
     })
 
     /**
-     * resets originalX and originalY that has been set by [[Rotation]]
+     * dragging end event
      */
     this.node.addEventListener('dragend', () => {
-      this.node.setAttrs({
-        originalX: undefined,
-        originalY: undefined
-      })
-
       this.board.history.end()
     })
   }

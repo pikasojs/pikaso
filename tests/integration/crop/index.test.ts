@@ -286,4 +286,32 @@ describe('Crop', () => {
       y: 89.08827785817655
     })
   })
+
+  it('should use the cropper settings', () => {
+    const editor = createEditor({
+      transformer: { anchorFill: 'red' },
+      cropper: { circular: true, transformer: { borderDash: [1, 2] } }
+    })
+
+    editor.cropper.start({ transformer: { anchorSize: 30 } })
+
+    const { options } = editor.cropper.getInstance()
+    expect(options.circular).toBe(true)
+    expect(options.transformer).toMatchObject({
+      anchorFill: 'red',
+      anchorSize: 30,
+      borderDash: [1, 2],
+      borderStroke: '#fff'
+    })
+  })
+
+  it('should keep hidden shapes hidden', async () => {
+    const editor = createEditor()
+    const rect = editor.shapes.rect.insert({ width: 10, height: 10 })
+    rect.hide()
+
+    await editor.cropper.crop({ rect: { x: 0, y: 0, width: 100, height: 50 } })
+
+    expect(rect.isVisible).toBe(false)
+  })
 })

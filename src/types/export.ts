@@ -15,10 +15,12 @@ export declare interface JsonData {
     image: {
       attrs: UnknownObject
       className: string
+      filters?: string[]
     }
     overlay: {
       attrs: UnknownObject
       className: string
+      filters?: string[]
     }
   }
   shapes: {

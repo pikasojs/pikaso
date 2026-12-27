@@ -69,13 +69,27 @@ export class Rotation {
       radian
     )
 
+    const position = {
+      x: stageWidth / 2 - center.x,
+      y: stageHeight / 2 - center.y
+    }
+
     const nodes = [this.board.stage, ...this.board.getNodes()]
+    const angle = this.getAngle(theta)
+
+    // moves a point back to where it is on the board without rotation
+    const { node: overlay } = this.board.background.overlay
+    const transform = overlay.getTransform().copy().invert()
+    const scale = stageScale / overlay.scaleX()
 
     this.board.history.create(nodes, () => {
       this.board.stage.setAttrs({
         width: stageWidth,
         height: stageHeight
       })
+
+      // the size of the stage changes, so the overlay keeps the board's own size
+      overlay.size({ width, height })
 
       const backgroundShapes = [
         this.board.background.image,
@@ -85,13 +99,22 @@ export class Rotation {
       backgroundShapes.forEach((shape: ImageModel | RectModel) => {
         const node = shape.node
 
+        // a flipped node starts from its opposite side
+        const origin = getRotatedPoint(
+          {
+            x: node.scaleX() < 0 ? width * stageScale : 0,
+            y: node.scaleY() < 0 ? height * stageScale : 0
+          },
+          radian
+        )
+
         node.scale({
-          x: stageScale,
-          y: stageScale
+          x: stageScale * Math.sign(node.scaleX()),
+          y: stageScale * Math.sign(node.scaleY())
         })
         node.rotation(Number(theta))
-        node.x(stageWidth / 2 - center.x)
-        node.y(stageHeight / 2 - center.y)
+        node.x(position.x + origin.x)
+        node.y(position.y + origin.y)
       })
 
       this.board.activeShapes.forEach(shape => {
@@ -99,29 +122,17 @@ export class Rotation {
           return
         }
 
-        const scaleX = shape.node.attrs.originalScaleX ?? shape.node.scaleX()
-        const scaleY = shape.node.attrs.originalScaleY ?? shape.node.scaleY()
-        const x = shape.node.attrs.originalX ?? shape.node.x()
-        const y = shape.node.attrs.originalY ?? shape.node.y()
-
         const center = getRotatedPoint(
-          {
-            x,
-            y
-          },
-          convertDegreeToRadian(theta)
+          transform.point(shape.node.position()),
+          radian
         )
 
         shape.node.setAttrs({
-          originalX: x,
-          originalY: y,
-          originalScaleX: scaleX,
-          originalScaleY: scaleY,
-          rotation: Number(theta),
-          x: center.x * stageScale + this.board.background.getPosition().x,
-          y: center.y * stageScale + this.board.background.getPosition().y,
-          scaleX: scaleX * stageScale,
-          scaleY: scaleY * stageScale
+          rotation: shape.node.rotation() + angle,
+          x: center.x * stageScale + position.x,
+          y: center.y * stageScale + position.y,
+          scaleX: shape.node.scaleX() * scale,
+          scaleY: shape.node.scaleY() * scale
         })
       })
     })
@@ -144,6 +155,8 @@ export class Rotation {
    * ```
    */
   public straighten(theta: number) {
+    const angle = this.getAngle(theta)
+
     this.board.history.create(this.board.getNodes(), () => {
       this.board.background.nodes.forEach((node: Konva.Shape) => {
         rotateAroundCenter(node, theta)
@@ -154,10 +167,20 @@ export class Rotation {
           return
         }
 
-        shape.rotate(theta)
+        shape.rotate(shape.node.rotation() + angle)
       })
     })
 
     this.board.events.emit('rotation:straighten')
+  }
+
+  /**
+   * Returns the angle between the current rotation of the board and the given
+   * one. The overlay always has the rotation of the board
+   *
+   * @param theta The rotation angle
+   */
+  private getAngle(theta: number) {
+    return Number(theta) - this.board.background.overlay.node.rotation()
   }
 }

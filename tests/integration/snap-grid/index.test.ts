@@ -380,4 +380,18 @@ describe('Snap Grid', () => {
 
     expect(editor.snapGrid['draw']).toHaveBeenCalledTimes(0)
   })
+
+  it('should keep the other listeners after disabling', () => {
+    const editor = createEditor({
+      snapToGrid: {}
+    })
+    const listener = jest.fn()
+    editor.board.layer.on('dragmove dragend', listener)
+
+    editor.snapGrid.disable()
+    editor.board.layer.fire('dragmove')
+    editor.board.layer.fire('dragend')
+
+    expect(listener).toHaveBeenCalledTimes(2)
+  })
 })

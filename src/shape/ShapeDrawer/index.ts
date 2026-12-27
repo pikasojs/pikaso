@@ -134,9 +134,11 @@ export abstract class ShapeDrawer<
     this.board.stage.on('mouseup touchend', this.onFinishDrawing)
 
     if (isBrowser()) {
-      window.addEventListener('mouseup', this.onFinishDrawing)
-      window.addEventListener('touchend', this.onFinishDrawing)
-      window.addEventListener('keydown', this.onKeyDown)
+      const { signal } = this.board
+
+      window.addEventListener('mouseup', this.onFinishDrawing, { signal })
+      window.addEventListener('touchend', this.onFinishDrawing, { signal })
+      window.addEventListener('keydown', this.onKeyDown, { signal })
     }
   }
 
@@ -212,13 +214,18 @@ export abstract class ShapeDrawer<
     }
 
     this.board.stage.container().style.cursor = 'inherit'
+    this.selectDrawnShape()
 
-    // auto select the created shape when drawing finishes
+    this.stopDrawing()
+  }
+
+  /**
+   * Selects the created shape when drawing finishes
+   */
+  protected selectDrawnShape() {
     if (this.node && this.board.settings.drawing?.autoSelect) {
       this.board.selection.find(shape => shape.node === this.node)
     }
-
-    this.stopDrawing()
   }
 
   /**

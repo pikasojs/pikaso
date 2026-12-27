@@ -1,4 +1,3 @@
-import merge from 'deepmerge'
 import Konva from 'konva'
 
 import { Board } from '../Board'
@@ -6,13 +5,13 @@ import { Board } from '../Board'
 import { createImageFromUrl } from '../utils/create-image-from-url'
 import { getRotatedPoint } from '../utils/get-rotated-point'
 import { convertDegreeToRadian } from '../utils/degree-to-radian'
+import { mergeOptions } from '../utils/merge-options'
 
 import { FixedCircularCropper } from './FixedCircularCropper'
 import { FixedRectangleCropper } from './FixedRectangleCropper'
 import { FlexibleCircularCropper } from './FlexibleCircularCropper'
 import { FlexibleRectangleCropper } from './FlexibleRectangleCropper'
 
-import { defaultSettings } from '../defaultSettings'
 import { isBrowser } from '../utils/detect-environment'
 
 import type {
@@ -74,12 +73,15 @@ export class Cropper {
    *
    * @param cropperOptions [[CropperOptions]]
    */
-  public start(cropperOptions: Partial<CropperOptions>) {
+  public start(cropperOptions: Partial<CropperOptions> = {}) {
     if (this.active) {
       return
     }
 
-    const options = merge(defaultSettings.cropper!, cropperOptions)
+    const options = mergeOptions<CropperOptions>(
+      this.board.settings.cropper ?? {},
+      cropperOptions
+    )
 
     this.active = true
 

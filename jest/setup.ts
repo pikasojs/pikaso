@@ -8,20 +8,27 @@ if (global.document) {
 
       if (element.tagName === 'IMG') {
         setTimeout(() => {
-          let src = element.getAttribute('src') || ''
+          const src = element.getAttribute('src') || ''
+          const [, width, height] = src.match(/(\d+)x(\d+)/) ?? [
+            '',
+            '1200',
+            '800'
+          ]
 
-          if (/\d+x\d+/gm.test(src) === false) {
-            src = '1200x800'
+          if (src.includes('missing')) {
+            element.onerror!(new Event('error'))
+            return
           }
-
-          const [width, height] = src.split('x')
 
           element.setAttribute('width', width)
           element.setAttribute('naturalWidth', width)
           element.setAttribute('height', height)
           element.setAttribute('naturalHeight', height)
 
-          element.onload!(new Event('load'))
+          setTimeout(
+            () => element.onload!(new Event('load')),
+            src.includes('slow') ? 100 : 0
+          )
         }, 100)
       }
 

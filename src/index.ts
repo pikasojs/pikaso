@@ -91,7 +91,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * @see [[Events]]
    * @see list of listeneres: [[EventListenerNames]]
    */
-  public events: Events
+  public readonly events: Events
 
   /**
    * Represents the [[History | actions history]]
@@ -138,8 +138,18 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
 
     this.settings = mergeSettings(settings)
     this.registerShapes = registerShapes
+    this.events = new Events()
 
     this.init()
+
+    this.events.on('history:undo', () =>
+      this.board.onHistoryChange(
+        this.history.getList()[this.history.getStep() + 1]
+      )
+    )
+    this.events.on('history:redo', () =>
+      this.board.onHistoryChange(this.history.getList()[this.history.getStep()])
+    )
   }
 
   /**
@@ -227,9 +237,11 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   }
 
   /**
-   * Resets everything and reinitializes the editor
+   * Resets everything and reinitializes the editor. The event listeners are
+   * kept
    */
   public reset() {
+    this.board.destroy()
     this.init()
     this.events.emit('history:reset')
   }
@@ -240,18 +252,32 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * @param data The JSON object
    */
   public async load(data: string) {
+    const json = JSON.parse(data)
+
     this.reset()
-    await this.import.json(JSON.parse(data))
+    await this.import.json(json)
     this.history.clear()
+  }
+
+  /**
+   * Removes the editor from the page and stops listening to the mouse and the
+   * keyboard. The editor cannot be used after that
+   *
+   * @example
+   * ```ts
+   * editor.destroy()
+   * ```
+   */
+  public destroy() {
+    this.board.destroy()
   }
 
   /**
    * Initializes the editor
    */
   private init() {
-    const events = new Events()
-    const history = new History(this.settings, events)
-    const board = new Board(this.settings, events, history)
+    const history = new History(this.settings, this.events)
+    const board = new Board(this.settings, this.events, history)
 
     this.selection = board.selection
 
@@ -281,7 +307,6 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
     this.export = new Export(board, this.cropper)
 
     this.board = board
-    this.events = events
     this.history = history
   }
 }

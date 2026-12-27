@@ -12,4 +12,10 @@ describe('Utils -> Html2Text', () => {
 
     expect(text).toEqual('Line1\nLine2\nLine3')
   })
+
+  it('should decode the escaped characters', () => {
+    const text = convertHtmlToText('1 &lt; 2 &amp;&amp; 3 &gt; 2 &amp;lt;')
+
+    expect(text).toEqual('1 < 2 && 3 > 2 &lt;')
+  })
 })

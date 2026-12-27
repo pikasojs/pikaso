@@ -72,9 +72,10 @@ export class JsonExport {
 
     const names = Object.keys(Konva.Filters) as (keyof typeof Konva.Filters)[]
 
-    const filters = (node.filters() || []).map(filter =>
-      names.find(name => Konva.Filters[name] === filter)
-    ) as string[]
+    // a custom filter has no name, so it is left out
+    const filters = (node.filters() ?? []).flatMap(
+      filter => names.find(name => Konva.Filters[name] === filter) ?? []
+    )
 
     const attrs = omit(
       {

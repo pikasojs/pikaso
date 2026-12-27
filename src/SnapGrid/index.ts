@@ -71,6 +71,9 @@ export class SnapGrid {
     this.options = options
     this.active = options !== null
 
+    this.onDragMove = this.onDragMove.bind(this)
+    this.onDragEnd = this.onDragEnd.bind(this)
+
     if (this.active) {
       this.registerEvents()
     }
@@ -143,7 +146,7 @@ export class SnapGrid {
    * @returns the list of line stops
    */
   private getLineStops(node: Konva.Shape): LineStops {
-    let list = {
+    const list = {
       vertical: [0, this.board.stage.width() / 2, this.board.stage.width()],
       horizontal: [0, this.board.stage.height() / 2, this.board.stage.height()]
     }
@@ -155,16 +158,8 @@ export class SnapGrid {
 
       const box = shape.node.getClientRect()
 
-      list = {
-        vertical: [
-          ...list.vertical,
-          ...[box.x, box.x + box.width, box.x + box.width / 2]
-        ],
-        horizontal: [
-          ...list.horizontal,
-          ...[box.y, box.y + box.height, box.y + box.height / 2]
-        ]
-      }
+      list.vertical.push(box.x, box.x + box.width, box.x + box.width / 2)
+      list.horizontal.push(box.y, box.y + box.height, box.y + box.height / 2)
     })
 
     return list
@@ -377,15 +372,15 @@ export class SnapGrid {
    * Registers dragging events required for snapping to grid
    */
   private registerEvents() {
-    this.board.layer.on('dragmove', this.onDragMove.bind(this))
-    this.board.layer.on('dragend', this.onDragEnd.bind(this))
+    this.board.layer.on('dragmove', this.onDragMove)
+    this.board.layer.on('dragend', this.onDragEnd)
   }
 
   /**
    * Removes the dragging events from the event register
    */
   private unregisterEvents() {
-    this.board.layer.removeEventListener('dragmove')
-    this.board.layer.removeEventListener('dragend')
+    this.board.layer.off('dragmove', this.onDragMove)
+    this.board.layer.off('dragend', this.onDragEnd)
   }
 }

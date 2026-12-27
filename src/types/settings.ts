@@ -13,6 +13,9 @@ export declare interface BaseSettings {
   transformer: Konva.TransformerConfig
   cropper: Partial<CropperOptions>
   snapToGrid: Nullable<Konva.LineConfig>
+  image: Partial<{
+    crossOrigin: Nullable<string>
+  }>
   drawing: Partial<{
     autoSelect: boolean
     keyboard: {

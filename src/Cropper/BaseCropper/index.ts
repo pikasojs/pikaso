@@ -228,12 +228,12 @@ export abstract class BaseCropper {
   private createOptions(options: Partial<CropperOptions>) {
     const base: Partial<CropperOptions> = {
       ...this.board.settings.cropper,
+      ...options,
       transformer: {
         ...this.board.settings.transformer,
         ...this.board.settings.cropper?.transformer,
         ...options.transformer
-      },
-      ...options
+      }
     }
 
     if (options.circular) {

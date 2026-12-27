@@ -3,10 +3,10 @@ import Konva from 'konva'
 import { Board } from '../Board'
 import { Filter } from '../Filter'
 import { Tag } from '../Tag'
-import { LabelModel } from '../shape/models/LabelModel'
 import { ShapeModel } from '../shape/ShapeModel'
 import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
 import { isBrowser } from '../utils/detect-environment'
+import { isEditableElement } from '../utils/is-editable-element'
 
 import type { Point, Filters, FilterFunctions, Dimensions } from '../types'
 
@@ -63,9 +63,15 @@ export class Selection {
     this.board.stage.on('mouseup touchend', this.onDragZoneEnd.bind(this))
 
     if (isBrowser()) {
-      window.addEventListener('mouseup', this.onWindowMouseUp.bind(this))
-      window.addEventListener('touchend', this.onWindowMouseUp.bind(this))
-      window.addEventListener('keydown', this.onKeyDown.bind(this))
+      const { signal } = this.board
+
+      window.addEventListener('mouseup', this.onWindowMouseUp.bind(this), {
+        signal
+      })
+      window.addEventListener('touchend', this.onWindowMouseUp.bind(this), {
+        signal
+      })
+      window.addEventListener('keydown', this.onKeyDown.bind(this), { signal })
     }
   }
 
@@ -91,12 +97,7 @@ export class Selection {
    * @returns the disabled status which is true or false
    */
   public get isDisabled(): boolean {
-    return (
-      !!this.board.activeDrawing ||
-      this.board.activeShapes.some(
-        shape => shape instanceof LabelModel && shape.isEditing
-      )
-    )
+    return !!this.board.activeDrawing
   }
 
   /**
@@ -121,15 +122,16 @@ export class Selection {
    * ```
    */
   public find(selector: (shape: ShapeModel) => boolean) {
-    const list = this.board.activeShapes.filter(shape => {
-      return selector(shape)
-    })
-
-    this.multi(list)
+    this.multi(
+      this.board.shapes.filter(
+        shape => this.canSelect(shape) && selector(shape)
+      )
+    )
   }
 
   /**
-   * Selects all shapes in the board
+   * Selects all shapes in the board. The shapes of a group are selected with
+   * their group
    *
    * @example
    * ```ts
@@ -137,7 +139,11 @@ export class Selection {
    * ```
    */
   public selectAll() {
-    this.multi(this.board.activeShapes)
+    this.multi(
+      this.board.shapes.filter(
+        shape => this.canSelect(shape) && !shape.hasGroup()
+      )
+    )
   }
 
   /**
@@ -196,7 +202,7 @@ export class Selection {
       (acc, item) => {
         const enabledAnchors = item.node.isCached()
           ? []
-          : item.config.transformer?.enabledAnchors
+          : (item.config.transformer?.enabledAnchors ?? acc.enabledAnchors)
 
         return {
           ...acc,
@@ -457,14 +463,6 @@ export class Selection {
      * Triggers when transforming finishes
      */
     this.transformer.on('transformend', () => {
-      // reset the scale that has been stored by the board rotation
-      this.list.forEach(shape =>
-        shape.node.setAttrs({
-          originalScaleX: undefined,
-          originalScaleY: undefined
-        })
-      )
-
       this.board.history.end()
 
       this.board.events.emit('selection:transformend', {
@@ -488,8 +486,9 @@ export class Selection {
       return
     }
 
-    const shape = this.board.activeShapes.find(
-      shape => shape.node === this.getParentNode(e.target)
+    const node = this.getParentNode(e.target)
+    const shape = this.board.shapes.find(
+      shape => shape.node === node && this.canSelect(shape)
     )
 
     if (shape && !this.list.includes(shape)) {
@@ -520,6 +519,7 @@ export class Selection {
 
     this.zone
       .setAttrs({
+        ...this.startPointerPosition,
         width: 0,
         height: 0,
         visible: true
@@ -557,13 +557,22 @@ export class Selection {
       this.zone.visible(false)
     }, 10)
 
+    // a click without moving the pointer selects nothing
+    if (this.zone.width() === 0 && this.zone.height() === 0) {
+      this.deselectAll()
+      return
+    }
+
     const box = this.zone.getClientRect()
 
-    const shapes = this.board.activeShapes.filter(shape =>
-      Konva.Util.haveIntersection(box, shape.node.getClientRect())
+    this.multi(
+      this.board.shapes.filter(
+        shape =>
+          this.canSelect(shape) &&
+          !shape.hasGroup() &&
+          Konva.Util.haveIntersection(box, shape.node.getClientRect())
+      )
     )
-
-    this.multi(shapes)
   }
 
   /**
@@ -594,7 +603,7 @@ export class Selection {
   ) {
     const keyboard = this.board.settings.selection?.keyboard
 
-    if (keyboard?.enabled === false) {
+    if (keyboard?.enabled === false || isEditableElement(e.target)) {
       return
     }
 
@@ -628,6 +637,20 @@ export class Selection {
     if (keyboard?.map?.deselect?.includes(e.key)) {
       this.deselectAll()
     }
+  }
+
+  /**
+   * Checks whether the shape can be selected. The selectable option of the
+   * shape has no effect when the whole selection is not interactive
+   *
+   * @param shape The [[ShapeModel]]
+   */
+  private canSelect(shape: ShapeModel) {
+    return (
+      shape.isActive &&
+      (shape.isSelectable ||
+        this.board.settings.selection?.interactive === false)
+    )
   }
 
   /**

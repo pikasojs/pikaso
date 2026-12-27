@@ -119,6 +119,11 @@ export class Board {
   private shapesList: Array<ShapeModel> = []
 
   /**
+   * Removes the window listeners when the board is destroyed
+   */
+  private readonly listeners = new AbortController()
+
+  /**
    * Creates a new stage, layer, background and selection instance
    *
    * @param settings The [[Settings]]
@@ -163,7 +168,8 @@ export class Board {
     if (this.settings.disableCanvasContextMenu) {
       this.settings.container?.addEventListener(
         'contextmenu',
-        (e: MouseEvent) => e.preventDefault()
+        (e: MouseEvent) => e.preventDefault(),
+        { signal: this.signal }
       )
     }
 
@@ -175,13 +181,14 @@ export class Board {
     this.groups = new Groups(this)
 
     this.container = this.settings.container
+  }
 
-    this.events.on('history:undo', () =>
-      this.onHistoryChange(this.history.getList()[this.history.getStep() + 1])
-    )
-    this.events.on('history:redo', () =>
-      this.onHistoryChange(this.history.getList()[this.history.getStep()])
-    )
+  /**
+   * Returns the signal that aborts when the board is destroyed. The listeners
+   * outside of the stage have to use it
+   */
+  public get signal() {
+    return this.listeners.signal
   }
 
   /**
@@ -238,7 +245,7 @@ export class Board {
    * Adds a new shape to the list of the shapes
    */
   public addShape(shape: ShapeModel) {
-    if (this.shapesList.some(({ node }) => node === shape.node)) {
+    if (this.shapesList.includes(shape)) {
       return
     }
 
@@ -352,11 +359,21 @@ export class Board {
    *
    * @param step The [[HistoryStep]]
    */
-  private onHistoryChange({ states }: HistoryStep) {
+  public onHistoryChange({ states }: HistoryStep) {
     if (this.selection.isVisible) {
       this.selection.reselect()
     }
 
     emitHistoryChanges(this, states)
+  }
+
+  /**
+   * Destroys the stage and stops listening to the page. The board cannot be
+   * used after that
+   */
+  public destroy() {
+    this.listeners.abort()
+    this.history.destroy()
+    this.stage.destroy()
   }
 }

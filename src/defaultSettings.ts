@@ -19,8 +19,10 @@ export const defaultSettings: Omit<Settings, 'container' | 'width' | 'height'> =
     containerClassName: 'pikaso',
     transformer: defaultTransformerSettings,
     snapToGrid: null,
+    image: {
+      crossOrigin: 'anonymous'
+    },
     cropper: {
-      transformer: defaultTransformerSettings,
       circular: false,
       fixed: false,
       keepRatio: true,
@@ -61,7 +63,6 @@ export const defaultSettings: Omit<Settings, 'container' | 'width' | 'height'> =
         }
       },
       transformer: {
-        ...defaultTransformerSettings,
         borderDash: [0, 0]
       },
       zone: {

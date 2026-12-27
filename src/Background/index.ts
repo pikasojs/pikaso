@@ -24,7 +24,12 @@ export class Background {
   /**
    * Represents the [[Board]]
    */
-  private board: Board
+  private readonly board: Board
+
+  /**
+   * Represents the number of requested images
+   */
+  private requests = 0
 
   /**
    * Creates a new background image and overlay
@@ -79,9 +84,7 @@ export class Background {
     file: File,
     options?: Partial<BackgroundOptions>
   ) {
-    const url = await imageToDataUrl(file)
-
-    this.setImageFromUrl(url, options)
+    await this.loadImage(imageToDataUrl(file), options)
   }
 
   /**
@@ -92,11 +95,50 @@ export class Background {
    */
   public async setImageFromUrl(
     url: string,
-    options: Partial<BackgroundOptions> = {
-      size: 'resize'
-    }
+    options?: Partial<BackgroundOptions>
   ) {
-    const background = await createImageFromUrl(url)
+    await this.loadImage(url, options)
+  }
+
+  /**
+   * Updates color of overlay
+   *
+   * @param color The given color in Hex or RGB
+   */
+  public fill(color: string) {
+    this.board.history.create(this.overlay.node, () => {
+      this.overlay.node.setAttrs({
+        width: this.board.stage.width(),
+        height: this.board.stage.height(),
+        fill: color
+      })
+    })
+  }
+
+  /**
+   * Loads the image and replaces the background with it. An image is ignored
+   * when another one is requested before it is loaded
+   *
+   * @param url The image url or a promise of it
+   * @param options The background options
+   */
+  private async loadImage(
+    url: string | Promise<string>,
+    options: Partial<BackgroundOptions> = {}
+  ) {
+    this.requests += 1
+
+    const request = this.requests
+    const size = options.size ?? 'resize'
+
+    const background = await createImageFromUrl(
+      await url,
+      this.board.settings.image?.crossOrigin
+    )
+
+    if (request !== this.requests || this.board.signal.aborted) {
+      return
+    }
 
     let width = background.width()
     let height = background.height()
@@ -106,25 +148,25 @@ export class Background {
       height: this.board.stage.height() / height
     }
 
-    if (options.size === 'cover') {
+    if (size === 'cover') {
       const ratio = Math.max(ratios.width, ratios.height)
       width *= ratio
       height *= ratio
     }
 
-    if (options.size === 'contain') {
+    if (size === 'contain') {
       const ratio = Math.min(ratios.width, ratios.height)
       width *= ratio
       height *= ratio
     }
 
-    if (options.size === 'stretch') {
+    if (size === 'stretch') {
       width = this.board.stage.width()
       height = this.board.stage.height()
     }
 
     this.board.history.create([this.board.stage, ...this.nodes], () => {
-      if (options.size === 'resize') {
+      if (size === 'resize') {
         this.board.stage.setAttrs({
           width,
           height
@@ -143,21 +185,6 @@ export class Background {
       this.overlay.node.setAttrs({
         width,
         height
-      })
-    })
-  }
-
-  /**
-   * Updates color of overlay
-   *
-   * @param color The given color in Hex or RGB
-   */
-  public fill(color: string) {
-    this.board.history.create(this.overlay.node, () => {
-      this.overlay.node.setAttrs({
-        width: this.board.stage.width(),
-        height: this.board.stage.height(),
-        fill: color
       })
     })
   }

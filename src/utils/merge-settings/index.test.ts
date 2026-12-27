@@ -36,4 +36,12 @@ describe('Utils -> mergeSettings', () => {
     expect(settings.cropper?.overlay?.opacity).toStrictEqual(0.75)
     expect(settings.cropper?.overlay?.color).toStrictEqual('#262626')
   })
+
+  it('should replace the default lists', () => {
+    const settings = mergeSettings({
+      selection: { keyboard: { map: { delete: ['x'] } } }
+    } as Settings)
+
+    expect(settings.selection?.keyboard?.map?.delete).toEqual(['x'])
+  })
 })

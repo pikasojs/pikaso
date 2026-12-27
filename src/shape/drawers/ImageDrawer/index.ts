@@ -42,7 +42,10 @@ export class ImageDrawer {
           ? await imageToDataUrl(image)
           : image
 
-      imageInstance = await createImageFromUrl(url as string)
+      imageInstance = await createImageFromUrl(
+        url as string,
+        this.board.settings.image?.crossOrigin
+      )
     }
 
     const ratio = imageInstance.width() / imageInstance.height()

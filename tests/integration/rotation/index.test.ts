@@ -51,4 +51,70 @@ describe('Rotation', () => {
       expect(shape.node.height()).toBe(shapeConfig.height)
     })
   })
+
+  it('should add the rotation of the board to the shape', () => {
+    const editor = createEditor()
+    const rect = editor.shapes.rect.insert({ ...shapeConfig, rotation: 45 })
+
+    editor.rotation.transform(30)
+    expect(rect.node.rotation()).toBe(75)
+
+    editor.rotation.transform(10)
+    expect(rect.node.rotation()).toBe(55)
+  })
+
+  it('should add the straightened angle to the shape', () => {
+    const editor = createEditor()
+    const rect = editor.shapes.rect.insert({ ...shapeConfig, rotation: 45 })
+
+    editor.rotation.straighten(30)
+    expect(rect.node.rotation()).toBe(75)
+
+    editor.rotation.straighten(10)
+    expect(rect.node.rotation()).toBe(55)
+  })
+
+  it('should keep the background image flipped', async () => {
+    const editor = createEditor()
+    await editor.loadFromUrl('1200x720')
+    const { image } = editor.board.background
+
+    editor.flip.horizontal()
+    editor.rotation.transform(0)
+
+    expect(image.scaleX()).toBe(-1)
+    expect(image.node.getClientRect()).toMatchObject({ x: 0, width: 1200 })
+  })
+
+  it('should rotate from the new position after cropping', async () => {
+    const editor = createEditor()
+    await editor.loadFromUrl('1200x720')
+    const rect = editor.shapes.rect.insert(shapeConfig)
+
+    editor.rotation.transform(30)
+    await editor.cropper.crop({ rect: { x: 0, y: 0, width: 600, height: 360 } })
+    const position = rect.node.position()
+
+    editor.rotation.transform(0)
+
+    expect(rect.x()).toBeCloseTo(position.x)
+    expect(rect.y()).toBeCloseTo(position.y)
+  })
+
+  it('should keep the shapes that changed on the rotated board', () => {
+    const editor = createEditor()
+    const moved = editor.shapes.rect.insert(shapeConfig)
+
+    editor.rotation.transform(30)
+    moved.update({ x: 400, y: 300, scaleX: 2 })
+    const inserted = editor.shapes.rect.insert(shapeConfig)
+
+    editor.rotation.transform(30)
+
+    expect(moved.x()).toBeCloseTo(400)
+    expect(moved.y()).toBeCloseTo(300)
+    expect(moved.scaleX()).toBeCloseTo(2)
+    expect(inserted.x()).toBeCloseTo(shapeConfig.x)
+    expect(inserted.y()).toBeCloseTo(shapeConfig.y)
+  })
 })
