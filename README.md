@@ -142,6 +142,17 @@ Filters such as `Blur` are cut at the edges of the shape unless they have some s
 shape.addFilter({ name: 'Blur', options: { blurRadius: 20 }, padding: 20 })
 ```
 
+#### CSS filters
+
+CSS filters are faster than the other filters, except in Safari:
+
+```js
+shape.addFilter({ css: 'blur(20px)' })
+shape.removeFilter({ css: 'blur(20px)' })
+```
+
+`blur`, `brightness`, `contrast`, `grayscale`, `invert` and `sepia` work everywhere. The other CSS filters do not work in Safari and NodeJs, or together with the filters that are not CSS.
+
 #### Drag events
 
 ```js

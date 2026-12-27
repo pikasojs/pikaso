@@ -314,4 +314,52 @@ describe('Filter', () => {
     expect(shape.filters).toEqual([{ name }])
     expect(shape.node.attrs).toMatchObject(options)
   })
+
+  it('should add and remove css filters', () => {
+    const editor = createEditor()
+    const shape = editor.shapes.circle.insert(shapeConfig)
+
+    shape.addFilter([{ css: 'blur(20px)' }, { css: 'sepia(0.5)' }])
+    expect(shape.node.filters()).toEqual(['blur(20px)', 'sepia(0.5)'])
+    expect(shape.filters).toEqual([
+      { css: 'blur(20px)' },
+      { css: 'sepia(0.5)' }
+    ])
+
+    shape.removeFilter({ css: 'blur(20px)' })
+    expect(shape.node.filters()).toEqual(['sepia(0.5)'])
+    expect(shape.filters).toEqual([{ css: 'sepia(0.5)' }])
+  })
+
+  it('should not add the same css filter again', () => {
+    const editor = createEditor()
+    const shape = editor.shapes.circle.insert(shapeConfig)
+
+    shape.addFilter({ css: 'blur(20px)' })
+    shape.addFilter({ css: 'blur(20px)' })
+
+    expect(shape.node.filters()).toEqual(['blur(20px)'])
+    expect(shape.filters).toEqual([{ css: 'blur(20px)' }])
+  })
+
+  it('should save and load css filters with the other filters', async () => {
+    const editor = createEditor()
+    editor.shapes.circle
+      .insert(shapeConfig)
+      .addFilter([{ name: 'Sepia' }, { css: 'blur(20px)' }, { name: 'Invert' }])
+
+    await editor.load(JSON.stringify(editor.export.toJson()))
+
+    const [shape] = editor.board.shapes
+    expect(shape.node.filters()).toEqual([
+      Konva.Filters.Sepia,
+      'blur(20px)',
+      Konva.Filters.Invert
+    ])
+    expect(shape.filters).toEqual([
+      { name: 'Sepia' },
+      { css: 'blur(20px)' },
+      { name: 'Invert' }
+    ])
+  })
 })

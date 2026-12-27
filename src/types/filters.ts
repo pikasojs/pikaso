@@ -139,6 +139,17 @@ export declare type Filters = (
   | {
       customFn: (imageData: ImageData) => void
     }
+  | {
+      /**
+       * The CSS filter, such as `blur(20px)`. It is faster than the other
+       * filters in the browsers that support it
+       *
+       * `blur`, `brightness`, `contrast`, `grayscale`, `invert` and `sepia` work
+       * everywhere. The other CSS filters do not work in Safari and NodeJs, or
+       * together with the filters that are not CSS
+       */
+      css: string
+    }
 ) & {
   /**
    * The space around the shape that the filter can draw on

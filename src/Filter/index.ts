@@ -88,6 +88,12 @@ export class Filter {
    * ```
    *
    * @example
+   * Adds a CSS filter to all selected shapes
+   * ```ts
+   * editor.selection.addFilter({ css: 'blur(20px)' })
+   * ```
+   *
+   * @example
    * Lets a filter draw outside of the image, like an outline
    * ```ts
    * editor.board.background.image.addFilter({
@@ -229,6 +235,10 @@ export class Filter {
             return search.customFn === item.customFn
           }
 
+          if ('css' in search && 'css' in item) {
+            return search.css === item.css
+          }
+
           return false
         })
     )
@@ -238,9 +248,13 @@ export class Filter {
    * Returns filter processor function
    *
    * @param filter The [[Filters | filter]]
-   * @returns filter function
+   * @returns filter function or the CSS filter
    */
   private getFilterFunction(filter: Filters) {
+    if ('css' in filter) {
+      return filter.css
+    }
+
     return 'customFn' in filter ? filter.customFn : Konva.Filters[filter.name]
   }
 }

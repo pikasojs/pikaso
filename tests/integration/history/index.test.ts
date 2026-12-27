@@ -25,6 +25,7 @@ describe('History -> Actions', () => {
     ['deleting a shape', ({ rect }) => rect.delete()],
     ['deleting a filtered shape', ({ filtered }) => filtered.delete()],
     ['adding a filter', ({ rect }) => rect.addFilter({ name: 'Invert' })],
+    ['adding a css filter', ({ rect }) => rect.addFilter({ css: 'blur(5px)' })],
     [
       'removing a filter',
       ({ filtered }) => filtered.removeFilter({ name: 'Invert' })

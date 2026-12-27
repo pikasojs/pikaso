@@ -168,15 +168,26 @@ export class Import {
    * not part of the JSON object
    *
    * @param shape The [[ShapeModel | Shape]]
-   * @param names The names of the filters
+   * @param names The names of the filters and the CSS filters
    */
   private addFilters(shape: ShapeModel, names: string[] = []) {
     const filters = names
-      .filter(name => name in Konva.Filters)
-      .map(name => ({ name }) as Filters)
+      .filter(name => name in Konva.Filters || this.isCssFilter(name))
+      .map(name =>
+        this.isCssFilter(name) ? { css: name } : ({ name } as Filters)
+      )
 
     if (filters.length > 0) {
       shape.addFilter(filters)
     }
+  }
+
+  /**
+   * Checks whether the filter is a CSS filter, such as `blur(20px)`
+   *
+   * @param name The name of the filter
+   */
+  private isCssFilter(name: string) {
+    return name.includes('(')
   }
 }
