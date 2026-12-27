@@ -1,16 +1,26 @@
 import Konva from 'konva'
 
+import { AngleTag } from '../AngleTag'
 import { Board } from '../Board'
 import { Filter } from '../Filter'
+import { Handles } from '../Handles'
+import { Outline } from '../Outline'
 import { Tag } from '../Tag'
 import { TextResizer } from '../TextResizer'
 import { ShapeModel } from '../shape/ShapeModel'
 import { NODE_OVERLAY_ATTRIBUTE, TRANSFORMER_ANCHORS } from '../constants'
 import { isBrowser } from '../utils/detect-environment'
+import { getPixelSize } from '../utils/get-pixel-size'
 import { getTransformerConfig } from '../utils/get-transformer-config'
 import { isEditableElement } from '../utils/is-editable-element'
 
-import type { Point, Filters, FilterFunctions, Dimensions } from '../types'
+import type {
+  Dimensions,
+  FilterFunctions,
+  Filters,
+  Nullable,
+  Point
+} from '../types'
 
 export class Selection {
   /**
@@ -32,6 +42,26 @@ export class Selection {
    * Represents the [[Filter]]
    */
   private readonly filter: Filter
+
+  /**
+   * Represents the [[Handles]]
+   */
+  private readonly handles: Handles
+
+  /**
+   * Represents the [[Outline]]
+   */
+  private readonly outline: Outline
+
+  /**
+   * Represents the [[AngleTag]]
+   */
+  private readonly angleTag: AngleTag
+
+  /**
+   * Represents the shape under the pointer
+   */
+  private hoveredShape: Nullable<ShapeModel> = null
 
   /**
    * Represents the selection zone rectangle
@@ -62,9 +92,14 @@ export class Selection {
     this.createZone()
     this.createTransformer()
 
+    this.handles = new Handles(board, this.transformer)
+    this.angleTag = new AngleTag(board)
+
     if (this.board.settings.measurement) {
       this.dimensionsTag = new Tag(this.board)
     }
+
+    this.outline = new Outline(board, () => this.getOutlinedShapes())
 
     this.board.stage.on('mousedown touchstart', this.onDragZoneStart.bind(this))
     this.board.stage.on('mousemove touchmove', this.onDragZoneMove.bind(this))
@@ -193,16 +228,16 @@ export class Selection {
       keepRatio: shapes.length > 1,
       rotateEnabled: true,
       enabledAnchors: TRANSFORMER_ANCHORS,
-      ...this.board.settings.transformer,
       ...this.board.settings.selection?.transformer
     } as Konva.TransformerConfig
 
-    this.transformer
-      .setAttrs(getTransformerConfig(shapes, settings))
-      .nodes(shapes.map(shape => shape.node))
-    this.dimensionsTag?.measure(this.transformer, this.getTransformerRect())
-
+    this.handles.setOptions(getTransformerConfig(shapes, settings))
+    this.transformer.nodes(shapes.map(shape => shape.node))
     this.transformer.show()
+    this.handles.update()
+    this.measure()
+
+    this.outline.node.moveToTop()
     this.transformer.moveToTop()
 
     if (shapes.length === 0) {
@@ -260,6 +295,23 @@ export class Selection {
   }
 
   /**
+   * Draws an outline around the shape under the pointer
+   *
+   * @param shape The [[ShapeModel]], or `null` if there is none
+   *
+   * @internal
+   */
+  public hover(shape: Nullable<ShapeModel>) {
+    if (this.hoveredShape === shape) {
+      return
+    }
+
+    this.hoveredShape = shape
+    this.outline.node.moveToTop()
+    this.transformer.moveToTop()
+  }
+
+  /**
    * Hides the handles and the measurement. The shapes stay selected
    *
    * @internal
@@ -282,7 +334,7 @@ export class Selection {
 
     // the transformer can still have the old size
     this.transformer.forceUpdate()
-    this.dimensionsTag.measure(this.transformer, this.getTransformerRect())
+    this.measure()
   }
 
   /**
@@ -409,10 +461,17 @@ export class Selection {
    * Creates the rectangle zone instance
    */
   private createZone() {
+    const { transformer, zone } = this.board.settings.selection ?? {}
+    const color = transformer?.borderStroke ?? ''
+    const { r, g, b } = Konva.Util.colorToRGBA(color) ?? { r: 0, g: 0, b: 0 }
+
     this.zone = new Konva.Rect({
       visible: false,
       [NODE_OVERLAY_ATTRIBUTE]: true,
-      ...this.board.settings.selection?.zone
+      fill: `rgba(${r}, ${g}, ${b}, 0.12)`,
+      stroke: color,
+      strokeScaleEnabled: false,
+      ...zone
     })
 
     this.board.layer.add(this.zone)
@@ -456,7 +515,7 @@ export class Selection {
      */
     this.transformer.on('dragend', () => {
       this.transformer.show()
-      this.dimensionsTag?.measure(this.transformer, this.getTransformerRect())
+      this.measure()
 
       this.board.history.end()
 
@@ -489,6 +548,10 @@ export class Selection {
           this.transformer.centeredScaling() || e.evt.altKey
         )
         this.updateMeasurement()
+
+        if (this.transformer.getActiveAnchor()?.startsWith('rotater')) {
+          this.angleTag.show(this.transformer.rotation())
+        }
       }
 
       this.board.events.emit('selection:transform', {
@@ -502,6 +565,7 @@ export class Selection {
      */
     this.transformer.on('transformend', () => {
       this.textResizer.stop()
+      this.angleTag.hide()
       this.board.history.end()
 
       this.board.events.emit('selection:transformend', {
@@ -554,13 +618,17 @@ export class Selection {
       return
     }
 
+    const { zone } = this.board.settings.selection ?? {}
+
     this.startPointerPosition = this.board.getPointerPosition()
 
+    this.outline.node.moveToTop()
     this.zone
       .setAttrs({
         ...this.startPointerPosition,
         width: 0,
         height: 0,
+        strokeWidth: (zone?.strokeWidth ?? 0) * getPixelSize(this.board.stage),
         visible: true
       })
       .moveToTop()
@@ -602,16 +670,56 @@ export class Selection {
       return
     }
 
+    this.multi(this.getShapesInZone())
+  }
+
+  /**
+   * Returns the shapes that the selection zone selects
+   */
+  private getShapesInZone() {
+    if (this.zone.width() === 0 && this.zone.height() === 0) {
+      return []
+    }
+
     const box = this.zone.getClientRect()
 
-    this.multi(
-      this.board.shapes.filter(
-        shape =>
-          this.canSelect(shape) &&
-          !shape.hasGroup() &&
-          Konva.Util.haveIntersection(box, shape.node.getClientRect())
-      )
+    return this.board.shapes.filter(
+      shape =>
+        this.canSelect(shape) &&
+        !shape.hasGroup() &&
+        Konva.Util.haveIntersection(box, shape.node.getClientRect())
     )
+  }
+
+  /**
+   * Returns the shapes that have an outline
+   */
+  private getOutlinedShapes() {
+    const { hoveredShape, list, transformer } = this
+
+    if (this.zone.visible()) {
+      return this.getShapesInZone()
+    }
+
+    // the handles are hidden while the shapes are dragged
+    if (transformer.isDragging()) {
+      return list
+    }
+
+    // the handles have a border, which is enough for one shape
+    const shapes = transformer.visible() && list.length > 1 ? list : []
+
+    if (
+      !hoveredShape ||
+      !this.canSelect(hoveredShape) ||
+      this.isDisabled ||
+      transformer.isTransforming() ||
+      list.includes(hoveredShape)
+    ) {
+      return shapes
+    }
+
+    return [...shapes, hoveredShape]
   }
 
   /**
@@ -718,6 +826,22 @@ export class Selection {
   private isBackgroundNode(node: Konva.Stage | Konva.Group | Konva.Shape) {
     return (
       node === this.board.stage || node === this.board.background.overlay.node
+    )
+  }
+
+  /**
+   * Shows the size of the selected shapes below their handles
+   */
+  private measure() {
+    if (!this.dimensionsTag) {
+      return
+    }
+
+    this.handles.update()
+    this.dimensionsTag.measure(
+      this.transformer,
+      this.getTransformerRect(),
+      this.handles.spaceBelow / this.board.layer.getAbsoluteScale().y
     )
   }
 

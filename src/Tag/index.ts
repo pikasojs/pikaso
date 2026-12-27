@@ -107,10 +107,13 @@ export class Tag {
    * Based on the given shape, the position is calculated automatically
    *
    * @param node The target node
+   * @param rect The position and the size of the node, if they are known
+   * @param space The space below the node that is not free
    */
   public measure(
     node: Nullable<Konva.Shape | Konva.Group | Konva.Transformer>,
-    rect?: Dimensions & Point
+    rect?: Dimensions & Point,
+    space = 0
   ): void {
     if (!node || !this.board.settings.measurement) {
       return
@@ -119,7 +122,8 @@ export class Tag {
     const margin = Math.max(
       this.board.settings.measurement.margin ?? 0,
       this.board.settings.transformer?.anchorSize ?? 0,
-      defaultTransformerSettings.anchorSize ?? 0
+      defaultTransformerSettings.anchorSize ?? 0,
+      space
     )
 
     const containerRect = rect ?? node.getClientRect()

@@ -472,6 +472,7 @@ export abstract class ShapeModel<
     this.node.addEventListener('mouseover', () => {
       if (this.selectable && !this.board.activeDrawing) {
         this.board.stage.getContent().style.cursor = 'move'
+        this.board.selection.hover(this)
       }
     })
 
@@ -480,6 +481,7 @@ export abstract class ShapeModel<
      */
     this.node.addEventListener('mouseout', () => {
       this.board.stage.getContent().style.cursor = 'inherit'
+      this.board.selection.hover(null)
     })
 
     /**

@@ -11,8 +11,17 @@ import type { Settings } from '../../types'
  * @param settings The user settings
  */
 export function mergeSettings(settings: Settings): Settings {
+  const { container, selection, transformer } = settings
+
   return {
-    container: settings.container,
-    ...mergeOptions<Settings>(defaultSettings, omit(settings, ['container']))
+    container,
+    ...mergeOptions<Settings>(defaultSettings, {
+      ...omit(settings, ['container']),
+      // the options of the app are preferred to the defaults of the selection
+      selection: {
+        ...selection,
+        transformer: { ...transformer, ...selection?.transformer }
+      }
+    })
   }
 }

@@ -40,7 +40,15 @@ export declare interface BaseSettings {
         >
       }>
     >
+    /**
+     * The options of the handles. The sizes are pixels of the screen, and the
+     * color of `borderStroke` is also used for the edge of the handles, the
+     * outlines and the zone. The options of `transformer` are the default
+     */
     transformer: Konva.TransformerConfig
+    /**
+     * The options of the area that selects the shapes in it
+     */
     zone: Konva.RectConfig
   }>
   text: Partial<{

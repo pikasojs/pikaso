@@ -171,6 +171,24 @@ editor.shapes.rect.insert({ id: 'cover', width: 200, height: 100 })
 const cover = editor.board.find('cover')
 ```
 
+#### Look of the selection
+
+One color changes the border, the handles, the outlines and the selection zone. The sizes are pixels of the screen, so the handles look the same on a board of any size.
+
+```ts
+const editor = new Pikaso({
+  container: document.getElementById('<YOUR_DIV_ID>'),
+  selection: {
+    transformer: {
+      borderStroke: '#e5484d',
+      anchorSize: 14
+    }
+  }
+})
+```
+
+All options of [Konva.Transformer](https://konvajs.org/api/Konva.Transformer.html) work here, also `anchorStyleFunc` for a completely different look.
+
 #### Edit a text on the board
 
 A double click or a double tap edits a text or a label in its place. A click outside of it saves the text as one step of the history, and Escape brings back the old text. An emptied text is deleted.

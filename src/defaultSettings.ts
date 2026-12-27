@@ -63,11 +63,19 @@ export const defaultSettings: Omit<Settings, 'container' | 'width' | 'height'> =
         }
       },
       transformer: {
-        borderDash: [0, 0]
+        borderDash: [],
+        borderStroke: '#1a73f0',
+        borderStrokeWidth: 1.5,
+        anchorSize: 12,
+        anchorFill: '#fff',
+        anchorStrokeWidth: 1.5,
+        anchorCornerRadius: 30,
+        rotateLineVisible: false,
+        rotateAnchorOffset: 26,
+        rotateAnchorCursor: 'grab'
       },
       zone: {
-        fill: 'rgba(105, 105, 105, 0.7)',
-        stroke: '#dbdbdb'
+        strokeWidth: 1
       }
     },
     text: {

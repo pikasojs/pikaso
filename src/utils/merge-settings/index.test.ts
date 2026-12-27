@@ -44,4 +44,17 @@ describe('Utils -> mergeSettings', () => {
 
     expect(settings.selection?.keyboard?.map?.delete).toEqual(['x'])
   })
+
+  it('should use the transformer settings for the selection', () => {
+    const settings = mergeSettings({
+      transformer: { borderStroke: 'red', anchorFill: 'black' },
+      selection: { transformer: { anchorFill: 'white' } }
+    } as Settings)
+
+    expect(settings.selection?.transformer).toEqual({
+      ...defaultSettings.selection?.transformer,
+      borderStroke: 'red',
+      anchorFill: 'white'
+    })
+  })
 })
