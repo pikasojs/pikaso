@@ -91,12 +91,4 @@ describe('Export', () => {
       ]
     })
   })
-
-  it('should export to image', async () => {
-    const editor = createEditor()
-
-    const url = editor.export.toImage()
-
-    expect(url).toBe('data:image/png;base64,00')
-  })
 })

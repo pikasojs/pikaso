@@ -4,7 +4,7 @@ import { Cropper } from '../Cropper'
 import { ImageExport } from './Image'
 import { JsonExport } from './Json'
 
-import type { ExportImageConfig } from '../types'
+import type { ExportBlobConfig, ExportImageConfig } from '../types'
 
 export class Export {
   /**
@@ -36,15 +36,40 @@ export class Export {
   }
 
   /**
-   * Exports the current workspace to image
+   * Exports the current workspace to image. It throws if the image is too large
+   * for the browser
    *
    * @param config The export options
    * @returns The exported image data url
+   *
+   * @see [[Export.toBlob]] to upload the image or save it as a file
    */
   public toImage(config?: Partial<ExportImageConfig>) {
     this.cropper.stop()
 
     return this.image.export(config)
+  }
+
+  /**
+   * Exports the current workspace to a blob, which can be uploaded or saved as
+   * a file. It rejects if the image is too large for the browser
+   *
+   * @param config The export options
+   * @returns The exported image
+   *
+   * @example
+   * ```ts
+   * const blob = await editor.export.toBlob({
+   *   mimeType: 'image/jpeg',
+   *   quality: 0.9,
+   *   pixelRatio: 2
+   * })
+   * ```
+   */
+  public async toBlob(config?: Partial<ExportBlobConfig>) {
+    this.cropper.stop()
+
+    return this.image.toBlob(config)
   }
 
   /**

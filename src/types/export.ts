@@ -78,3 +78,5 @@ export declare interface JsonData {
 }
 
 export declare type ExportImageConfig = Parameters<Konva.Stage['toDataURL']>[0]
+
+export type ExportBlobConfig = Omit<NonNullable<ExportImageConfig>, 'callback'>

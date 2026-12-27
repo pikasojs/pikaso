@@ -260,6 +260,22 @@ new Pikaso({
 })
 ```
 
+#### Export an image
+
+`toImage()` returns a data URL. `toBlob()` returns a `Blob`, which is smaller and can be uploaded directly. Both have the same options and work in NodeJs:
+
+```js
+const blob = await editor.export.toBlob({
+  mimeType: 'image/jpeg',
+  quality: 0.9,
+  pixelRatio: 2
+})
+
+await fetch('<UPLOAD_URL>', { method: 'POST', body: blob })
+```
+
+They throw an error if the image is too large. The limit depends on the browser, and is 32767 pixels for each side in NodeJs. A format that is not supported, such as WebP in Safari and NodeJs, becomes a PNG, so check `blob.type`.
+
 #### Export to PDF
 
 Pikaso does not create PDF files, but the exported image can be used with a library such as [jsPDF](https://github.com/parallax/jsPDF):

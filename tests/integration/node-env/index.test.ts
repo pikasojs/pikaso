@@ -67,6 +67,29 @@ describe('NodeJs Environment', () => {
     expect(price.node.textArr.map(({ text }) => text)).toEqual(['$1,250,000'])
   })
 
+  it('should export to a blob', async () => {
+    const editor = new Pikaso({ width: 80, height: 60 })
+
+    const png = await editor.export.toBlob({ pixelRatio: 2 })
+    const jpeg = await editor.export.toBlob({ mimeType: 'image/jpeg' })
+
+    const header = Buffer.from(await png.arrayBuffer())
+    expect([png.type, jpeg.type]).toEqual(['image/png', 'image/jpeg'])
+    // the size of a PNG is at the byte 16
+    expect([header.readUInt32BE(16), header.readUInt32BE(20)]).toEqual([
+      160, 120
+    ])
+  })
+
+  it('should not export an image that is too large', async () => {
+    const editor = new Pikaso({ width: 80, height: 60 })
+    const config = { width: 40000, height: 1 }
+    const message = 'with a size of 40000 × 1 pixels'
+
+    expect(() => editor.export.toImage(config)).toThrow(message)
+    await expect(editor.export.toBlob(config)).rejects.toThrow(message)
+  })
+
   it('should not read the local images of a pattern', async () => {
     const editor = new Pikaso({ width: 800, height: 800 })
     const json = editor.export.toJson()

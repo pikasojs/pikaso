@@ -166,7 +166,9 @@ describe('Shape -> Image -> Crop', () => {
     image.startCropping()
 
     const opacities: number[][] = []
-    jest.spyOn(editor.board.stage, 'toDataURL').mockImplementation(() => {
+    const { stage } = editor.board
+    const { toCanvas } = stage
+    jest.spyOn(stage, 'toCanvas').mockImplementation(config => {
       opacities.push(
         editor.board.layer
           .find('Image')
@@ -174,7 +176,7 @@ describe('Shape -> Image -> Crop', () => {
           .map(node => node.opacity())
       )
 
-      return ''
+      return toCanvas.call(stage, config)
     })
     editor.export.toImage()
 
