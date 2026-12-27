@@ -29,6 +29,7 @@ export declare type EventListenerNames =
   | 'text:update-text'
   | 'text:editstart'
   | 'text:editend'
+  | 'text:select'
   | 'flip:x'
   | 'flip:y'
   | 'history:create'

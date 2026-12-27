@@ -193,6 +193,16 @@ new Pikaso({
 })
 ```
 
+These shortcuts work while a text is edited, with Ctrl instead of Cmd on Windows and Linux:
+
+| Shortcut | Action |
+| --- | --- |
+| Cmd+B, Cmd+I, Cmd+U | Bold, italic or underline for the selected letters, or for the next ones if nothing is selected |
+| Cmd+Shift+X | Strikethrough |
+| Cmd+Z, Cmd+Shift+Z | Undo and redo inside of the edit |
+
+Pasted text gets the style at the cursor.
+
 A text with a fixed `height`, or with a `width` and `wrap: 'none'`, shows only the part that fits, also while it is edited. Use `maxFontSize` to fit all of it.
 
 #### Resize a text
@@ -228,6 +238,23 @@ editor.shapes.text.insert({
 ```
 
 `updateText()` of a label, `update()` of a text and `fillTemplate()` remove the parts if they change the text, unless they get new `styles`. A bold or an italic part needs the bold or the italic file of its font.
+
+While a text is edited, both methods change the selected letters without a range, so you can build your own buttons. The event `text:select` tells which styles the selected letters have:
+
+```js
+const button = document.getElementById('bold')
+
+// the editor closes if the button takes the focus
+button.addEventListener('mousedown', e => e.preventDefault())
+button.addEventListener('click', () => label.toggleStyle('bold'))
+
+editor.on('text:select', ({ data }) => {
+  // { bold, italic, underline, strikethrough, fill }
+  button.classList.toggle('active', data.style.bold)
+})
+```
+
+A color picker has to take the focus, which saves and closes the edit. Remember `data.range` of the last event and pass it to `updateStyle()`.
 
 #### Web fonts
 

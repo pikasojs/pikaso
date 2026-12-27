@@ -17,7 +17,7 @@ TYPES.forEach(type => {
         const width = shape.node.width()
 
         cy.get('canvas').dblclick(120, 120)
-        cy.get('textarea').should('have.focus').type(' rocks')
+        cy.get('[contenteditable]').should('have.focus').type(' rocks')
 
         cy.get('canvas')
           .click(500, 400)
@@ -26,7 +26,7 @@ TYPES.forEach(type => {
             expect(shape.node.width()).greaterThan(width)
             expect(editor.selection.list).deep.equal([])
           })
-        cy.get('textarea').should('not.exist')
+        cy.get('[contenteditable]').should('not.exist')
       })
     })
 
@@ -51,7 +51,7 @@ TYPES.forEach(type => {
 
           expect(shape.isEditing).equal(true)
         })
-        cy.get('textarea').should('have.focus')
+        cy.get('[contenteditable]').should('have.focus')
       })
     })
 
@@ -60,7 +60,7 @@ TYPES.forEach(type => {
         const shape = insertShape(editor, type)
         shape.startEditing()
 
-        cy.get('textarea')
+        cy.get('[contenteditable]')
           .should('have.focus')
           .then(([field]) => {
             field.dispatchEvent(new FocusEvent('blur'))
@@ -75,7 +75,7 @@ TYPES.forEach(type => {
         const shape = insertShape(editor, type)
 
         cy.get('canvas').dblclick(120, 120)
-        cy.get('textarea')
+        cy.get('[contenteditable]')
           .type('s{backspace}{upArrow}{downArrow}{leftArrow}{rightArrow}{del}')
           .then(() => {
             expect(shape.isEditing).equal(true)
@@ -92,7 +92,7 @@ TYPES.forEach(type => {
         shape.textNode.setAttrs({ width: 200, height: 60 })
         shape.startEditing()
 
-        cy.get('textarea')
+        cy.get('[contenteditable]')
           .type(' and more text than the box can show')
           .then(([field]) => {
             expect(field.scrollTop).equal(0)
@@ -106,7 +106,7 @@ TYPES.forEach(type => {
         const shape = insertShape(editor, type)
         shape.startEditing()
 
-        cy.get('textarea')
+        cy.get('[contenteditable]')
           .type(' rocks')
           .then(() => {
             editor.board.stage.destroy()
@@ -122,7 +122,7 @@ TYPES.forEach(type => {
         const { stage } = editor.board
         shape.startEditing()
 
-        cy.get('textarea')
+        cy.get('[contenteditable]')
           .type(' rocks')
           .then(() => {
             stage.content.remove()
@@ -139,7 +139,7 @@ TYPES.forEach(type => {
         const { fontSize, height } = shape.textNode.getAttrs()
         shape.startEditing()
 
-        cy.get('textarea').then(([field]) => {
+        cy.get('[contenteditable]').then(([field]) => {
           const { bottom } = field.getBoundingClientRect()
           const { top } = editor.board.stage.content.getBoundingClientRect()
           const edge = 100 + (height ?? shape.textNode.height())
@@ -154,7 +154,7 @@ TYPES.forEach(type => {
         const shape = insertShape(editor, type)
 
         cy.get('canvas').dblclick(120, 120)
-        cy.get('textarea')
+        cy.get('[contenteditable]')
           .type(' rocks{esc}')
           .then(() => {
             expect(shape.textNode.text()).equal('Pikaso')
@@ -175,7 +175,7 @@ TYPES.forEach(type => {
         })
 
         cy.get('canvas').dblclick(120, 120)
-        cy.get('textarea').type(' rocks')
+        cy.get('[contenteditable]').type(' rocks')
         cy.get('canvas')
           .click(450, 350)
           .then(() => {
@@ -190,7 +190,7 @@ TYPES.forEach(type => {
         const shape = insertShape(editor, type)
 
         cy.get('canvas').dblclick(120, 120)
-        cy.get('textarea')
+        cy.get('[contenteditable]')
           .trigger('mousedown', 'center')
           .trigger('mousemove', 'right')
           .trigger('mouseup', 'right')
@@ -209,7 +209,7 @@ TYPES.forEach(type => {
         editor.zoom.to(2)
         editor.board.layer.draw()
 
-        cy.get('textarea').then(([field]) => {
+        cy.get('[contenteditable]').then(([field]) => {
           const box = field.getBoundingClientRect()
           const rect = shape.textNode.getClientRect()
           const canvas = editor.board.stage.content.getBoundingClientRect()

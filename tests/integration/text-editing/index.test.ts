@@ -21,8 +21,8 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
 
     expect(shape.isEditing).toBe(true)
     expect(document.activeElement).toBe(getField())
-    expect(getField().value).toBe('Pikaso')
-    expect(getField().selectionStart).toBe('Pikaso'.length)
+    expect(getField().textContent).toBe('Pikaso')
+    expect(getSelection()?.focusOffset).toBe('Pikaso'.length)
   })
 
   it('should keep the shape visible and hide the handles', () => {
@@ -41,7 +41,7 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
     shape.startEditing()
     shape.startEditing()
 
-    expect(document.querySelectorAll('textarea').length).toBe(1)
+    expect(document.querySelectorAll('[contenteditable]').length).toBe(1)
   })
 
   it('should change the text while typing', () => {
@@ -105,7 +105,7 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
     getField().blur()
 
     expect(shape.isEditing).toBe(false)
-    expect(document.querySelector('textarea')).toBeNull()
+    expect(document.querySelector('[contenteditable]')).toBeNull()
     expect(shape.textNode.text()).toBe('Pikaso rocks')
     expect(editor.selection.list).toEqual([shape])
     expect(editor.selection.transformer.visible()).toBe(true)
@@ -245,7 +245,7 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
       shape[action]()
 
       expect(shape.isEditing).toBe(false)
-      expect(document.querySelector('textarea')).toBeNull()
+      expect(document.querySelector('[contenteditable]')).toBeNull()
       expect(editor.board.activeShapes).toEqual([])
       expect(textNode.text()).toBe('Pikaso rocks')
     }
@@ -266,7 +266,7 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
       editor.board.layer.draw()
 
       expect(shape.isEditing).toBe(false)
-      expect(document.querySelector('textarea')).toBeNull()
+      expect(document.querySelector('[contenteditable]')).toBeNull()
     }
   )
 
@@ -280,7 +280,7 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
       editor[action]()
 
       expect(shape.isEditing).toBe(false)
-      expect(document.querySelector('textarea')).toBeNull()
+      expect(document.querySelector('[contenteditable]')).toBeNull()
     }
   )
 
@@ -380,7 +380,7 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
 
       expect(() => editor[action]()).not.toThrow()
       expect(shape.isEditing).toBe(false)
-      expect(document.querySelector('textarea')).toBeNull()
+      expect(document.querySelector('[contenteditable]')).toBeNull()
     }
   )
 
@@ -450,7 +450,7 @@ function createShape(
  * Returns the field of the open edit
  */
 function getField() {
-  const field = document.querySelector('textarea')
+  const field = document.querySelector<HTMLElement>('[contenteditable]')
 
   if (!field) {
     throw new Error('There is no text field')
@@ -463,7 +463,7 @@ function getField() {
  * Replaces the text of the field like a user
  */
 function write(text: string) {
-  getField().value = text
+  getField().textContent = text
   getField().dispatchEvent(new Event('input', { bubbles: true }))
 }
 

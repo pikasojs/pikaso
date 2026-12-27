@@ -2,27 +2,24 @@ import Konva from 'konva'
 
 import { isNode } from '../utils/detect-environment'
 import { emitTextChange } from '../utils/emit-text-change'
+import { pickAttributes } from '../utils/pick-attributes'
 import { updateCache } from '../utils/update-cache'
 
 import { Board } from '../Board'
+import { TextField } from '../TextField'
+import { TextInput } from '../TextInput'
+import { TextSession } from '../TextSession'
 
 import type { LabelModel } from '../shape/models/LabelModel'
 import type { TextModel } from '../shape/models/TextModel'
-import type { Nullable } from '../types'
-
-/**
- * The events of the field that the board and the page do not get. They would
- * drag the shape and disable the context menu
- */
-const POINTER_EVENTS = [
-  'mousedown',
-  'mouseup',
-  'touchstart',
-  'touchend',
-  'pointerdown',
-  'pointerup',
-  'contextmenu'
-]
+import type {
+  Nullable,
+  TextConfig,
+  TextRange,
+  TextSelection,
+  TextStyle,
+  TextStyleName
+} from '../types'
 
 /**
  * Edits the text of a shape on the board. The canvas draws the shape all the
@@ -47,19 +44,31 @@ export class TextEditor {
   private readonly textNode: Konva.Text
 
   /**
-   * Represents the text field while the shape is being edited
+   * Represents the [[TextField]] while the shape is being edited
    */
-  private field: Nullable<HTMLTextAreaElement> = null
+  private field: Nullable<TextField> = null
 
   /**
-   * Represents the text before the edit, which Escape brings back
+   * Represents the [[TextSession]] while the shape is being edited
    */
-  private original = ''
+  private session: Nullable<TextSession> = null
 
   /**
-   * Represents the text of the last step of the history
+   * Represents the values before the edit of the attributes that it changed.
+   * Escape brings them back
    */
-  private recorded = ''
+  private original: Partial<TextConfig> = {}
+
+  /**
+   * Represents the values in the last step of the history of the attributes
+   * that changed since then
+   */
+  private recorded: Partial<TextConfig> = {}
+
+  /**
+   * Removes the listeners of the field
+   */
+  private listeners = new AbortController()
 
   /**
    * Represents whether the editor itself is changing the text
@@ -72,8 +81,8 @@ export class TextEditor {
     this.textNode = shape.textNode
 
     this.close = this.close.bind(this)
-    this.place = this.place.bind(this)
     this.record = this.record.bind(this)
+    this.onDraw = this.onDraw.bind(this)
     this.onSelectionChange = this.onSelectionChange.bind(this)
     this.onTextChange = this.onTextChange.bind(this)
 
@@ -105,28 +114,39 @@ export class TextEditor {
       events.on('selection:change', this.onSelectionChange)
     }
 
-    this.original = textNode.text()
-    this.recorded = this.original
+    this.original = {}
+    this.recorded = {}
+    this.listeners = new AbortController()
 
-    this.field = this.createField()
-    stage.content.append(this.field)
-    this.place()
+    const field = new TextField(textNode)
+    const { element } = field
+
+    this.field = field
+    stage.content.append(element)
+    field.update()
 
     // phones open the keyboard only if the field gets the focus at once
-    this.field.focus({ preventScroll: true })
-    this.field.setSelectionRange(
-      this.field.value.length,
-      this.field.value.length
-    )
+    element.focus({ preventScroll: true })
 
-    textNode.on('textChange', this.onTextChange)
-    layer.on('draw', this.place)
+    this.session = new TextSession({
+      field,
+      textNode,
+      setAttributes: this.setAttributes.bind(this),
+      onSelect: this.onSelect.bind(this)
+    })
+    new TextInput(field, this.session, this.listeners.signal)
+
+    element.addEventListener('blur', this.onBlur.bind(this))
+    element.addEventListener('keydown', this.onKeyDown.bind(this))
+    textNode.on('textChange stylesChange', this.onTextChange)
+    layer.on('draw', this.onDraw)
     history.setPendingAction(this.record)
     signal.addEventListener('abort', this.close)
 
     events.emit('text:editstart', {
       shapes: [this.shape]
     })
+    this.session?.emitSelection()
   }
 
   /**
@@ -146,7 +166,7 @@ export class TextEditor {
     const isEmpty = this.textNode.text().trim() === ''
 
     if (isEmpty) {
-      this.setText(this.recorded)
+      this.setAttributes(this.recorded)
     } else {
       this.record()
     }
@@ -159,10 +179,30 @@ export class TextEditor {
   }
 
   /**
-   * Brings back the text before the edit and closes the field
+   * Adds a style to the selected letters, or removes it if all of them have it
+   *
+   * @param name The [[TextStyleName]]
+   * @param range The [[TextRange]], the selected one by default
+   */
+  public toggleStyle(name: TextStyleName, range?: TextRange) {
+    this.session?.toggleStyle(name, range)
+  }
+
+  /**
+   * Changes the style of the selected letters
+   *
+   * @param style The [[TextStyle]]
+   * @param range The [[TextRange]], the selected one by default
+   */
+  public updateStyle(style: TextStyle, range?: TextRange) {
+    this.session?.updateStyle(style, range)
+  }
+
+  /**
+   * Brings back the text and the styles before the edit and closes the field
    */
   private cancel() {
-    this.setText(this.original)
+    this.setAttributes(this.original)
     this.stop()
   }
 
@@ -179,10 +219,12 @@ export class TextEditor {
 
     // removing the field takes away its focus, which closes it too
     this.field = null
-    field.remove()
+    this.session = null
+    this.listeners.abort()
+    field.element.remove()
 
-    this.textNode.off('textChange', this.onTextChange)
-    layer.off('draw', this.place)
+    this.textNode.off('textChange stylesChange', this.onTextChange)
+    layer.off('draw', this.onDraw)
     history.setPendingAction(null)
     events.off('selection:change', this.onSelectionChange)
     signal.removeEventListener('abort', this.close)
@@ -197,144 +239,47 @@ export class TextEditor {
   }
 
   /**
-   * Records the typed text as one step of the history. The history calls it
-   * before another action starts, so the steps stay in their order
+   * Records the edit as one step of the history. The history calls it before
+   * another action starts, so the steps stay in their order
    */
   private record() {
     const { history } = this.board
-    const text = this.textNode.text()
+    const { recorded } = this
+    const attributes = pickAttributes(this.textNode, recorded)
 
-    if (text === this.recorded) {
+    if (JSON.stringify(attributes) === JSON.stringify(recorded)) {
       return
     }
 
     history.setPendingAction(null)
 
-    this.setText(this.recorded)
-    history.create(this.shape.node, () => this.setText(text))
-    this.recorded = text
+    this.setAttributes(recorded)
+    history.create(this.shape.node, () => this.setAttributes(attributes))
+    this.recorded = {}
 
     history.setPendingAction(this.record)
 
-    emitTextChange(this.board, this.shape)
+    if (attributes.text !== recorded.text) {
+      emitTextChange(this.board, this.shape)
+    }
   }
 
   /**
    * Changes the text of the shape and updates its filters
    *
-   * @param text The new text
+   * @param attributes The changed attributes
    */
-  private setText(text: string) {
+  private setAttributes(attributes: Partial<TextConfig>) {
+    const before = pickAttributes(this.textNode, attributes)
+
+    this.original = { ...before, ...this.original }
+    this.recorded = { ...before, ...this.recorded }
+
     this.isChanging = true
-    this.textNode.text(text)
+    this.textNode.setAttrs(attributes)
     this.isChanging = false
 
     updateCache(this.textNode)
-  }
-
-  /**
-   * Creates the text field. It ignores the CSS of the page
-   */
-  private createField() {
-    const field = document.createElement('textarea')
-
-    field.value = this.textNode.text()
-    field.setAttribute('aria-label', 'Text')
-    field.style.all = 'initial'
-
-    Object.assign(field.style, {
-      position: 'absolute',
-      left: '0',
-      top: '0',
-      boxSizing: 'border-box',
-      overflow: 'hidden',
-      resize: 'none',
-      color: 'transparent',
-      cursor: 'text',
-      overflowWrap: 'break-word',
-      transformOrigin: '0 0'
-    })
-
-    field.addEventListener('input', () => {
-      this.setText(field.value)
-      this.place()
-    })
-    field.addEventListener('blur', this.onBlur.bind(this))
-    field.addEventListener('keydown', this.onKeyDown.bind(this))
-
-    POINTER_EVENTS.forEach(name =>
-      field.addEventListener(name, e => e.stopPropagation())
-    )
-
-    return field
-  }
-
-  /**
-   * Places the letters of the field exactly over the letters of the shape
-   */
-  private place() {
-    const { textNode } = this
-
-    if (!this.field) {
-      return
-    }
-
-    if (!this.shape.isVisible || !textNode.getLayer()) {
-      this.stop()
-      return
-    }
-
-    const fill = textNode.fill()
-    const direction = textNode.direction()
-    const isWrapped =
-      typeof textNode.getAttr('width') === 'number' &&
-      textNode.wrap() !== 'none'
-
-    // the field is larger than the text, so the cursor fits at its edges
-    const space = textNode.fontSize() / 4
-    const padding = textNode.padding() + space
-    const top = padding + this.getVerticalOffset()
-    const width = textNode.width() + space * 2
-    const height = textNode.height() + space * 2
-
-    Object.assign(this.field.style, {
-      width: `${width}px`,
-      height: `${height}px`,
-      padding: `${top}px ${padding}px ${padding}px`,
-      font: textNode._getContextFont(),
-      lineHeight: textNode.lineHeight(),
-      letterSpacing: `${textNode.letterSpacing()}px`,
-      textAlign: textNode.align(),
-      direction: direction === 'inherit' ? '' : direction,
-      whiteSpace: isWrapped ? 'pre-wrap' : 'pre',
-      wordBreak: textNode.wrap() === 'char' ? 'break-all' : 'normal',
-      caretColor: typeof fill === 'string' && fill !== '' ? fill : '#000',
-      transform: `matrix(${textNode.getAbsoluteTransform().getMatrix().join()}) translate(${-space}px, ${-space}px)`
-    })
-
-    // a field that scrolls does not match a text that is cut off
-    const { scrollHeight, scrollWidth } = this.field
-
-    this.field.style.width = `${Math.max(width, scrollWidth)}px`
-    this.field.style.height = `${Math.max(height, scrollHeight)}px`
-  }
-
-  /**
-   * Returns the space above the first line of a text that is higher than its
-   * lines
-   */
-  private getVerticalOffset() {
-    const { textNode } = this
-    const space =
-      textNode.height() -
-      textNode.padding() * 2 -
-      textNode.textArr.length * textNode.fontSize() * textNode.lineHeight()
-
-    if (textNode.verticalAlign() === 'middle') {
-      return space / 2
-    }
-
-    return textNode.verticalAlign() === 'bottom' ? space : 0
   }
 
   /**
@@ -376,12 +321,38 @@ export class TextEditor {
   }
 
   /**
+   * Keeps the field over the text, and stops when the text is hidden
+   */
+  private onDraw() {
+    if (!this.shape.isVisible || !this.textNode.getLayer()) {
+      this.stop()
+      return
+    }
+
+    this.field?.update()
+  }
+
+  /**
+   * Tells the app about the selected letters and their style
+   *
+   * @param selection The [[TextSelection]]
+   */
+  private onSelect(selection: TextSelection) {
+    this.board.events.emit('text:select', {
+      shapes: [this.shape],
+      data: { ...selection }
+    })
+  }
+
+  /**
    * Stops when the user leaves the field. It stays open while another window
    * is used, because it is still the active element of the page
    */
   private onBlur() {
     // the board can be in another document, such as an iframe
-    if (this.field?.ownerDocument.activeElement !== this.field) {
+    const element = this.field?.element
+
+    if (element?.ownerDocument.activeElement !== element) {
       this.stop()
     }
   }
@@ -412,7 +383,8 @@ export class TextEditor {
   }
 
   /**
-   * Closes the field when another action, such as undo, changes the text
+   * Closes the field when another action, such as undo, changes the text or its
+   * styles
    */
   private onTextChange() {
     if (!this.isChanging) {

@@ -130,10 +130,12 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   }
 
   /**
-   * Adds a style to a part of the text, or removes it if the whole part has it
+   * Adds a style to a part of the text, or removes it if the whole part has it.
+   * While the text is edited, the selected part or the next letter gets it
    *
    * @param name The [[TextStyleName]]
-   * @param range The [[TextRange]], the whole text by default
+   * @param range The [[TextRange]], the selected part or the whole text by
+   * default
    *
    * @example
    * ```ts
@@ -141,14 +143,21 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    * ```
    */
   public toggleStyle(name: TextStyleName, range?: TextRange) {
+    if (this.isEditing) {
+      this.editor.toggleStyle(name, range)
+      return
+    }
+
     this.updateText(toggleTextStyle(this.textNode.getAttrs(), name, range))
   }
 
   /**
-   * Changes the style of a part of the text
+   * Changes the style of a part of the text. While the text is edited, the
+   * selected part or the next letter gets it
    *
    * @param style The [[TextStyle]]
-   * @param range The [[TextRange]], the whole text by default
+   * @param range The [[TextRange]], the selected part or the whole text by
+   * default
    *
    * @example
    * ```ts
@@ -156,6 +165,11 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
    * ```
    */
   public updateStyle(style: TextStyle, range?: TextRange) {
+    if (this.isEditing) {
+      this.editor.updateStyle(style, range)
+      return
+    }
+
     this.updateText(
       updateTextStyle(this.textNode.getAttrs(), () => style, range)
     )

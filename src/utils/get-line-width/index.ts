@@ -1,4 +1,4 @@
-import { getTextParts } from '../get-text-parts'
+import { getFontRuns } from '../get-font-runs'
 
 import type { TextPart } from '../../types'
 
@@ -18,19 +18,8 @@ export function getLineWidth({
   parts: TextPart[]
   measure: (text: string, fontStyle?: string) => number
 }) {
-  const all = getTextParts<TextPart>(line, [
-    { start: 0, end: line.length },
-    ...parts
-  ])
-
-  return all
-    .filter(
-      ({ fontStyle }, index) =>
-        index === 0 || fontStyle !== all[index - 1].fontStyle
-    )
-    .reduce(
-      (width, { start, fontStyle }, index, runs) =>
-        width + measure(line.slice(start, runs[index + 1]?.start), fontStyle),
-      0
-    )
+  return getFontRuns(line, parts).reduce(
+    (width, { text, fontStyle }) => width + measure(text, fontStyle),
+    0
+  )
 }
