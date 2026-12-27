@@ -51,7 +51,7 @@ export abstract class GroupsManager {
    */
   protected findGroup(groupName: string): Group | undefined {
     const container = this.containers.find(
-      ({ name, isActive }) => name === groupName && isActive
+      ({ name, isDeleted }) => name === groupName && !isDeleted
     )
 
     return container && this.getGroup(container)

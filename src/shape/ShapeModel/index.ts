@@ -431,14 +431,16 @@ export abstract class ShapeModel<
    * Makes the shape visible if is hidden
    */
   public show() {
-    return this.node.show()
+    return this.board.history.create(this.node, () => this.node.show())
   }
 
   /**
    * Makes the shape hidden if is visible
    */
   public hide() {
-    return this.node.hide()
+    this.deselect()
+
+    return this.board.history.create(this.node, () => this.node.hide())
   }
 
   /**

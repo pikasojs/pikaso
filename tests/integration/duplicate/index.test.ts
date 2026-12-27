@@ -116,4 +116,17 @@ describe('Duplicate', () => {
     expect(editor.selection.list).toEqual(copies)
     expect(editor.history.getList().length).toBe(total + 1)
   })
+
+  it('should keep the hidden shapes of a group', () => {
+    const editor = createEditor()
+    const circle = editor.shapes.circle.insert(shapeConfig)
+    const rect = editor.shapes.rect.insert({ width: 10, height: 10 })
+    const { container } = editor.board.groups.attach([circle, rect], 'group')
+    rect.hide()
+
+    container.duplicate()
+
+    const { children } = editor.board.groups.find('group copy')!
+    expect(children.map(({ isVisible }) => isVisible)).toEqual([true, false])
+  })
 })

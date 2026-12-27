@@ -164,4 +164,13 @@ describe('Grouping -> Core', () => {
       editor.board.groups.find('frame')?.container.node.attrs
     ).toMatchObject(clip)
   })
+
+  it('should find a hidden group', () => {
+    const editor = createEditor()
+    const { container } = editor.board.groups.create('group')
+
+    container.hide()
+
+    expect(editor.board.groups.find('group')?.container).toBe(container)
+  })
 })

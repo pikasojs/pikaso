@@ -117,8 +117,8 @@ export class Rotation {
         node.y(position.y + origin.y)
       })
 
-      this.board.activeShapes.forEach(shape => {
-        if (shape.hasGroup()) {
+      this.board.shapes.forEach(shape => {
+        if (shape.isDeleted || shape.hasGroup()) {
           return
         }
 
@@ -162,8 +162,8 @@ export class Rotation {
         rotateAroundCenter(node, theta)
       })
 
-      this.board.activeShapes.forEach(shape => {
-        if (shape.hasGroup()) {
+      this.board.shapes.forEach(shape => {
+        if (shape.isDeleted || shape.hasGroup()) {
           return
         }
 

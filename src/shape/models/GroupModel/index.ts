@@ -23,7 +23,7 @@ export class GroupModel extends ShapeModel<Konva.Group, Konva.ContainerConfig> {
    */
   public duplicate(attributes: Partial<Konva.ContainerConfig> = {}): this {
     const children = this.board.shapes
-      .filter(shape => shape.node.getParent() === this.node && shape.isActive)
+      .filter(shape => shape.node.getParent() === this.node && !shape.isDeleted)
       .sort((a, b) => a.node.zIndex() - b.node.zIndex())
 
     return this.board.history.create([], () => {

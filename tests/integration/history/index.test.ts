@@ -19,6 +19,9 @@ describe('History -> Actions', () => {
     ['rotating a circle', ({ circle }) => circle.rotate(30)],
     ['rotating a label', ({ label }) => label.rotate(30)],
     ['rotating a group', ({ editor }) => getGroup(editor).rotate(30)],
+    ['hiding a shape', ({ rect }) => rect.hide()],
+    ['hiding a filtered shape', ({ filtered }) => filtered.hide()],
+    ['hiding a group', ({ editor }) => getGroup(editor).hide()],
     ['deleting a shape', ({ rect }) => rect.delete()],
     ['deleting a filtered shape', ({ filtered }) => filtered.delete()],
     ['adding a filter', ({ rect }) => rect.addFilter({ name: 'Invert' })],
@@ -132,11 +135,24 @@ describe('History -> Actions', () => {
     })
   })
 
-  it('should not record hiding and showing a shape', () => {
+  it('should undo and redo showing a shape', () => {
+    const { editor, rect } = createWorkspace()
+    rect.hide()
+
+    rect.show()
+    expect(rect.isVisible).toBe(true)
+
+    editor.undo()
+    expect(rect.isVisible).toBe(false)
+
+    editor.redo()
+    expect(rect.isVisible).toBe(true)
+  })
+
+  it('should not record showing a visible shape', () => {
     const { editor, rect } = createWorkspace()
     const total = editor.history.getList().length
 
-    rect.hide()
     rect.show()
 
     expect(editor.history.getList().length).toBe(total)

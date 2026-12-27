@@ -2,6 +2,8 @@ import Konva from 'konva'
 
 import { Board } from '../../Board'
 import { omit } from '../../utils/omit'
+import { ShapeModel } from '../../shape/ShapeModel'
+import { LabelModel } from '../../shape/models/LabelModel'
 import { NODE_DELETED_ATTRIBUTE, NODE_FILTERS_ATTRIBUTE } from '../../constants'
 
 import type { JsonData } from '../../types'
@@ -28,12 +30,17 @@ export class JsonExport {
     )
     const layer = this.nodeToObject(this.board.layer, ['children', 'zIndex'])
 
-    const shapes = this.board.activeShapes.map(shape => {
-      return {
-        ...this.nodeToObject(shape.node, []),
-        group: shape.group ?? undefined
-      }
-    })
+    const shapes = this.board.shapes
+      .filter(shape => !this.isDeleted(shape))
+      .map(shape => {
+        // the text input replaces the label while it is being edited
+        const isEditing = shape instanceof LabelModel && shape.isEditing
+
+        return {
+          ...this.nodeToObject(shape.node, isEditing ? ['visible'] : []),
+          group: shape.group ?? undefined
+        }
+      })
 
     const background = {
       image: {
@@ -52,6 +59,20 @@ export class JsonExport {
       background,
       shapes
     }
+  }
+
+  /**
+   * Checks whether the shape or its group is deleted
+   *
+   * @param shape The [[ShapeModel | Shape]]
+   */
+  private isDeleted({ node }: ShapeModel) {
+    const deletedNodes = node.findAncestors(
+      (node: Konva.Node) => node.getAttr(NODE_DELETED_ATTRIBUTE),
+      true
+    )
+
+    return deletedNodes.length > 0
   }
 
   /**

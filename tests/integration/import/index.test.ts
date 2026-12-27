@@ -74,4 +74,59 @@ describe('Import', () => {
     expect(positions).toEqual([100, 200])
     expect(editor.board.shapes.length).toBe(4)
   })
+
+  it('should restore the hidden shapes', async () => {
+    const editor = createEditor()
+    editor.shapes.circle.insert({ radius: 50, name: 'visible' })
+    editor.shapes.circle.insert({ radius: 50, name: 'hidden' }).hide()
+    editor.shapes.circle.insert({ radius: 50, name: 'deleted' }).delete()
+
+    await editor.load(JSON.stringify(editor.export.toJson()))
+
+    const { shapes } = editor.board
+    expect(shapes.map(({ name }) => name)).toEqual(['visible', 'hidden'])
+    expect(shapes.map(({ isVisible }) => isVisible)).toEqual([true, false])
+  })
+
+  it('should restore a hidden group', async () => {
+    const editor = createEditor()
+    const circle = editor.shapes.circle.insert({ radius: 50 })
+    editor.board.groups.attach([circle], 'group').container.hide()
+
+    await editor.load(JSON.stringify(editor.export.toJson()))
+
+    const { container, children } = editor.board.groups.find('group')!
+    expect(editor.board.groups.list.length).toBe(1)
+    expect(children.length).toBe(1)
+    expect(children[0].isVisible).toBe(false)
+
+    container.show()
+    expect(children[0].isVisible).toBe(true)
+  })
+
+  it('should not restore the shapes of a deleted group', async () => {
+    const editor = createEditor()
+    const circle = editor.shapes.circle.insert({ radius: 50 })
+    editor.board.groups.attach([circle], 'group').container.delete()
+
+    await editor.load(JSON.stringify(editor.export.toJson()))
+
+    expect(editor.board.shapes).toEqual([])
+  })
+
+  it('should restore a label that was being edited', async () => {
+    const editor = createEditor()
+    const label = editor.shapes.label.insert({
+      container: { x: 100, y: 100 },
+      text: { text: 'Label' }
+    })
+    label.textNode.fire('dblclick', {}, true)
+    expect(label.isEditing).toBe(true)
+
+    await editor.load(JSON.stringify(editor.export.toJson()))
+
+    const [shape] = editor.board.shapes
+    expect(shape.type).toBe('label')
+    expect(shape.isVisible).toBe(true)
+  })
 })

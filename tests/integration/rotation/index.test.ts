@@ -117,4 +117,20 @@ describe('Rotation', () => {
     expect(inserted.x()).toBeCloseTo(shapeConfig.x)
     expect(inserted.y()).toBeCloseTo(shapeConfig.y)
   })
+
+  it.each(['transform', 'straighten'] as const)(
+    'should %s the hidden shapes with the board',
+    action => {
+      const editor = createEditor()
+      const rect = editor.shapes.rect.insert(shapeConfig)
+      const hidden = editor.shapes.rect.insert(shapeConfig)
+      hidden.hide()
+
+      editor.rotation[action](30)
+      hidden.show()
+
+      expect(hidden.node.getClientRect()).toEqual(rect.node.getClientRect())
+      expect(hidden.node.rotation()).toBe(30)
+    }
+  )
 })

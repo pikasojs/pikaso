@@ -302,4 +302,14 @@ describe('Selection', () => {
     expect(transformer.anchorFill()).toBe('red')
     expect(transformer.enabledAnchors()).toEqual(['top-left'])
   })
+
+  it('should deselect a shape when it is hidden', () => {
+    const editor = createEditor()
+    const circle = editor.shapes.circle.insert({ radius: 50 })
+    circle.select()
+
+    circle.hide()
+
+    expect(editor.selection.list).toEqual([])
+  })
 })
