@@ -53,4 +53,31 @@ describe('Events', () => {
     event.emit('shape:create', obj)
     expect(callback).toHaveBeenCalledTimes(1)
   })
+
+  it('should emit the events of a deferred action after it finishes', () => {
+    const event = new Events()
+    event.on('shape:create', callback)
+
+    event.defer(() => {
+      event.emit('shape:create', obj)
+      expect(callback).not.toHaveBeenCalled()
+    })
+
+    expect(callback).toHaveBeenCalledTimes(1)
+  })
+
+  it('should drop the events of a deferred action that throws', () => {
+    const event = new Events()
+    event.on('shape:create', callback)
+
+    expect(() =>
+      event.defer(() => {
+        event.emit('shape:create', obj)
+        throw new Error('failed')
+      })
+    ).toThrow('failed')
+    event.emit('shape:create', obj)
+
+    expect(callback).toHaveBeenCalledTimes(1)
+  })
 })

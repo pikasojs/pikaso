@@ -48,11 +48,26 @@ export class ImageDrawer {
       )
     }
 
-    const ratio = imageInstance.width() / imageInstance.height()
+    return this.createShape(imageInstance, config)
+  }
+
+  /**
+   * Creates the shape of an image that is already loaded
+   *
+   * @param node The image node
+   * @param config The image node configuration
+   *
+   * @internal
+   */
+  public createShape(
+    node: Konva.Image,
+    config: Partial<Konva.ImageConfig> = {}
+  ): ImageModel {
+    const ratio = node.width() / node.height()
     const defaultHeight = this.board.stage.height() / 2
     const defaultWidth = defaultHeight * ratio
 
-    ;(imageInstance as Konva.Node).setAttrs({
+    ;(node as Konva.Node).setAttrs({
       width: defaultWidth,
       height: defaultHeight,
       x: (this.board.stage.width() - defaultWidth) / 2,
@@ -62,7 +77,7 @@ export class ImageDrawer {
       ...config
     })
 
-    return new ImageModel(this.board, imageInstance, {
+    return new ImageModel(this.board, node, {
       transformer: {
         keepRatio: true
       }

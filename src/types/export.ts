@@ -2,6 +2,11 @@ import Konva from 'konva'
 
 import { Nullable, UnknownObject } from '.'
 
+export interface JsonNode {
+  attrs: UnknownObject
+  filters?: string[]
+}
+
 export declare interface JsonData {
   stage: {
     attrs: UnknownObject

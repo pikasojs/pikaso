@@ -3,6 +3,11 @@ import Konva from 'konva'
 import { createEditor } from '../../../jest/utils/create-editor'
 import fixture from '../../../jest/fixtures/json-exported.json'
 
+import { CircleDrawer } from '../../../src/shape/drawers/CircleDrawer'
+
+import type Pikaso from '../../../src'
+import type { JsonData } from '../../../src/types'
+
 describe('Import', () => {
   it('should import json file', async () => {
     const editor = createEditor()
@@ -129,4 +134,230 @@ describe('Import', () => {
     expect(shape.type).toBe('label')
     expect(shape.isVisible).toBe(true)
   })
+
+  it.each<[string, string, string]>([
+    ['text that is not JSON', '{', 'JSON'],
+    ['an empty object', '{}', 'The stage of the JSON has no attributes'],
+    ['null', 'null', 'The stage of the JSON has no attributes'],
+    [
+      'no background',
+      getJson(json => ({ ...json, background: undefined })),
+      'The background image of the JSON has no attributes'
+    ],
+    [
+      'no shapes',
+      getJson(json => ({ ...json, shapes: undefined })),
+      'The JSON has no list of shapes'
+    ],
+    [
+      'a label without a text',
+      getJson(json => ({
+        ...json,
+        shapes: [{ className: 'Label', attrs: {}, children: [] }]
+      })),
+      'The tag of shape 1 of the JSON has no attributes'
+    ],
+    [
+      'an image without a url',
+      getJson(json => ({
+        ...json,
+        shapes: [{ className: 'Image', attrs: {} }]
+      })),
+      'Shape 1 of the JSON has no url'
+    ],
+    [
+      'an invalid size',
+      getJson(json => ({
+        ...json,
+        shapes: [{ className: 'Rect', attrs: { width: 'wide' } }]
+      })),
+      'Shape 1 of the JSON has an invalid width'
+    ],
+    [
+      'an image that is missing',
+      getJson(json => ({
+        ...json,
+        shapes: [{ className: 'Image', attrs: { url: 'missing.png' } }]
+      })),
+      'The image could not be loaded: missing.png'
+    ]
+  ])('should keep the board when loading %s', async (_, json, message) => {
+    const { editor, circle } = createWorkspace()
+    const { board, history } = editor
+    const content = board.stage.content
+    const listener = jest.fn()
+    editor.on('*', listener)
+
+    await expect(editor.load(json)).rejects.toThrow(message)
+
+    expect(listener).not.toHaveBeenCalled()
+    expect(editor.board).toBe(board)
+    expect(editor.history).toBe(history)
+    expect([...board.container!.children]).toEqual([content])
+    expect(editor.selection.list).toEqual([circle])
+    editor.undo()
+    expect(circle.x()).toBe(100)
+  })
+
+  it('should bring the board back when a shape cannot be created', async () => {
+    const { editor, circle } = createWorkspace()
+    const { board, history } = editor
+    const content = board.stage.content
+    const listener = jest.fn()
+    const json = editor.export.toJson()
+    editor.on('*', listener)
+    jest.spyOn(CircleDrawer.prototype, 'insert').mockImplementationOnce(() => {
+      throw new Error('failed')
+    })
+
+    await expect(editor.load(json)).rejects.toThrow('failed')
+
+    expect(listener).not.toHaveBeenCalled()
+    expect(editor.board).toBe(board)
+    expect(editor.history).toBe(history)
+    expect([...board.container!.children]).toEqual([content])
+    expect(editor.selection.list).toEqual([circle])
+    editor.undo()
+    expect(circle.x()).toBe(100)
+  })
+
+  it('should not change the board before everything is loaded', async () => {
+    const { editor, circle } = createWorkspace()
+    const loading = editor.load(
+      getJson(json => ({
+        ...json,
+        shapes: [{ className: 'Image', attrs: { url: 'slow/400x300' } }]
+      }))
+    )
+
+    expect(editor.board.shapes).toEqual([circle])
+    await loading
+    expect(editor.board.shapes.map(({ type }) => type)).toEqual(['image'])
+  })
+
+  it.each<[string, (editor: Pikaso) => unknown]>([
+    ['another JSON is loaded', editor => editor.load(getJson())],
+    ['the editor is reset', editor => editor.reset()],
+    ['the editor is destroyed', editor => editor.destroy()]
+  ])('should reject when %s before it finishes', async (_, action) => {
+    const editor = createEditor()
+    const loading = editor.load(JSON.stringify(fixture))
+
+    action(editor)
+
+    await expect(loading).rejects.toThrow('The JSON is not loaded')
+    expect(editor.board.shapes).toEqual([])
+  })
+
+  it('should emit the events after the board is ready', async () => {
+    const editor = createEditor()
+    editor.shapes.circle.insert({ radius: 50 })
+    editor.shapes.circle.insert({ radius: 50 })
+    const json = editor.export.toJson()
+    const events: [string | undefined, number][] = []
+    editor.on('*', ({ name }) => {
+      events.push([name, editor.board.shapes.length])
+    })
+
+    await editor.load(json)
+
+    expect(events).toEqual([
+      ['shape:create', 2],
+      ['shape:create', 2],
+      ['history:create', 2],
+      ['history:reset', 2]
+    ])
+  })
+
+  it('should not change the given object', async () => {
+    const json = JSON.parse(getJson())
+    json.shapes = [
+      { className: 'Line', attrs: { points: [0, 0, 10, 10], x: null } }
+    ]
+    const copy = JSON.stringify(json)
+    const editor = createEditor()
+
+    await editor.load(json)
+    ;(editor.board.shapes[0].node as Konva.Line).points().push(20, 20)
+
+    expect(JSON.stringify(json)).toBe(copy)
+  })
+
+  it('should not let the JSON change the container', async () => {
+    const editor = createEditor()
+    const container = editor.board.stage.container()
+
+    await editor.load(
+      getJson(json => ({
+        ...json,
+        stage: { ...json.stage, attrs: { container: 'other' } }
+      }))
+    )
+
+    expect(editor.board.stage.container()).toBe(container)
+  })
+
+  it('should resolve each url once and keep the original one', async () => {
+    const editor = createEditor()
+    const json = JSON.parse(getJson())
+    const url = 'photos/1.jpg'
+    json.background.image.attrs.url = url
+    json.shapes = [1, 2].map(() => ({ className: 'Image', attrs: { url } }))
+    const resolveImage = jest.fn(async () => '400x300?signature=1')
+
+    await editor.load(json, { resolveImage })
+
+    const image = editor.board.shapes[0].node as Konva.Image
+    expect(resolveImage.mock.calls).toEqual([[url]])
+    expect((image.image() as HTMLImageElement).src).toContain('signature')
+    const { background, shapes } = editor.export.toJson()
+    expect(background.image.attrs.url).toBe(url)
+    expect(shapes.map(({ attrs }) => attrs.url)).toEqual([url, url])
+  })
+
+  it('should keep the board when a url is not allowed', async () => {
+    const { editor, circle } = createWorkspace()
+
+    await expect(
+      editor.load(JSON.stringify(fixture), {
+        resolveImage: () => {
+          throw new Error('Not allowed')
+        }
+      })
+    ).rejects.toThrow('Not allowed')
+
+    expect(editor.board.shapes).toEqual([circle])
+  })
+
+  it('should add a JSON object to the current board as one step', async () => {
+    const { editor, circle } = createWorkspace()
+    const json: JsonData = JSON.parse(getJson())
+    json.shapes = [1, 2].map(() => ({ className: 'Circle', attrs: {} }))
+
+    await editor.import.json(json)
+    expect(editor.board.activeShapes.length).toBe(3)
+
+    editor.undo()
+    expect(editor.board.activeShapes).toEqual([circle])
+  })
 })
+
+/**
+ * Creates an editor with a selected circle that has been moved
+ */
+function createWorkspace() {
+  const editor = createEditor()
+  const circle = editor.shapes.circle.insert({ x: 100, radius: 50 })
+
+  circle.update({ x: 200 })
+  circle.select()
+
+  return { editor, circle }
+}
+
+/**
+ * Returns the JSON of an empty board
+ */
+function getJson(change: (json: JsonData) => unknown = json => json) {
+  return JSON.stringify(change(createEditor().export.toJson()))
+}

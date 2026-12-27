@@ -1,12 +1,22 @@
 import Konva from 'konva'
 
+import { loadFonts } from '../utils/load-fonts'
+import { loadImages } from '../utils/load-images'
 import { omit } from '../utils/omit'
+import { parseJson } from '../utils/parse-json'
 
 import { Board } from '../Board'
 import { ShapeModel } from '../shape/ShapeModel'
 import { GroupModel } from '../shape/models/GroupModel'
 
-import type { JsonData, BaseShapes, Filters } from '../types'
+import type {
+  JsonData,
+  BaseShapes,
+  Filters,
+  LoadOptions,
+  Nullable,
+  PreparedJson
+} from '../types'
 
 /**
  * @internal
@@ -28,19 +38,72 @@ export class Import {
   }
 
   /**
-   * Loads the given JSON object
+   * Adds the given JSON to the current board as one step of the history
    *
-   * @param data The [[JsonData | data]]
+   * @param source The [[JsonData | JSON]] string or object
+   * @param options The [[LoadOptions]]
    */
-  public async json({ stage, layer, background, shapes }: JsonData) {
-    const { image, overlay } = this.board.background
+  public async json(source: string | JsonData, options?: Partial<LoadOptions>) {
+    this.build(await this.prepare(source, options))
+  }
 
-    if (background.image.attrs.url) {
-      await this.board.background.setImageFromUrl(
-        background.image.attrs.url as string
+  /**
+   * Checks the given JSON and loads its images and fonts without changing the
+   * board
+   *
+   * @param source The [[JsonData | JSON]] string or object
+   * @param options The [[LoadOptions]]
+   */
+  public async prepare(
+    source: string | JsonData,
+    options?: Partial<LoadOptions>
+  ): Promise<PreparedJson> {
+    const json = parseJson(source)
+
+    const [images] = await Promise.all([
+      loadImages(this.getImageUrls(json), {
+        ...options,
+        crossOrigin: this.board.settings.image?.crossOrigin
+      }),
+      loadFonts(this.getTexts(json))
+    ])
+
+    return { json, images }
+  }
+
+  /**
+   * Adds the prepared JSON to the board
+   *
+   * @param prepared The [[PreparedJson]]
+   */
+  public build({ json, images }: PreparedJson) {
+    const { stage, layer, background } = this.board
+
+    this.board.history.create([stage, layer, ...background.nodes], () => {
+      this.updateBoard(json, images)
+      this.createShapes(json, images)
+    })
+  }
+
+  /**
+   * Updates the background, the layer and the stage
+   *
+   * @param json The [[JsonData]]
+   * @param images The loaded images
+   */
+  private updateBoard(
+    { stage, layer, background }: JsonData,
+    images: PreparedJson['images']
+  ) {
+    const { image, overlay } = this.board.background
+    const { url } = background.image.attrs
+
+    if (url) {
+      this.board.background.setImage(
+        new Konva.Image({ image: images.get(url as string) })
       )
 
-      image.update(omit(background.image.attrs, ['url']))
+      image.update(omit(background.image.attrs, ['url', 'image']))
     }
 
     overlay.update(background.overlay.attrs)
@@ -48,13 +111,17 @@ export class Import {
     this.addFilters(image, background.image.filters)
     this.addFilters(overlay, background.overlay.filters)
 
-    // update layer attributes
     this.board.layer.setAttrs(omit(layer.attrs, ['width', 'height']))
+    this.board.stage.setAttrs(omit(stage.attrs, ['container']))
+  }
 
-    // update stage attributes
-    this.board.stage.setAttrs(stage.attrs)
-
-    // create groups instances
+  /**
+   * Creates the groups and the shapes
+   *
+   * @param json The [[JsonData]]
+   * @param images The loaded images
+   */
+  private createShapes({ shapes }: JsonData, images: PreparedJson['images']) {
     const groups = new Map<string, GroupModel>()
 
     shapes
@@ -65,14 +132,11 @@ export class Import {
         groups.set(attrs.name, container)
       })
 
-    const instances = await Promise.all(
-      shapes.map(async json => ({
-        json,
-        shape: await this.createShape(json)
-      }))
-    )
+    const instances = shapes.map(json => ({
+      json,
+      shape: this.createShape(json, images)
+    }))
 
-    // the images finish loading in any order, so the shapes are sorted at the end
     instances
       .sort((a, b) => (a.json.zIndex ?? 0) - (b.json.zIndex ?? 0))
       .forEach(({ json, shape }) => {
@@ -102,17 +166,17 @@ export class Import {
    * Creates the shape of the given JSON object
    *
    * @param json The JSON object of the shape
+   * @param images The loaded images
    */
-  private async createShape({
-    className,
-    attrs,
-    children
-  }: JsonData['shapes'][0]): Promise<ShapeModel | undefined> {
+  private createShape(
+    { className, attrs, children }: JsonData['shapes'][0],
+    images: PreparedJson['images']
+  ): ShapeModel | undefined {
     switch (className) {
       case 'Image':
-        return this.shapes.image.insert(
-          attrs.url as string,
-          omit(attrs, ['url'])
+        return this.shapes.image.createShape(
+          new Konva.Image({ image: images.get(attrs.url) }),
+          omit(attrs, ['url', 'image'])
         )
 
       case 'Label':
@@ -152,6 +216,33 @@ export class Import {
   }
 
   /**
+   * Returns the url of all images
+   *
+   * @param json The [[JsonData]]
+   */
+  private getImageUrls({ background, shapes }: JsonData) {
+    const urls = shapes
+      .filter(({ className }) => className === 'Image')
+      .map(({ attrs }) => attrs.url)
+
+    return [background.image.attrs.url, ...urls].filter(
+      (url): url is string => typeof url === 'string' && url.length > 0
+    )
+  }
+
+  /**
+   * Returns the attributes of all texts
+   *
+   * @param json The [[JsonData]]
+   */
+  private getTexts({ shapes }: JsonData): Partial<Konva.TextConfig>[] {
+    return shapes
+      .flatMap(shape => [shape, ...(shape.children ?? [])])
+      .filter(({ className }) => className === 'Text')
+      .map(({ attrs }) => attrs)
+  }
+
+  /**
    * Adds the shape to its group. The position of the shape is already relative
    * to the group
    *
@@ -170,8 +261,8 @@ export class Import {
    * @param shape The [[ShapeModel | Shape]]
    * @param names The names of the filters and the CSS filters
    */
-  private addFilters(shape: ShapeModel, names: string[] = []) {
-    const filters = names
+  private addFilters(shape: ShapeModel, names?: Nullable<string[]>) {
+    const filters = (names ?? [])
       .filter(name => name in Konva.Filters || this.isCssFilter(name))
       .map(name =>
         this.isCssFilter(name) ? { css: name } : ({ name } as Filters)

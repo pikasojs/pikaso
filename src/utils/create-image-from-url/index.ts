@@ -17,7 +17,10 @@ export function createImageFromUrl(
     const image = Konva.Util.createImageElement()
 
     image.onload = () => resolve(new Konva.Image({ image }))
-    image.onerror = () => reject(new Error('The image could not be loaded'))
+    image.onerror = () =>
+      reject(
+        new Error(`The image could not be loaded: ${String(url).slice(0, 200)}`)
+      )
     image.crossOrigin = crossOrigin
     image.src = url
   })

@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { Board } from '../../Board'
+import { imageUrls } from '../../utils/image-urls'
 import { omit } from '../../utils/omit'
 import { ShapeModel } from '../../shape/ShapeModel'
 import { LabelModel } from '../../shape/models/LabelModel'
@@ -86,7 +87,7 @@ export class JsonExport {
     const data = node.toObject()
 
     if (data.className === 'Image' && node.attrs.image) {
-      data.attrs.url = node.attrs.image.src
+      data.attrs.url = imageUrls.get(node.attrs.image) ?? node.attrs.image.src
     }
 
     const names = Object.keys(Konva.Filters) as (keyof typeof Konva.Filters)[]

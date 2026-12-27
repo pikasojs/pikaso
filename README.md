@@ -171,6 +171,36 @@ editor.shapes.rect.insert({ id: 'cover', width: 200, height: 100 })
 const cover = editor.board.shapes.find(shape => shape.node.id() === 'cover')
 ```
 
+#### Save and load
+
+```js
+const json = editor.export.toJson()
+
+await editor.load(json)
+```
+
+The current board stays until the images and fonts are loaded. If something is wrong, `load()` rejects and nothing changes:
+
+```js
+try {
+  await editor.load(json)
+} catch (error) {
+  console.log(error.message) // The image could not be loaded: https://…
+}
+```
+
+`load()` creates a new board, so read `editor.board` and `editor.selection` again after it.
+
+Check or change the URL of the images before they are requested. The exported JSON keeps the original URL:
+
+```js
+await editor.load(json, {
+  resolveImage: url => `https://cdn.example.com/${url}`
+})
+```
+
+In NodeJs, local images need `resolveImage`. If users can edit the JSON, use it to allow only the URLs that you trust.
+
 #### Images of other domains
 
 Images are requested with `crossOrigin: 'anonymous'`, so their server needs to allow it. To show images of a server that does not allow it, set it to `null`. The browser does not let a board with such an image be exported:

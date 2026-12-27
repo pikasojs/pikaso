@@ -116,29 +116,21 @@ export class Background {
   }
 
   /**
-   * Loads the image and replaces the background with it. An image is ignored
-   * when another one is requested before it is loaded
+   * Replaces the background with an image that is already loaded
    *
-   * @param url The image url or a promise of it
+   * @param background The image node
    * @param options The background options
+   *
+   * @internal
    */
-  private async loadImage(
-    url: string | Promise<string>,
+  public setImage(
+    background: Konva.Image,
     options: Partial<BackgroundOptions> = {}
   ) {
-    this.requests += 1
-
-    const request = this.requests
     const size = options.size ?? 'resize'
 
-    const background = await createImageFromUrl(
-      await url,
-      this.board.settings.image?.crossOrigin
-    )
-
-    if (request !== this.requests || this.board.signal.aborted) {
-      return
-    }
+    // an image that is still loading is older than this one
+    this.requests += 1
 
     let width = background.width()
     let height = background.height()
@@ -187,5 +179,32 @@ export class Background {
         height
       })
     })
+  }
+
+  /**
+   * Loads the image and replaces the background with it. An image is ignored
+   * when another one is requested before it is loaded
+   *
+   * @param url The image url or a promise of it
+   * @param options The background options
+   */
+  private async loadImage(
+    url: string | Promise<string>,
+    options?: Partial<BackgroundOptions>
+  ) {
+    this.requests += 1
+
+    const request = this.requests
+
+    const background = await createImageFromUrl(
+      await url,
+      this.board.settings.image?.crossOrigin
+    )
+
+    if (request !== this.requests || this.board.signal.aborted) {
+      return
+    }
+
+    this.setImage(background, options)
   }
 }

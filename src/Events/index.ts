@@ -1,7 +1,8 @@
 import type {
   EventListenerCallbackEvent,
   EventListenerNames,
-  ListenerCallback
+  ListenerCallback,
+  Nullable
 } from '../types'
 
 interface EventListeners {
@@ -13,6 +14,11 @@ export class Events {
    * Represents the list of all event listeneres
    */
   private listeners: EventListeners = {}
+
+  /**
+   * Represents the events that wait for a deferred action
+   */
+  private queue: Nullable<Parameters<Events['emit']>[]> = null
 
   /**
    * Subscribes to one or multiple events
@@ -69,6 +75,11 @@ export class Events {
     eventName: EventListenerNames,
     data?: EventListenerCallbackEvent
   ) {
+    if (this.queue) {
+      this.queue.push([eventName, data])
+      return
+    }
+
     if (!this.listeners[eventName] && !this.listeners['*']) {
       return
     }
@@ -83,5 +94,27 @@ export class Events {
         })
       })
     })
+  }
+
+  /**
+   * Runs an action and emits its events after it finishes. The events are
+   * dropped if the action throws
+   *
+   * @param action The function that emits the events
+   *
+   * @internal
+   */
+  public defer(action: () => void) {
+    const queue: Parameters<Events['emit']>[] = []
+
+    this.queue = queue
+
+    try {
+      action()
+    } finally {
+      this.queue = null
+    }
+
+    queue.forEach(([eventName, data]) => this.emit(eventName, data))
   }
 }

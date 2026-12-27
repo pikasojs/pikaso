@@ -35,7 +35,9 @@ import type {
   ListenerCallback,
   BaseShapes,
   RegisterShapesFn,
-  BackgroundOptions
+  BackgroundOptions,
+  JsonData,
+  LoadOptions
 } from './types'
 
 /**
@@ -123,6 +125,11 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    *
    */
   private registerShapes?: RegisterShapesFn<Shapes>
+
+  /**
+   * Represents the number of times that the board is replaced or destroyed
+   */
+  private requests = 0
 
   /**
    * Creates a new editor instance
@@ -247,22 +254,54 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * kept
    */
   public reset() {
+    this.requests += 1
+
     this.board.destroy()
     this.init()
     this.events.emit('history:reset')
   }
 
   /**
-   * Reloads the workspace with the given data
+   * Replaces the workspace with the given JSON. The current workspace stays
+   * until everything is loaded, and nothing changes if it rejects
    *
-   * @param data The JSON object
+   * It rejects if the JSON is not valid, an image or a font cannot be loaded,
+   * or the workspace is loaded, reset or destroyed again before it finishes
+   *
+   * @param source The [[JsonData | JSON]] string or object
+   * @param options The [[LoadOptions]]
+   *
+   * @example
+   * ```ts
+   * await editor.load(json)
+   * ```
+   *
+   * @example
+   * Changes the url of the images
+   * ```ts
+   * await editor.load(json, {
+   *   resolveImage: url => `https://cdn.example.com/${url}`
+   * })
+   * ```
    */
-  public async load(data: string) {
-    const json = JSON.parse(data)
+  public async load(source: string | JsonData, options?: Partial<LoadOptions>) {
+    this.requests += 1
 
-    this.reset()
-    await this.import.json(json)
-    this.history.clear()
+    const request = this.requests
+    const prepared = await this.import.prepare(source, options)
+
+    if (request !== this.requests) {
+      throw new Error(
+        'The JSON is not loaded because the workspace was replaced or destroyed'
+      )
+    }
+
+    this.events.defer(() =>
+      this.replaceBoard(() => {
+        this.import.build(prepared)
+        this.history.clear()
+      })
+    )
   }
 
   /**
@@ -275,7 +314,37 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * ```
    */
   public destroy() {
+    this.requests += 1
+
     this.board.destroy()
+  }
+
+  /**
+   * Replaces the board with a new one. The current board comes back if the
+   * action throws
+   *
+   * @param action The function that builds the new board
+   */
+  private replaceBoard(action: () => void) {
+    const current = { ...this }
+    const { container } = this.settings
+    const children = [...(container?.childNodes ?? [])]
+
+    try {
+      this.init()
+      action()
+    } catch (error) {
+      if (this.board !== current.board) {
+        this.board.destroy()
+      }
+
+      container?.replaceChildren(...children)
+      Object.assign(this, current)
+
+      throw error
+    }
+
+    current.board.destroy()
   }
 
   /**
