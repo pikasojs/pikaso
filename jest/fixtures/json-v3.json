@@ -1,0 +1,699 @@
+{
+  "shapes": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 100,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato"
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 4
+      },
+      {
+        "attrs": {
+          "x": 400,
+          "y": 200,
+          "radius": 50,
+          "fill": "blue",
+          "width": 100,
+          "height": 100
+        },
+        "filters": [],
+        "className": "Circle",
+        "zIndex": 5
+      },
+      {
+        "attrs": {
+          "radius": 60,
+          "sides": 3,
+          "x": 500,
+          "y": 400,
+          "fill": "brown",
+          "width": 120,
+          "height": 120
+        },
+        "filters": [],
+        "className": "RegularPolygon",
+        "zIndex": 6
+      }
+    ]
+  },
+  "text and label": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 100,
+          "y": 300,
+          "text": "Sold",
+          "fontSize": 40,
+          "fill": "black",
+          "width": 80.06,
+          "height": 40
+        },
+        "filters": [],
+        "className": "Text",
+        "zIndex": 4
+      },
+      {
+        "attrs": {
+          "x": 200,
+          "y": 200,
+          "width": 77.81,
+          "height": 40
+        },
+        "filters": [],
+        "className": "Label",
+        "zIndex": 5,
+        "children": [
+          {
+            "attrs": {
+              "fill": "gold",
+              "width": 77.8125,
+              "height": 40
+            },
+            "className": "Tag"
+          },
+          {
+            "attrs": {
+              "text": "$1M",
+              "fontSize": 40,
+              "fill": "black"
+            },
+            "className": "Text"
+          }
+        ]
+      }
+    ]
+  },
+  "image": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "width": 400,
+          "height": 300,
+          "x": 100,
+          "y": 100,
+          "url": "http://localhost/400x300"
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 4
+      }
+    ]
+  },
+  "background": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "width": 800,
+          "height": 600,
+          "url": "http://localhost/400x300",
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "width": 800,
+          "height": 600,
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 100,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato"
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 4
+      }
+    ]
+  },
+  "group": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 100,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato"
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 0,
+        "group": "g"
+      },
+      {
+        "attrs": {
+          "x": 300,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "blue"
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1,
+        "group": "g"
+      },
+      {
+        "attrs": {
+          "name": "g",
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Group",
+        "zIndex": 4
+      }
+    ]
+  },
+  "group moved": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 100,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato"
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 0,
+        "group": "g"
+      },
+      {
+        "attrs": {
+          "x": 300,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "blue"
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1,
+        "group": "g"
+      },
+      {
+        "attrs": {
+          "name": "g",
+          "x": 60,
+          "rotation": 10,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Group",
+        "zIndex": 4
+      }
+    ]
+  },
+  "blur": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 100,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato",
+          "blurRadius": 10
+        },
+        "filters": [
+          "Blur"
+        ],
+        "className": "Rect",
+        "zIndex": 4
+      }
+    ]
+  },
+  "board rotated": {
+    "stage": {
+      "attrs": {
+        "width": 665.82,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 665.82,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "scaleX": 0.6803652296961968,
+          "scaleY": 0.6803652296961968,
+          "rotation": 25,
+          "x": 172.52,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "scaleX": 0.6803652296961968,
+          "scaleY": 0.6803652296961968,
+          "rotation": 25,
+          "x": 172.52,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 205.43,
+          "y": 90.42,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato",
+          "originalX": 100,
+          "originalY": 100,
+          "originalScaleX": 1,
+          "originalScaleY": 1,
+          "rotation": 25,
+          "scaleX": 0.6803652296961968,
+          "scaleY": 0.6803652296961968
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 4
+      }
+    ]
+  },
+  "board flipped": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "scaleX": -1,
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 250,
+          "y": 100,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato",
+          "scaleX": -1
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 4
+      }
+    ]
+  },
+  "cropped": {
+    "stage": {
+      "attrs": {
+        "width": 800,
+        "height": 533.33,
+        "x": 0,
+        "y": 0
+      },
+      "filters": [],
+      "className": "Stage"
+    },
+    "layer": {
+      "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 800,
+        "height": 533.33
+      },
+      "filters": [],
+      "className": "Layer"
+    },
+    "background": {
+      "image": {
+        "attrs": {
+          "width": 800,
+          "height": 533,
+          "url": "data:image/png;base64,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",
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Image",
+        "zIndex": 0
+      },
+      "overlay": {
+        "attrs": {
+          "width": 800,
+          "height": 533,
+          "x": 0,
+          "y": 0
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 1
+      }
+    },
+    "shapes": [
+      {
+        "attrs": {
+          "x": 26.67,
+          "y": 26.67,
+          "width": 150,
+          "height": 90,
+          "fill": "tomato",
+          "scaleX": 2.6666666666666665,
+          "scaleY": 2.6666666666666665
+        },
+        "filters": [],
+        "className": "Rect",
+        "zIndex": 3
+      }
+    ]
+  }
+}

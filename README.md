@@ -201,6 +201,12 @@ await editor.load(json, {
 
 In NodeJs, local images need `resolveImage`. If users can edit the JSON, use it to allow only the URLs that you trust.
 
+The JSON of v3 still works. Since v4:
+
+- Images without a URL, such as files, canvases and `blob:` URLs, are embedded once in `images`, and the `url` of a shape is the position in that list. An entry can be replaced with the URL of an uploaded image. A photo is smaller if its `File` is inserted instead of a `blob:` URL.
+- The `type` of a custom shape has to be the name that it is registered with, and its `insert()` has to return the shape. `load()` rejects a shape that is not registered.
+- Custom filter functions are not saved.
+
 #### Images of other domains
 
 Images are requested with `crossOrigin: 'anonymous'`, so their server needs to allow it. To show images of a server that does not allow it, set it to `null`. The browser does not let a board with such an image be exported:

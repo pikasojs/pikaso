@@ -1,5 +1,8 @@
 import Konva from 'konva'
 
+import { isNode } from '../detect-environment'
+import { imageUrls } from '../image-urls'
+
 import type { Nullable } from '../../types'
 
 /**
@@ -20,5 +23,10 @@ export function createImageFromUrl(
     image.onerror = () => reject(new Error('The image could not be loaded'))
     image.crossOrigin = crossOrigin
     image.src = url
+
+    // the `src` of an image that is loaded from the web is empty in NodeJs
+    if (isNode()) {
+      imageUrls.set(image, url)
+    }
   })
 }

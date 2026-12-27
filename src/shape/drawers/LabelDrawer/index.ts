@@ -1,5 +1,7 @@
 import Konva from 'konva'
 
+import { LABEL_TRANSFORMER } from '../../../constants'
+
 import { Board } from '../../../Board'
 import { LabelModel } from '../../models/LabelModel'
 
@@ -48,8 +50,7 @@ export class LabelDrawer {
     return new LabelModel(this.board, label, {
       ...config,
       transformer: {
-        centeredScaling: false,
-        enabledAnchors: ['middle-left', 'middle-right'],
+        ...LABEL_TRANSFORMER,
         ...(config?.transformer ?? {})
       }
     })

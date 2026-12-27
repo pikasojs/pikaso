@@ -27,7 +27,9 @@ describe('Export', () => {
 
     const json = editor.export.toJson()
 
-    expect(json).toStrictEqual({
+    expect(json).toEqual({
+      version: 4,
+      images: [],
       stage: {
         className: 'Stage',
         filters: [],
@@ -42,7 +44,6 @@ describe('Export', () => {
         image: {
           className: 'Image',
           filters: [],
-          group: undefined,
           attrs: {
             url: `http://localhost/${image[0]}x${image[1]}`,
             x: 0,
@@ -55,16 +56,15 @@ describe('Export', () => {
         overlay: {
           className: 'Rect',
           filters: [],
-          group: undefined,
           attrs: { width: image[0], height: image[1], x: 0, y: 0 },
           zIndex: 1
         }
       },
       shapes: [
         {
+          type: 'label',
           className: 'Label',
           filters: [],
-          group: undefined,
           children: [
             {
               attrs: {
@@ -86,7 +86,7 @@ describe('Export', () => {
             height: 100,
             ...labelConfig.container
           },
-          zIndex: 4
+          zIndex: 2
         }
       ]
     })
