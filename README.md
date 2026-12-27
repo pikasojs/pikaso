@@ -205,7 +205,7 @@ The JSON of v3 still works. Since v4:
 
 - Images without a URL, such as files, canvases and `blob:` URLs, are embedded once in `images`, and the `url` of a shape is the position in that list. An entry can be replaced with the URL of an uploaded image. A photo is smaller if its `File` is inserted instead of a `blob:` URL.
 - The `type` of a custom shape has to be the name that it is registered with, and its `insert()` has to return the shape. `load()` rejects a shape that is not registered.
-- Custom filter functions are not saved.
+- Functions are not saved, such as custom filters and the `boundBoxFunc` of a label's transformer.
 
 #### Images of other domains
 

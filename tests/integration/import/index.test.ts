@@ -377,6 +377,19 @@ describe('Import', () => {
     editor.undo()
     expect(editor.board.activeShapes).toEqual([circle])
   })
+
+  it('should keep the background image if the added JSON has none', async () => {
+    const editor = createEditor()
+    await editor.loadFromUrl('400x300', { x: 20 })
+    const { node } = editor.board.background.image
+    const image = node.image()
+
+    await editor.import.json(getJson())
+
+    expect(image).toBeDefined()
+    expect(node.image()).toBe(image)
+    expect(node.x()).toBe(20)
+  })
 })
 
 /**

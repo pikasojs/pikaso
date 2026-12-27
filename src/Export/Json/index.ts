@@ -1,6 +1,7 @@
 import Konva from 'konva'
 
 import { getImageUrl } from '../../utils/get-image-url'
+import { getLabelConfig } from '../../utils/get-label-config'
 import { omit } from '../../utils/omit'
 
 import { Board } from '../../Board'
@@ -9,7 +10,6 @@ import { GroupModel } from '../../shape/models/GroupModel'
 import { LabelModel } from '../../shape/models/LabelModel'
 import {
   JSON_VERSION,
-  LABEL_TRANSFORMER,
   NODE_DELETED_ATTRIBUTE,
   NODE_FILTERS_ATTRIBUTE
 } from '../../constants'
@@ -127,7 +127,7 @@ export class JsonExport {
         })
       },
       ...(isLabel && {
-        config: this.getLabelConfig(shape),
+        config: getLabelConfig(shape.config),
         children: shape.node.getChildren().map(child => ({
           attrs: this.getAttributes(child),
           className: child.getClassName()
@@ -181,32 +181,6 @@ export class JsonExport {
           : position
       ])
     )
-  }
-
-  /**
-   * Returns the options of the label that are not the default ones
-   *
-   * @param label The [[LabelModel | Label]]
-   */
-  private getLabelConfig({
-    config: { keepScale, transformer = {} }
-  }: LabelModel): JsonShape['config'] {
-    const defaults = Object.entries(LABEL_TRANSFORMER)
-      .filter(
-        ([name, value]) =>
-          JSON.stringify(value) === JSON.stringify(transformer[name])
-      )
-      .map(([name]) => name)
-    const options = JSON.parse(JSON.stringify(omit(transformer, defaults)))
-
-    if (keepScale !== false && Object.keys(options).length === 0) {
-      return undefined
-    }
-
-    return {
-      keepScale,
-      transformer: options
-    }
   }
 
   /**

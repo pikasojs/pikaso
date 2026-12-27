@@ -266,6 +266,16 @@ describe('JSON', () => {
     ).toEqual([['first'], ['second']])
   })
 
+  it('should keep the attributes of a background without an image', async () => {
+    const editor = createEditor()
+    editor.board.background.fill('red')
+    editor.board.background.image.update({ rotation: 20 })
+
+    await editor.load(editor.export.toJson())
+
+    expect(editor.board.background.image.node.rotation()).toBe(20)
+  })
+
   it('should keep a selectable background', async () => {
     const editor = createEditor()
     await editor.loadFromUrl('400x300')
@@ -354,6 +364,21 @@ describe('JSON', () => {
         'a shape of an unknown type',
         { className: 'Star' },
         'Shape 1 of the JSON has no type'
+      ],
+      [
+        'a group that is not a name',
+        { group: {} as string },
+        'Shape 1 of the JSON has an unknown group'
+      ],
+      [
+        'an invalid order',
+        { zIndex: 'top' as unknown as number },
+        'Shape 1 of the JSON has an invalid zIndex'
+      ],
+      [
+        'an invalid selectable',
+        { selectable: 'no' as unknown as boolean },
+        'Shape 1 of the JSON has an invalid selectable'
       ],
       ['a group that contains itself', { group: 0, type: 'group' }, 'itself'],
       [

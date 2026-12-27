@@ -101,7 +101,7 @@ export class ShapesImport {
   public getAttributes(
     { attrs, className }: Pick<JsonShape, 'attrs' | 'className'>,
     images: PreparedJson['images']
-  ): Record<string, any> {
+  ): Konva.ShapeConfig {
     const { url, fillPatternImage } = attrs
 
     return {
@@ -127,7 +127,8 @@ export class ShapesImport {
     const { type = '', children = [], config } = json
 
     if (type === 'group') {
-      return this.board.groups.create(attributes.name, attributes).container
+      return this.board.groups.create(attributes.name ?? '', attributes)
+        .container
     }
 
     if (type === 'image') {

@@ -52,8 +52,8 @@ export function parseJson(source: string | JsonData): JsonData {
   const current = isCurrent ? json : upgradeJson(json)
   const { background, images, shapes } = current
 
-  checkFilters('The background image', background.image)
-  checkFilters('The background overlay', background.overlay)
+  checkState('The background image', background.image)
+  checkState('The background overlay', background.overlay)
   setImageUrls('The background image', background.image, images)
   setImageUrls('The background overlay', background.overlay, images)
 
@@ -86,7 +86,7 @@ function checkShape(
   const label = `Shape ${position}`
   const { type, className, attrs, children, group } = shape
 
-  checkFilters(label, shape)
+  checkState(label, shape)
   setImageUrls(label, shape, images)
 
   if (typeof className !== 'string') {
@@ -97,7 +97,10 @@ function checkShape(
     throw new Error(`${label} of the JSON has no url`)
   }
 
-  if (typeof group === 'number' && shapes[group]?.type !== 'group') {
+  if (
+    typeof (group ?? '') !== 'string' &&
+    shapes[Number(group)]?.type !== 'group'
+  ) {
     throw new Error(`${label} of the JSON has an unknown group`)
   }
 
@@ -112,16 +115,27 @@ function checkShape(
 }
 
 /**
- * Checks the names of the filters
+ * Checks the filters, the order and the selectable state of a node
  *
  * @param label The name of the node in the errors
  * @param node The node
  */
-function checkFilters(label: string, { filters }: JsonNode) {
+function checkState(
+  label: string,
+  { filters, selectable, zIndex }: Omit<JsonShape, 'attrs'>
+) {
   const unknown = (filters ?? []).find(name => !isFilterName(name))
 
   if (unknown !== undefined) {
     throw new Error(`${label} of the JSON has an unknown filter: ${unknown}`)
+  }
+
+  if (!Number.isFinite(Number(zIndex ?? 0))) {
+    throw new Error(`${label} of the JSON has an invalid zIndex`)
+  }
+
+  if (typeof (selectable ?? true) !== 'boolean') {
+    throw new Error(`${label} of the JSON has an invalid selectable`)
   }
 }
 

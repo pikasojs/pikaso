@@ -21,7 +21,7 @@ export function getImageUrl(image: HTMLImageElement): string {
   Object.assign(canvas, { width, height })
   canvas.getContext('2d')?.drawImage(image, 0, 0, width, height)
 
-  // shortcut: the photo of a blob becomes a larger PNG, inserting its file does not
+  // shortcut: a blob becomes a larger PNG, upgrade if apps cannot use files
   const dataUrl = canvas.toDataURL()
 
   // unlike a canvas, the content of a blob does not change

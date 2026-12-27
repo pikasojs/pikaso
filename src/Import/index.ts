@@ -106,7 +106,11 @@ export class Import {
       )
     }
 
-    image.update(attributes)
+    // a JSON without a background image does not remove the current one
+    if (attributes.image || !image.node.image()) {
+      image.update(attributes)
+    }
+
     overlay.update(this.shapes.getAttributes(background.overlay, images))
 
     this.board.layer.setAttrs(omit(layer.attrs, ['width', 'height']))
