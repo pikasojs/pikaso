@@ -3,6 +3,7 @@ import Konva from 'konva'
 import { batchUpdates } from '../../utils/batch-updates'
 import { cacheNode } from '../../utils/cache-node'
 import { isTextPart } from '../../utils/is-text-part'
+import { moveAbove } from '../../utils/move-above'
 import { NODE_OVERLAY_ATTRIBUTE } from '../../constants'
 
 import type {
@@ -58,11 +59,15 @@ export class Snapshots {
    * Returns the nodes of the open action that have been changed
    */
   public getChanges(): HistoryState[] {
+    const states = [...this.list].map(([node, before]) => ({
+      node,
+      before,
+      after: this.getSnapshot(node)
+    }))
+    const moved = this.getMovedNodes(states)
     const changes: HistoryState[] = []
 
-    this.list.forEach((before, node) => {
-      const after = this.getSnapshot(node)
-
+    states.forEach(({ node, before, after }) => {
       const keys = Object.keys({
         ...before.attributes,
         ...after.attributes
@@ -70,11 +75,7 @@ export class Snapshots {
         key => !this.isEqual(before.attributes[key], after.attributes[key])
       )
 
-      if (
-        keys.length === 0 &&
-        before.parent === after.parent &&
-        before.previous === after.previous
-      ) {
+      if (keys.length === 0 && !moved.has(node)) {
         return
       }
 
@@ -164,6 +165,30 @@ export class Snapshots {
   }
 
   /**
+   * Returns the nodes that have another place among their siblings. A node that
+   * is above a moved node has moved too, even if they are still neighbors
+   *
+   * @param states The states of the nodes
+   */
+  private getMovedNodes(states: HistoryState[]) {
+    const moved = new Set<Konva.Node | null>()
+
+    ;[...states]
+      .sort((a, b) => a.after.index - b.after.index)
+      .forEach(({ node, before, after }) => {
+        if (
+          before.parent !== after.parent ||
+          before.previous !== after.previous ||
+          moved.has(after.previous)
+        ) {
+          moved.add(node)
+        }
+      })
+
+    return moved
+  }
+
+  /**
    * Returns the sibling below the given node. The transformer and the other
    * overlays are skipped because they move to the top on their own
    *
@@ -208,9 +233,7 @@ export class Snapshots {
     }
 
     if (previous.getParent() === parent) {
-      node.zIndex(
-        previous.zIndex() + (previous.zIndex() < node.zIndex() ? 1 : 0)
-      )
+      moveAbove(node, previous)
     }
   }
 

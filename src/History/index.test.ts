@@ -38,6 +38,22 @@ describe('History', () => {
     expect(history.getList().length).toBe(0)
   })
 
+  it('should undo and redo neighbors that move together', () => {
+    const { history, layer, node } = createState()
+    const circles = [1, 2, 3].map(radius => new Konva.Circle({ radius }))
+    layer.add(...circles)
+    const order = [node, ...circles]
+    const moved = [node, circles[0]]
+
+    history.create(moved, () => moved.forEach(node => node.moveToTop()))
+
+    history.undo()
+    expect(layer.children).toEqual(order)
+
+    history.redo()
+    expect(layer.children).toEqual([circles[1], circles[2], ...moved])
+  })
+
   it('should join nested actions into one step', () => {
     const { history, node } = createState()
 
