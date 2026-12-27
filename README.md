@@ -168,8 +168,50 @@ editor.on(['shape:dragstart', 'shape:dragmove', 'shape:dragend'], e => {
 ```js
 editor.shapes.rect.insert({ id: 'cover', width: 200, height: 100 })
 
-const cover = editor.board.shapes.find(shape => shape.node.id() === 'cover')
+const cover = editor.board.find('cover')
 ```
+
+#### Fit a text into its box
+
+`maxFontSize` turns on fitting. The font size follows every change of the text and its box, and no word is broken:
+
+```js
+editor.shapes.text.insert({
+  text: 'Just listed in the heart of Austin',
+  width: 400,
+  height: 200,
+  maxFontSize: 90,
+  minFontSize: 30 // half of maxFontSize by default
+})
+```
+
+A text that has only a `width` stays on its own lines. The `text` of a label has the same options.
+
+#### Replace an image
+
+The new image covers the frame of the old one from its center. The position, rotation, corners and filters stay:
+
+```js
+await image.setImage('<IMAGE_URL>') // or a File
+```
+
+#### Fill a template
+
+Load a design and fill its texts, labels and images by their `id`:
+
+```js
+await editor.load(json)
+
+await editor.fillTemplate({
+  headline: 'Just listed',
+  price: '$1,250,000',
+  photo: '<IMAGE_URL>' // or a File
+})
+```
+
+It waits for the images and fonts, and is one step of the history. It rejects and changes nothing if an `id` is unknown or used twice, an image or a font cannot be loaded, or a text does not fit its box. If the values come from users, check the URLs before.
+
+In NodeJs, register the fonts first. Files are only supported in the browser.
 
 #### Save and load
 

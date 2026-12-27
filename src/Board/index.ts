@@ -262,6 +262,36 @@ export class Board {
   }
 
   /**
+   * Returns the shape with the given `id`, or `undefined` if there is none. The
+   * background is included and deleted shapes are not
+   *
+   * @param id The id of the shape
+   *
+   * @example
+   * ```ts
+   * editor.board.find('price')?.update({ fill: 'white' })
+   * ```
+   */
+  public find(id: string): ShapeModel | undefined {
+    return this.findAll(id)[0]
+  }
+
+  /**
+   * Returns all shapes with the given `id`
+   *
+   * @param id The id of the shapes
+   *
+   * @internal
+   */
+  public findAll(id: string): ShapeModel[] {
+    const { image, overlay } = this.background
+
+    return [...this.shapesList, image, overlay].filter(
+      shape => !shape.isDeleted && shape.node.id() === id
+    )
+  }
+
+  /**
    * Adds a new shape to the list of the shapes
    */
   public addShape(shape: ShapeModel) {

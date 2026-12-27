@@ -11,6 +11,7 @@ import { Filter } from './Filter'
 import { Cropper } from './Cropper'
 import { Rotation } from './Rotation'
 import { SnapGrid } from './SnapGrid'
+import { Template } from './Template'
 import { Selection } from './Selection'
 import { Zoom } from './Zoom'
 
@@ -37,7 +38,8 @@ import type {
   RegisterShapesFn,
   BackgroundOptions,
   JsonData,
-  LoadOptions
+  LoadOptions,
+  TemplateValues
 } from './types'
 
 /**
@@ -115,6 +117,11 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * Represents the [[SnapGrid]]
    */
   public snapGrid: SnapGrid
+
+  /**
+   * Represents the [[Template]]
+   */
+  private template: Template
 
   /**
    * Represents [[Settings]]
@@ -305,6 +312,28 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   }
 
   /**
+   * Fills the texts, the labels and the images that have the given ids. It
+   * waits for the images and the fonts, and is one step of the history
+   *
+   * It rejects and changes nothing if an id is unknown or used twice, a shape
+   * cannot have the value, an image or a font cannot be loaded, or a text does
+   * not fit its box
+   *
+   * @param values The [[TemplateValues]]
+   *
+   * @example
+   * ```ts
+   * await editor.fillTemplate({
+   *   price: '$1,250,000',
+   *   photo: '<IMAGE_URL>'
+   * })
+   * ```
+   */
+  public async fillTemplate(values: TemplateValues) {
+    await this.template.fill(values)
+  }
+
+  /**
    * Removes the editor from the page and stops listening to the mouse and the
    * keyboard. The editor cannot be used after that
    *
@@ -381,6 +410,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
 
     this.import = new Import(board, this.shapes)
     this.export = new Export(board, this.cropper)
+    this.template = new Template(board)
 
     this.board = board
     this.history = history

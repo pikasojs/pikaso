@@ -47,6 +47,26 @@ describe('NodeJs Environment', () => {
     expect(editor.export.toJson().shapes[0].attrs.url).toBe(url)
   })
 
+  it('should fill a template with a local image and a text that fits', async () => {
+    const editor = new Pikaso({ width: 800, height: 800 })
+    const { image, text } = editor.shapes
+    await image.insert('assets/logo.png', { id: 'photo' })
+    const price = text.insert({
+      id: 'price',
+      text: '$950',
+      width: 160,
+      maxFontSize: 60
+    })
+
+    await editor.fillTemplate({
+      price: '$1,250,000',
+      photo: 'assets/logo.png'
+    })
+
+    expect(price.node.fontSize()).toBeLessThan(60)
+    expect(price.node.textArr.map(({ text }) => text)).toEqual(['$1,250,000'])
+  })
+
   it('should not read the local images of a pattern', async () => {
     const editor = new Pikaso({ width: 800, height: 800 })
     const json = editor.export.toJson()
