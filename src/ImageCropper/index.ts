@@ -41,6 +41,7 @@ export class ImageCropper {
     this.board = board
     this.shape = shape
 
+    this.stop = this.stop.bind(this)
     this.onChange = this.onChange.bind(this)
     this.onTransform = this.onTransform.bind(this)
   }
@@ -85,6 +86,7 @@ export class ImageCropper {
     node.draggable(false)
     node.on('transform', this.onTransform)
     this.board.events.on(['selection:change', 'history:create'], this.onChange)
+    this.board.signal.addEventListener('abort', this.stop)
 
     this.refresh()
   }

@@ -180,4 +180,14 @@ describe('Shape -> Image -> Crop', () => {
 
     expect(opacities).toEqual([[1, 1]])
   })
+
+  it('should stop cropping when the board is destroyed', async () => {
+    const editor = createEditor()
+    const image = await editor.shapes.image.insert('400x300')
+    image.startCropping()
+
+    editor.reset()
+
+    expect(image.isCropping).toBe(false)
+  })
 })
