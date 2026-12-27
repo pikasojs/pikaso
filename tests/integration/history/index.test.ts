@@ -196,6 +196,34 @@ describe('History -> Actions', () => {
 
     expect(first.x()).toBe(0)
   })
+
+  it.each<[string, (editor: Pikaso) => void]>([
+    ['an action', editor => editor.flip.vertical(editor.selection.list)],
+    ['undo', editor => editor.undo()],
+    [
+      'redo',
+      editor => {
+        editor.undo()
+        editor.redo()
+      }
+    ]
+  ])('should not update the transformer for every shape of %s', (_, action) => {
+    const [single, multiple] = [1, 10].map(total => {
+      const editor = createEditor()
+      const shapes = Array.from({ length: total }, (_, index) =>
+        insertRect(editor, index * 100, 100)
+      )
+      editor.selection.multi(shapes)
+      editor.flip.horizontal(shapes)
+      const update = jest.spyOn(editor.selection.transformer as any, '_update')
+
+      action(editor)
+
+      return update.mock.calls.length
+    })
+
+    expect(multiple).toBe(single)
+  })
 })
 
 describe('History -> Events', () => {

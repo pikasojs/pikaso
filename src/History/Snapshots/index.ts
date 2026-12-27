@@ -1,5 +1,6 @@
 import Konva from 'konva'
 
+import { batchUpdates } from '../../utils/batch-updates'
 import { cacheNode } from '../../utils/cache-node'
 import { NODE_OVERLAY_ATTRIBUTE } from '../../constants'
 
@@ -92,17 +93,19 @@ export class Snapshots {
    * @param list The nodes with the snapshot to restore
    */
   public restore(list: { node: HistoryNode; snapshot: HistorySnapshot }[]) {
-    list.forEach(({ node, snapshot }) => {
-      this.restorePosition(node, snapshot)
+    batchUpdates(() =>
+      list.forEach(({ node, snapshot }) => {
+        this.restorePosition(node, snapshot)
 
-      node.setAttrs(
-        this.pick(snapshot.attributes, Object.keys(snapshot.attributes))
-      )
+        node.setAttrs(
+          this.pick(snapshot.attributes, Object.keys(snapshot.attributes))
+        )
 
-      if ('filters' in snapshot.attributes && !node.filters()?.length) {
-        node.clearCache()
-      }
-    })
+        if ('filters' in snapshot.attributes && !node.filters()?.length) {
+          node.clearCache()
+        }
+      })
+    )
 
     this.refreshCache(list.map(({ node }) => node))
   }

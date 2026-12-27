@@ -1,5 +1,6 @@
 import Konva from 'konva'
 
+import { batchUpdates } from '../utils/batch-updates'
 import { isBrowser } from '../utils/detect-environment'
 import { isEditableElement } from '../utils/is-editable-element'
 
@@ -104,7 +105,7 @@ export class History {
     this.begin(node)
 
     try {
-      return action()
+      return batchUpdates(action)
     } finally {
       this.end()
     }
