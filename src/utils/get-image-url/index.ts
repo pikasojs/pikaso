@@ -24,6 +24,12 @@ export function getImageUrl(image: HTMLImageElement): string {
   // shortcut: a blob becomes a larger PNG, upgrade if apps cannot use files
   const dataUrl = canvas.toDataURL()
 
+  if (dataUrl === 'data:,') {
+    throw new Error(
+      `An image of ${width} × ${height} pixels could not be added to the JSON`
+    )
+  }
+
   // unlike a canvas, the content of a blob does not change
   if (url) {
     imageUrls.set(image, dataUrl)

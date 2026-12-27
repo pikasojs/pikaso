@@ -194,6 +194,18 @@ describe('JSON', () => {
     expect(shapes[0].attrs.url).toBe(0)
   })
 
+  it('should throw if an image is too large to embed', async () => {
+    const editor = createEditor()
+    await editor.shapes.image.insert(new Konva.Image({ image: createCanvas() }))
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+      .mockReturnValueOnce('data:,')
+
+    expect(() => editor.export.toJson()).toThrow(
+      'An image of 10 × 10 pixels could not be added to the JSON'
+    )
+  })
+
   it('should load the url that replaces an embedded image', async () => {
     const editor = createEditor()
     await editor.shapes.image.insert(new Konva.Image({ image: createCanvas() }))
