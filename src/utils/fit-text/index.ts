@@ -29,20 +29,32 @@ const ATTRIBUTES = [
  * @param node The text node
  */
 export function fitText(node: Konva.Text) {
-  const fit = () => {
-    const attributes: TextConfig = node.getAttrs()
+  let isUpdating = false
 
-    if (!attributes.maxFontSize) {
+  const isFitted = () => Number(node.getAttrs().maxFontSize) > 0
+
+  const fit = () => {
+    if (!isFitted()) {
       return
     }
 
-    node.fontSize(getFontSize(attributes).fontSize)
+    const attributes: TextConfig = node.getAttrs()
+    const { fontSize } = getFontSize(attributes)
+
+    isUpdating = true
+    node.fontSize(fontSize)
+    isUpdating = false
   }
 
-  // attributes that change together are fitted once, after the last one
-  node.on(ATTRIBUTES.map(name => `${name}Change`).join(' '), () =>
+  node.on(ATTRIBUTES.map(name => `${name}Change`).join(' '), () => {
+    if (isUpdating || !isFitted()) {
+      return
+    }
+
+    // attributes that change together are fitted once, after the last one
+    // shortcut: a private method of Konva, use a public one once it has that
     Konva.Node._runAfterUpdateBatch(fit)
-  )
+  })
 
   fit()
 }

@@ -48,6 +48,23 @@ describe('Shape -> Text', () => {
     expect(text.node.fontSize()).toBe(20)
   })
 
+  it.each([-40, 0, NaN])(
+    'should keep the font size if the largest one is %s',
+    maxFontSize => {
+      const editor = createEditor()
+      const text = editor.shapes.text.insert({
+        text: 'Text',
+        width: 20,
+        fontSize: 40,
+        maxFontSize
+      })
+
+      text.update({ text: 'Other' })
+
+      expect(text.node.fontSize()).toBe(40)
+    }
+  )
+
   it('should bring back the font size with one undo', () => {
     const editor = createEditor()
     const text = editor.shapes.text.insert({

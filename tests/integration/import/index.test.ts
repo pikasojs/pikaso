@@ -174,6 +174,23 @@ describe('Import', () => {
       'Shape 1 of the JSON has an invalid width'
     ],
     [
+      'a label with a font size that is not a number',
+      getJson(json => ({
+        ...json,
+        shapes: [
+          {
+            className: 'Label',
+            attrs: {},
+            children: [
+              { className: 'Tag', attrs: {} },
+              { className: 'Text', attrs: { text: 'Text', maxFontSize: 'big' } }
+            ]
+          }
+        ]
+      })),
+      'The text of shape 1 of the JSON has an invalid maxFontSize'
+    ],
+    [
       'an image that is missing',
       getJson(json => ({
         ...json,

@@ -18,7 +18,9 @@ const NUMERIC_ATTRIBUTES = [
   'skewX',
   'skewY',
   'rotation',
-  'opacity'
+  'opacity',
+  'maxFontSize',
+  'minFontSize'
 ]
 
 /**
