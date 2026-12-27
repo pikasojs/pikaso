@@ -17,15 +17,17 @@ TYPES.forEach(type => {
 
     beforeEach(() => {
       cy.reload()
-      cy.intercept(`${FONT_URL}/*`, {
-        fixture: 'box.ttf,null',
-        headers: { 'access-control-allow-origin': '*' },
-        delay: 200
-      })
+      // the board has its own document, and Pikaso runs in the one of the test.
+      // Pikaso waits only for its own fonts, so they have to arrive last
+      interceptFont('board', 100)
+      interceptFont('test', 300)
       cy.document().then(board => {
-        // the board has its own document, and Pikaso runs in the one of the test
+        count += 1
         documents = [board, document]
-        styles = documents.map(target => addFont(target, `${type}-${++count}`))
+        styles = [
+          addFont(board, `board-${type}-${count}`),
+          addFont(document, `test-${type}-${count}`)
+        ]
       })
     })
 
@@ -85,6 +87,17 @@ function insertShape(editor: Pikaso, type: 'text' | 'label') {
   editor.board.layer.draw()
 
   return shape
+}
+
+/**
+ * Answers the requests of a document with the font
+ */
+function interceptFont(name: string, delay: number) {
+  cy.intercept(`${FONT_URL}/${name}-*`, {
+    fixture: 'box.ttf,null',
+    headers: { 'access-control-allow-origin': '*' },
+    delay
+  })
 }
 
 /**
