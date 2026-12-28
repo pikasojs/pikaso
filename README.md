@@ -24,6 +24,14 @@ Pikaso is a TypeScript library that gives your users a real canvas: text, photos
 
 Pikaso draws the board and nothing around it. The toolbar, the panels and the buttons are yours, in your own framework and your own style.
 
+## Used by
+
+<p align="center">
+  <a href="https://rechat.com"><img src="https://raw.githubusercontent.com/pikasojs/pikaso/master/assets/readme/rechat.svg" alt="Rechat" width="250"></a>
+  <a href="https://voomero.com"><img src="https://raw.githubusercontent.com/pikasojs/pikaso/master/assets/readme/voomero.svg" alt="Voomero" width="250"></a>
+  <a href="https://classquiz.de"><img src="https://raw.githubusercontent.com/pikasojs/pikaso/master/assets/readme/classquiz.svg" alt="ClassQuiz" width="250"></a>
+</p>
+
 ## Install
 
 ```sh
