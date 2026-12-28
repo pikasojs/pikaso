@@ -559,12 +559,18 @@ export class Selection {
   }
 
   /**
-   * Creates a group of the selected shapes
+   * Creates a group of the selected shapes and selects it
    *
    * @param groupName The group name
    */
   public group(groupName: string) {
-    this.board.groups.attach(this.list, groupName)
+    if (this.list.length === 0) {
+      return
+    }
+
+    const { container } = this.board.groups.attach(this.list, groupName)
+
+    this.multi([container])
   }
 
   /**

@@ -199,6 +199,17 @@ describe('Selection', () => {
     expect(circles[0].group).toBe('g1')
     expect(circles[1].group).toBe('g1')
     expect(editor.board.groups.find('g1')).not.toBe(undefined)
+    expect(editor.selection.list).toEqual([
+      editor.board.groups.find('g1')?.container
+    ])
+  })
+
+  it('should not create a group when nothing is selected', () => {
+    const editor = createEditor()
+
+    editor.selection.group('g1')
+
+    expect(editor.board.groups.find('g1')).toBe(undefined)
   })
 
   it('should ignore the keyboard while typing', () => {
