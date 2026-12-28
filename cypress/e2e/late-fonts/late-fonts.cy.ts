@@ -42,8 +42,11 @@ TYPES.forEach(type => {
 
         await waitForFont(documents)
 
-        // each letter of the font is half as wide as the font size
-        expect(shape.textNode.width()).equal((TEXT.length * FONT_SIZE) / 2)
+        // each letter is half as wide as the font size, and Linux rounds it
+        expect(shape.textNode.width()).closeTo(
+          (TEXT.length * FONT_SIZE) / 2,
+          0.01
+        )
         expect(getScreen(editor) === image).equal(false)
         expect(getScreen(editor) === getExpectedScreen(editor)).equal(true)
       })
