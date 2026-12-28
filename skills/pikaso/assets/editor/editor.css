@@ -1,0 +1,231 @@
+/* change these to the look of the app */
+:root {
+  color-scheme: light dark;
+  --accent: #1a73f0;
+  --panel: light-dark(#fff, #1c1c21);
+  --desk: light-dark(#eeeef1, #111114);
+  --soft: light-dark(#f3f3f6, #2a2a31);
+  --line: light-dark(#e2e2e8, #33333b);
+  --text: light-dark(#1b1b21, #f2f2f5);
+  --muted: light-dark(#696974, #a0a0ac);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.editor {
+  display: grid;
+  grid-template: 56px minmax(0, 1fr) / 76px minmax(0, 1fr) 264px;
+  height: 100dvh;
+  background: var(--desk);
+  color: var(--text);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+
+.bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.status {
+  margin-right: auto;
+  color: var(--muted);
+}
+
+.tools,
+.side {
+  overflow-y: auto;
+  background: var(--panel);
+}
+
+.tools {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+}
+
+.side {
+  border-left: 1px solid var(--line);
+}
+
+.side section {
+  padding: 16px;
+}
+
+.side section + section {
+  border-top: 1px solid var(--line);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+/* the board is fitted into this box, so it needs a size of its own */
+.desk {
+  padding: 28px;
+}
+
+#board {
+  width: 100%;
+  height: 100%;
+}
+
+button,
+.tools label {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--soft);
+  color: inherit;
+  font:
+    500 13px/1.3 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+button:hover,
+.tools label:hover {
+  background: var(--line);
+}
+
+button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+:is(button, input):focus-visible,
+.tools label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.main,
+.main:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.icon,
+.tools > * {
+  background: none;
+}
+
+.tools > * {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 10px 0;
+  font-size: 12px;
+}
+
+.tools input {
+  position: absolute;
+  width: 1px;
+  opacity: 0;
+}
+
+svg {
+  display: block;
+  width: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.row[hidden] {
+  display: none;
+}
+
+.row input {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+ol {
+  display: grid;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 28px);
+  border-radius: 8px;
+}
+
+li button {
+  padding: 8px 0;
+  background: none;
+}
+
+li button:first-child {
+  overflow: hidden;
+  padding-left: 8px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+li[aria-current] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+li button::first-letter {
+  text-transform: uppercase;
+}
+
+li.off button:first-child {
+  opacity: 0.45;
+}
+
+@media (max-width: 760px) {
+  .editor {
+    grid-template: 56px minmax(0, 1fr) auto 28dvh / minmax(0, 1fr);
+  }
+
+  .desk {
+    grid-row: 2;
+    padding: 14px;
+  }
+
+  .tools {
+    grid-auto-flow: column;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}

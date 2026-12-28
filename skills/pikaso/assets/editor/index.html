@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Editor</title>
+    <link rel="stylesheet" href="./editor.css" />
+    <script type="module" src="./editor.ts"></script>
+  </head>
+  <body>
+    <div class="editor">
+      <header class="bar">
+        <strong>Untitled design</strong>
+        <span class="status" id="status" role="status"></span>
+        <button class="icon" id="undo" aria-label="Undo" title="Undo" disabled>
+          <svg viewBox="0 0 24 24">
+            <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
+          </svg>
+        </button>
+        <button class="icon" id="redo" aria-label="Redo" title="Redo" disabled>
+          <svg viewBox="0 0 24 24">
+            <path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
+          </svg>
+        </button>
+        <button class="main" id="download">Download</button>
+      </header>
+
+      <nav class="tools" aria-label="Add">
+        <button id="add-text">
+          <svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6" /></svg>
+          Text
+        </button>
+        <label>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01" />
+          </svg>
+          Photo
+          <input id="add-photo" type="file" accept="image/*" />
+        </label>
+        <button id="add-box">
+          <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" /></svg>
+          Box
+        </button>
+        <button id="add-circle">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" /></svg>
+          Circle
+        </button>
+      </nav>
+
+      <main class="desk">
+        <div id="board"></div>
+      </main>
+
+      <aside class="side">
+        <section id="selected" hidden>
+          <h2>Selected</h2>
+          <label class="row" id="color-row">
+            Color
+            <input id="color" type="color" />
+          </label>
+          <div class="actions">
+            <button id="duplicate">Duplicate</button>
+            <button id="front">To front</button>
+            <button id="delete">Delete</button>
+          </div>
+        </section>
+        <section>
+          <h2>Layers</h2>
+          <ol id="layers"></ol>
+        </section>
+      </aside>
+    </div>
+  </body>
+</html>

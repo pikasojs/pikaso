@@ -32,6 +32,20 @@ npm install pikaso konva
 
 [Konva](https://konvajs.org) draws the board. The types are part of the package, and there is no CSS to load. For yarn, pnpm or a script tag, see [installation](https://pikaso.app/docs/installation/).
 
+## Build with AI
+
+Claude Code, Cursor, Codex and other coding agents can learn Pikaso 4 with one command:
+
+```sh
+npx skills add pikasojs/pikaso
+```
+
+The skill has the rules, the usual mistakes, and a small editor to start from. Then ask for what you need, for example:
+
+> Add a photo cropper to my app with Pikaso. People open a photo, choose a format, move the frame, undo it, and download the result in full resolution.
+
+There are [more prompts to copy](https://pikaso.app/docs/ai/), and a [page made for agents](https://pikaso.app/docs/agents/) that works without the skill.
+
 <p align="center">
   <a href="https://pikaso.app/docs/templates/"><img src="https://raw.githubusercontent.com/pikasojs/pikaso/master/assets/readme/template.webp" alt="Fill in a form. Get a finished post. On the left a form with a photo, a price and an address, in the middle the code, on the right the finished post of a house" width="1000"></a>
 </p>
