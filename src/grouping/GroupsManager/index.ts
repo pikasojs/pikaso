@@ -173,14 +173,15 @@ export abstract class GroupsManager {
   }
 
   /**
-   * Splits the shapes of the given group
+   * Splits the shapes of the given group. The filters of the group are removed
+   * with it
    *
    * @param groupName The group name
    */
   protected splitGroup(groupName: string): void {
     const group = this.findGroup(groupName)
 
-    if (!group || group.container.node.isCached()) {
+    if (!group) {
       return
     }
 

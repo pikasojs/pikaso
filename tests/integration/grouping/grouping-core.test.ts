@@ -119,19 +119,24 @@ describe('Grouping -> Core', () => {
     expect(editor.board.activeShapes.length).toBe(2)
   })
 
-  it('shoud not ungroup if the group is cached', () => {
+  it('should ungroup a group with a filter', () => {
     const editor = createEditor()
     const shapes = createShapes(editor, 2)
-    const group = editor.board.groups.attach(shapes, 'g1')
+    const { container } = editor.board.groups.attach(shapes, 'g1')
 
-    group.container.addFilter({ name: 'Invert' })
-
+    container.addFilter({ name: 'Invert' })
     editor.board.groups.ungroup('g1')
 
-    expect(shapes[0].hasGroup()).toBe(true)
-    expect(shapes[1].hasGroup()).toBe(true)
-    expect(editor.board.groups.find('g1')).not.toBe(undefined)
-    expect(editor.board.activeShapes.length).toBe(3)
+    expect(shapes[0].hasGroup()).toBe(false)
+    expect(shapes[1].hasGroup()).toBe(false)
+    expect(editor.board.groups.find('g1')).toBe(undefined)
+
+    editor.undo()
+
+    expect(shapes[0].group).toBe('g1')
+    expect(shapes[1].group).toBe('g1')
+    expect(container.filters).toEqual([{ name: 'Invert' }])
+    expect(container.node.isCached()).toBe(true)
   })
 
   it('should destroy a group', () => {

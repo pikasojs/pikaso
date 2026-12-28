@@ -73,7 +73,7 @@ export class Groups extends GroupsManager {
 
   /**
    * Splits the shapes of the given group and removes the group
-   * Groups that are cached cannot be split
+   * The filters of the group are removed with it
    *
    * @param groupName The group name
    */
