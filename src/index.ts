@@ -393,6 +393,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   private init() {
     const history = new History(this.settings, this.events)
     const board = new Board(this.settings, this.events, history)
+    const transform = this.board?.stage.content?.style.transform
 
     // the first board has no snap grid before it
     if (this.snapGrid) {
@@ -430,5 +431,10 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
 
     this.board = board
     this.history = history
+
+    // a board that was fitted into its container stays fitted
+    if (transform?.includes('scale')) {
+      board.rescale()
+    }
   }
 }
