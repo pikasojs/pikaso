@@ -14,7 +14,7 @@ import { ShapeModel } from '../shape/ShapeModel'
 import { isBrowser } from '../utils/detect-environment'
 import { emitHistoryChanges } from '../utils/emit-history-changes'
 
-import type { HistoryStep, Point, Settings } from '../types'
+import type { Dimensions, HistoryStep, Point, Settings } from '../types'
 
 /**
  * Board class create and controls the main canvas
@@ -224,23 +224,15 @@ export class Board {
   }
 
   /**
-   * Calculates the board dimensions based on different components
+   * Returns the size of the board without its rotation
    *
-   * @returns [[Dimension]]
+   * @see [[Rotation.transform]] which changes the size of the stage
    */
-  public getDimensions() {
-    return {
-      width:
-        this.background.image.node.width() ||
-        this.background.overlay.node.width() ||
-        this.stage.width() ||
-        this.settings.width!,
-      height:
-        this.background.image.node.height() ||
-        this.background.overlay.node.height() ||
-        this.stage.height() ||
-        this.settings.height!
-    }
+  public getDimensions(): Dimensions {
+    const { node: overlay } = this.background.overlay
+
+    // the overlay keeps the own size of a board that is rotated and scaled
+    return Math.abs(overlay.scaleX()) === 1 ? this.stage.size() : overlay.size()
   }
 
   /**
@@ -377,20 +369,12 @@ export class Board {
       return
     }
 
-    const size = this.getDimensions()
-
-    let scale =
-      this.container.clientWidth < this.container.clientHeight
-        ? this.stage.width() / size.width
-        : this.stage.height() / size.height
-
-    if (scale * this.stage.width() > this.container.clientWidth) {
-      scale = this.container.clientWidth / this.stage.width()
-    }
-
-    if (scale * this.stage.height() > this.container.clientHeight) {
-      scale = this.container.clientHeight / this.stage.height()
-    }
+    // the board is not shown larger than its real size
+    const scale = Math.min(
+      1,
+      this.container.clientWidth / this.stage.width(),
+      this.container.clientHeight / this.stage.height()
+    )
 
     return `translate(-50%, -50%) scale(${scale.toFixed(6)})`
   }
