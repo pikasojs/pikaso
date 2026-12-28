@@ -49,15 +49,10 @@ export class ArrowDrawer extends ShapeDrawer<Konva.Arrow, Konva.ArrowConfig> {
   }
 
   /**
-   * Starts drawing an arrow shape
+   * @inheritdoc
+   * @override
    */
-  protected onStartDrawing() {
-    super.onStartDrawing()
-
-    if (!this.isDrawing) {
-      return
-    }
-
+  protected createDrawnShape() {
     this.createShape({
       globalCompositeOperation: 'source-over',
       points: [this.startPoint.x, this.startPoint.y],

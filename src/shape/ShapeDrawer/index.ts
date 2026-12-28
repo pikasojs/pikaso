@@ -57,6 +57,11 @@ export abstract class ShapeDrawer<
    */
   protected dimensionsTag: Tag | undefined
 
+  /**
+   * Represents whether the pointer is down while drawing
+   */
+  protected isPressed = false
+
   /***
    * Reperesents [[string | Draw Types]]
    */
@@ -151,6 +156,7 @@ export abstract class ShapeDrawer<
     }
 
     this.node = null
+    this.isPressed = false
 
     this.board.setActiveDrawing(null)
     this.board.stage.container().style.cursor = 'inherit'
@@ -179,13 +185,13 @@ export abstract class ShapeDrawer<
 
   /**
    * Triggers when drawing mode is active and a click, touch or mouse
-   * down event receiving on the board. then it starting to create the
-   * initial shape for drawing that
+   * down event receiving on the board
    */
   protected onStartDrawing() {
     const { x, y } = this.board.getPointerPosition()
 
     this.startPoint = { x, y }
+    this.isPressed = true
   }
 
   /**
@@ -198,6 +204,10 @@ export abstract class ShapeDrawer<
 
     if (this.isDrawing) {
       this.board.stage.container().style.cursor = 'crosshair'
+
+      if (this.isPressed && !this.node) {
+        this.createDrawnShape()
+      }
 
       if (this.node && this.dimensionsTag) {
         this.dimensionsTag.measure(
@@ -221,6 +231,14 @@ export abstract class ShapeDrawer<
 
     this.stopDrawing()
   }
+
+  /**
+   * Creates the initial shape once the pointer moves, so a click does not add
+   * an empty shape
+   *
+   * @virtual
+   */
+  protected createDrawnShape() {}
 
   /**
    * Selects the created shape when drawing finishes

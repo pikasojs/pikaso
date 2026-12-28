@@ -54,15 +54,10 @@ export class CircleDrawer extends ShapeDrawer<
   }
 
   /**
-   * Starts drawing a circle shape
+   * @inheritdoc
+   * @override
    */
-  protected onStartDrawing() {
-    super.onStartDrawing()
-
-    if (!this.isDrawing) {
-      return
-    }
-
+  protected createDrawnShape() {
     this.createShape({
       x: this.startPoint.x,
       y: this.startPoint.y,

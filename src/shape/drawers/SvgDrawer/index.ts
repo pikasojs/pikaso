@@ -1,24 +1,17 @@
 import Konva from 'konva'
 
-import { getPointsDistance } from '../../../utils/get-points-distance'
-
 import { Board } from '../../../Board'
 
 import { ShapeDrawer } from '../../ShapeDrawer'
 import { SvgModel } from '../../models/SvgModel'
 
-import { DrawType, Dimensions } from '../../../types'
+import { DrawType } from '../../../types'
 
 export class SvgDrawer extends ShapeDrawer<Konva.Path, Konva.PathConfig> {
   /**
    * Demonstrates the svg node that is being created
    */
   public node: Konva.Path
-
-  /**
-   * The initial dimensions of the SVG path
-   */
-  private initialDimensions: Dimensions | undefined
 
   /**
    * Creates a new svg builder component
@@ -56,34 +49,21 @@ export class SvgDrawer extends ShapeDrawer<Konva.Path, Konva.PathConfig> {
   }
 
   /**
-   * Starts drawing a svg shape
+   * @inheritdoc
+   * @override
    */
-  protected onStartDrawing() {
-    super.onStartDrawing()
-
-    if (!this.isDrawing) {
-      return
-    }
-
+  protected createDrawnShape() {
     this.createShape({
       x: this.startPoint.x,
       y: this.startPoint.y,
-      scaleX: 0.001,
-      scaleY: 0.001,
+      scaleX: 0,
+      scaleY: 0,
       ...this.config
-    })
-
-    /**
-     * Keep track of the initial size based on 0.001 scale to be able
-     * to calculate the current scale based on the mouse distance
-     */
-    this.initialDimensions = this.node.getClientRect({
-      relativeTo: this.board.layer
     })
   }
 
   /**
-   * Continues drawing the svg by changing its scales
+   * Continues drawing the svg by changing its scale. It keeps its proportions
    */
   protected onDrawing(e: Konva.KonvaEventObject<MouseEvent>) {
     super.onDrawing(e)
@@ -92,28 +72,24 @@ export class SvgDrawer extends ShapeDrawer<Konva.Path, Konva.PathConfig> {
       return
     }
 
-    const initialDimensions = this.initialDimensions as Dimensions
+    const { x, y } = this.startPoint
     const point = this.board.getPointerPosition()
-    const distance = getPointsDistance(point, this.getShapePosition())
+    const rect = this.node.getSelfRect()
 
-    if (!distance) {
-      return
-    }
+    // a straight line has no width or no height
+    const scale = Math.max(
+      Math.abs(point.x - x) / (rect.width || Infinity),
+      Math.abs(point.y - y) / (rect.height || Infinity)
+    )
+
+    const left = point.x < x ? x - rect.width * scale : x
+    const top = point.y < y ? y - rect.height * scale : y
 
     this.node.setAttrs({
-      x: point.x,
-      scaleX: (distance / initialDimensions.width) * 0.001,
-      scaleY: (distance / initialDimensions.height) * 0.001
+      x: left - rect.x * scale,
+      y: top - rect.y * scale,
+      scaleX: scale,
+      scaleY: scale
     })
-  }
-
-  /**
-   * @override
-   * @inheritdoc
-   */
-  protected onFinishDrawing(): void {
-    super.onFinishDrawing()
-
-    this.initialDimensions = undefined
   }
 }

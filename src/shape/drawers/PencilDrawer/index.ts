@@ -45,15 +45,10 @@ export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
   }
 
   /**
-   * Starts free drawing
+   * @inheritdoc
+   * @override
    */
-  protected onStartDrawing() {
-    super.onStartDrawing()
-
-    if (!this.isDrawing) {
-      return
-    }
-
+  protected createDrawnShape() {
     this.createShape({
       globalCompositeOperation: 'source-over',
       points: [this.startPoint.x, this.startPoint.y],
@@ -81,6 +76,8 @@ export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
    * @override
    */
   protected onFinishDrawing(): void {
+    this.isPressed = false
+
     if (!this.node) {
       return
     }
