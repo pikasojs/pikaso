@@ -420,7 +420,11 @@ describe('JSON', () => {
       const { version, images, ...json } = editor.export.toJson()
       json.shapes = [
         { className: 'Star', attrs: {} },
-        { className: 'Circle', attrs: {}, filters: ['Glow', 'Sepia'] }
+        {
+          className: 'Circle',
+          attrs: { radius: 10 },
+          filters: ['Glow', 'Sepia']
+        }
       ]
 
       await editor.load(json)
