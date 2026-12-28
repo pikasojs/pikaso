@@ -1,31 +1,34 @@
 import { Board } from '../Board'
 import { ShapeModel } from '../shape/ShapeModel'
 
+/**
+ * Flips the board or some of its shapes. It is available as `editor.flip`
+ */
 export class Flip {
   /**
-   * Reperesents the [[Board]]
+   * Represents the [[Board]]
    */
   private readonly board: Board
 
   /**
-   * Lets the shapes to get flipped vertically and horizontally
+   * Creates the flip
    *
    * @example
    * Flips everything in the board horizontally
    * ```ts
-   * editor.board.flip.horizontal()
+   * editor.flip.horizontal()
    * ```
    *
    * @example
    * Flips everything in the board vertically
    *```ts
-   * editor.board.flip.vertical()
+   * editor.flip.vertical()
    * ```
    *
    * @example
    * Flips selected shapes horizontally
    * ```ts
-   * editor.board.flip.vertical(this.board.selection.shapes)
+   * editor.flip.horizontal(editor.selection.shapes)
    * ```
    *
    * @param board The [[Board]]
@@ -35,9 +38,10 @@ export class Flip {
   }
 
   /**
-   * Flips the given shapes horizontally
+   * Flips the given shapes horizontally, from left to right
    *
-   * @param shapes List of the [[ShapeModel | Shapes]]
+   * @param shapes List of the [[ShapeModel | Shapes]]. It is the whole board by
+   * default
    */
   public horizontal(shapes?: ShapeModel[]) {
     const list = (
@@ -68,9 +72,10 @@ export class Flip {
   }
 
   /**
-   * Flips the given shapes vertically
+   * Flips the given shapes vertically, from top to bottom
    *
-   * @param shapes List of the [[ShapeModel | Shapes]]
+   * @param shapes List of the [[ShapeModel | Shapes]]. It is the whole board by
+   * default
    */
   public vertical(shapes?: ShapeModel[]) {
     const list = (

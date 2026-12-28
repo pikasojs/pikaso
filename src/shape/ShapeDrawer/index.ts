@@ -8,12 +8,12 @@ import { isBrowser, isNode } from '../../utils/detect-environment'
 import { IShape, IDrawableShape, Point, DrawingOptions } from '../../types'
 
 /**
- * This is an abstract class that Shapes have to extend that to insert or
- * draw their own
+ * Inserts shapes and lets the user draw them. A custom shape has its own drawer
+ * that extends this class
  *
  * @example
  * ```ts
- * editor.board.shapes.circle.insert({
+ * editor.shapes.circle.insert({
  *  x: 100,
  *  y: 100,
  *  radius: 10,
@@ -23,12 +23,12 @@ import { IShape, IDrawableShape, Point, DrawingOptions } from '../../types'
  *
  * @example
  * ```ts
- * editor.board.shapes.circle.draw()
+ * editor.shapes.circle.draw()
  * ```
  *
  * @example
- * ```
- * editor.board.shapes.circle.stopDrawing()
+ * ```ts
+ * editor.shapes.circle.stopDrawing()
  * ```
  */
 export abstract class ShapeDrawer<
@@ -38,22 +38,22 @@ export abstract class ShapeDrawer<
   implements IShape, IDrawableShape
 {
   /**
-   * Reperesents the configuration of the shape that is drawing that
+   * Represents the attributes of the shape that is drawn
    */
   public config: Partial<P>
 
   /**
-   * Reperesents the start point of the drawing shape
+   * Represents the point where the user starts to draw
    */
   public startPoint: Point
 
   /**
-   * Reperesents the [[Board]]
+   * Represents the [[Board]]
    */
   protected readonly board: Board
 
   /**
-   * Represents the drawing shape dimensions
+   * Represents the tag with the size of the shape that is drawn
    */
   protected dimensionsTag: Tag | undefined
 
@@ -62,22 +62,22 @@ export abstract class ShapeDrawer<
    */
   protected isPressed = false
 
-  /***
-   * Reperesents [[string | Draw Types]]
+  /**
+   * Represents the name of the drawing tool
    */
   private drawType: string
 
   /**
-   * Reperesents the node which is drawing or has been drawn
+   * Represents the node that is drawn, or the last one
    */
   public abstract node: T | null
 
   /**
-   * Creates a Shape Drawer instance to build and draw different shapes
+   * Creates a drawer
    *
    * @param board The [[Board]]
-   * @param drawType The type of [[string | Drawing]]
-   * @param options The drawing possible options
+   * @param drawType The name of the drawing tool
+   * @param options The [[DrawingOptions]]
    */
   constructor(board: Board, drawType: string, options?: DrawingOptions) {
     this.board = board
@@ -95,16 +95,16 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Checks wheather the current shape is drawing or not
+   * Checks whether the drawing tool is active
    */
   public get isDrawing() {
     return this.board.activeDrawing === this.drawType
   }
 
   /**
-   * Creates a new shape and insert that into the [[Board]]
+   * Creates a new shape and adds it to the [[Board]]
    *
-   * @param config The [[ShapeModel]] configuration
+   * @param config The attributes of the shape
    * @returns The created [[ShapeModel]]
    *
    * @override
@@ -116,9 +116,9 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Enables the drawing mode
+   * Lets the user draw the shape on the board
    *
-   * @param config The initial [[ShapeModel]] config
+   * @param config The attributes of the shape, such as its color
    *
    * @override
    */
@@ -148,7 +148,7 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Stops drawing mode
+   * Stops drawing
    */
   public stopDrawing() {
     if (isNode()) {
@@ -172,9 +172,9 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Returns current position of the shape
+   * Returns the position of the shape that is drawn
    *
-   * @returns the current position of the shape as a [[Point]]
+   * @returns The position as a [[Point]]
    */
   public getShapePosition() {
     return {
@@ -184,8 +184,7 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Triggers when drawing mode is active and a click, touch or mouse
-   * down event receiving on the board
+   * Is called when the user presses the pointer while the tool is active
    */
   protected onStartDrawing() {
     const { x, y } = this.board.getPointerPosition()
@@ -195,7 +194,7 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Continues drawing the shape based on the mouse move points
+   * Is called when the pointer moves while the tool is active
    */
   protected onDrawing(e: Konva.KonvaEventObject<MouseEvent>) {
     if (isNode()) {
@@ -219,7 +218,7 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Triggers on mouse up and finalizes the drawing
+   * Is called when the user releases the pointer, and stops drawing
    */
   protected onFinishDrawing() {
     if (isNode()) {
@@ -268,9 +267,9 @@ export abstract class ShapeDrawer<
   }
 
   /**
-   * Creates a shape to insert into board or start drawing that
+   * Creates the shape that is inserted or drawn
    *
-   * @param config The [[ShapeModel]] config
+   * @param config The attributes of the shape
    *
    * @virtual
    */

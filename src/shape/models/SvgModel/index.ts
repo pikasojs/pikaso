@@ -4,6 +4,9 @@ import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 
 import { ShapeModel } from '../../ShapeModel'
 
+/**
+ * A shape with the path of an SVG on the board
+ */
 export class SvgModel extends ShapeModel<Konva.Path, Konva.PathConfig> {
   /**
    * @inheritdoc

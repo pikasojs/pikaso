@@ -4,6 +4,9 @@ import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 
 import { ShapeModel } from '../../ShapeModel'
 
+/**
+ * A group, which behaves like one shape
+ */
 export class GroupModel extends ShapeModel<Konva.Group, Konva.ContainerConfig> {
   /**
    * @inheritdoc

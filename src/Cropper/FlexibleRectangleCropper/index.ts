@@ -10,7 +10,7 @@ import type { RectangleCropperOptions } from '../../types'
  */
 export class FlexibleRectangleCropper extends FlexibleCropper {
   /**
-   * Creates a flexible rectanglular instance
+   * Creates a flexible rectangular instance
    *
    * @param board The [[Board]]
    * @param options The [[RectangleCropperOptions]]
@@ -22,7 +22,7 @@ export class FlexibleRectangleCropper extends FlexibleCropper {
   }
 
   /**
-   * Setups the overlay
+   * Sets up the overlay
    */
   protected setupOverlay() {
     this.overlay.sceneFunc(

@@ -2,6 +2,9 @@ import Konva from 'konva'
 
 import { Settings } from './types'
 
+/**
+ * The default options of the handles
+ */
 export const defaultTransformerSettings: Partial<Konva.TransformerConfig> = {
   borderDash: [15, 10],
   borderStroke: '#fff',
@@ -13,6 +16,9 @@ export const defaultTransformerSettings: Partial<Konva.TransformerConfig> = {
   anchorCornerRadius: 30
 }
 
+/**
+ * The default settings of the editor
+ */
 export const defaultSettings: Omit<Settings, 'container' | 'width' | 'height'> =
   {
     disableCanvasContextMenu: true,

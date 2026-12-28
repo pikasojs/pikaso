@@ -10,14 +10,18 @@ import { RectModel } from '../shape/models/RectModel'
 
 import type { BackgroundOptions } from '../types'
 
+/**
+ * The image behind the shapes and the color above the image. It is available as
+ * `editor.board.background`
+ */
 export class Background {
   /**
-   * Represents the background [[Image | image]]
+   * Represents the background [[ImageModel | image]]
    */
   public image: ImageModel
 
   /**
-   * Represents the background [[Rect | overlay]]
+   * Represents the background [[RectModel | overlay]]
    */
   public overlay: RectModel
 
@@ -58,14 +62,14 @@ export class Background {
   }
 
   /**
-   * Returns background nodes which includes image and overlay
+   * Returns the nodes of the image and the overlay
    */
   public get nodes() {
     return [this.image.node, this.overlay.node]
   }
 
   /**
-   * Returns current position of background
+   * Returns the position of the background
    */
   public getPosition() {
     return {
@@ -75,7 +79,7 @@ export class Background {
   }
 
   /**
-   * Loads the background image from given file
+   * Loads the background image from the given file
    *
    * @param file The image file
    * @param options The background options
@@ -88,7 +92,7 @@ export class Background {
   }
 
   /**
-   * Loads the background image from url
+   * Loads the background image from the given url
    *
    * @param url The image url
    * @param options The background options
@@ -101,9 +105,9 @@ export class Background {
   }
 
   /**
-   * Updates color of overlay
+   * Changes the color of the overlay, which is above the image
    *
-   * @param color The given color in Hex or RGB
+   * @param color The CSS color
    */
   public fill(color: string) {
     this.board.history.create(this.overlay.node, () => {

@@ -15,17 +15,20 @@ import type {
   Nullable
 } from '../../types'
 
+/**
+ * A shape on the board. All shapes, the groups and the background extend it
+ */
 export abstract class ShapeModel<
   T extends Konva.Group | Konva.Shape = Konva.Group | Konva.Shape,
   P extends Konva.ShapeConfig = Konva.ShapeConfig
 > {
   /**
-   * Represents the shape's node
+   * Represents the Konva node of the shape
    */
   public node: T
 
   /**
-   * Represents the configuration of the shape
+   * Represents the [[ShapeConfig | options]] of the shape
    */
   public config: ShapeConfig
 
@@ -58,7 +61,7 @@ export abstract class ShapeModel<
    * Creates a new shape
    *
    * @param board The [[Board]]
-   * @param node The shape node
+   * @param node The Konva node
    * @param config The [[ShapeConfig | Config]]
    */
   constructor(board: Board, node: T, config: ShapeConfig = {}) {
@@ -104,7 +107,7 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Returns whether the shape is active or not
+   * Returns whether the shape is on the board, not deleted and not hidden
    */
   public get isActive() {
     return !this.isDeleted && !this.isInvisible
@@ -118,28 +121,28 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Returns whether the shape is visible or not
+   * Returns whether the shape and its group are visible
    */
   public get isVisible() {
     return this.node.isVisible()
   }
 
   /**
-   * Returns whether the shape is invisible or not
+   * Returns whether the shape or its group is hidden
    */
   public get isInvisible() {
     return this.isVisible === false
   }
 
   /**
-   * Returns whether the shape is selectable or not
+   * Returns whether the user can select the shape
    */
   public get isSelectable() {
     return this.selectable
   }
 
   /**
-   * Returns group name of the shape
+   * Returns the name of the group of the shape, or `null` if it has none
    */
   public get group(): Nullable<string> {
     const parent = this.node.getParent()
@@ -148,26 +151,26 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Returns name of the shape
+   * Returns the name of the shape
    */
   public get name(): string {
     return this.node.name()
   }
 
   /**
-   * Returns a list of the shape's filters
+   * Returns the list of the filters of the shape
    */
   public get filters(): Filters[] {
     return (this.node as Konva.Node).getAttr(NODE_FILTERS_ATTRIBUTE) ?? []
   }
 
   /**
-   * Returns type of the shape
+   * Returns the type of the shape, such as `rect`
    */
   public abstract get type(): string
 
   /**
-   * Updates the selectable behavior of the shape
+   * Changes whether the user can select the shape
    */
   public set isSelectable(selectable: boolean) {
     this.selectable = selectable
@@ -193,7 +196,8 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Adds the shape to the given group name
+   * Moves the shape to the group with the given name, or out of its group with
+   * `null`
    */
   public set group(name: Nullable<string>) {
     this.board.history.create(this.node, () => {
@@ -229,41 +233,39 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Adds the shape to the selections
+   * Adds the shape to the selection
    */
   public select() {
     this.board.selection.add(this)
   }
 
   /**
-   * Deselects the shape
+   * Removes the shape from the selection
    */
   public deselect() {
     this.board.selection.deselect(this)
   }
 
   /**
-   * Adds filter or filters to the selected shapes
+   * Adds one or multiple filters to the shape
    *
-   * @param filter The [[Filters]]
+   * @param filter The [[Filters | filter]] or a list of them
    */
   public addFilter(filter: Filters | Filters[]) {
     this.filter.apply([this], filter)
   }
 
   /**
-   * Removes a filter or list of filters from the selected shapes
+   * Removes one or multiple filters from the shape
    *
-   * @param filter The filter function or functions
+   * @param filter The [[FilterFunctions | filter]] or a list of them
    */
   public removeFilter(filter: FilterFunctions | FilterFunctions[]) {
     this.filter.remove([this], filter)
   }
 
   /**
-   * Deletes the shape.
-   *
-   * This action can undo with [[ShapeModel.undelete]] method
+   * Deletes the shape. An undo or [[ShapeModel.undelete]] brings it back
    */
   public delete() {
     if (this.isDeleted) {
@@ -285,7 +287,7 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Undeletes a deleted shape
+   * Brings back the deleted shape
    */
   public undelete() {
     if (!this.isDeleted) {
@@ -416,9 +418,9 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Rotates the node around its center without transforming
+   * Rotates the shape around its center
    *
-   * @param theta The rotation angle
+   * @param theta The angle in degrees. It is the new angle, not a step
    */
   public rotate(theta: number) {
     this.board.history.create(this.node, () => this.node.rotation(theta))
@@ -450,7 +452,7 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Returns `height`  of the shape
+   * Returns `height` of the shape
    */
   public height() {
     return this.node.height()
@@ -478,14 +480,14 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Makes the shape visible if is hidden
+   * Shows the shape if it is hidden
    */
   public show() {
     return this.board.history.create(this.node, () => this.node.show())
   }
 
   /**
-   * Makes the shape hidden if is visible
+   * Hides the shape. It stays on the board
    */
   public hide() {
     this.deselect()
@@ -494,18 +496,19 @@ export abstract class ShapeModel<
   }
 
   /**
-   * Updates attributes of the shape
+   * Changes attributes of the shape
    *
-   * @param attributes The list of attributes
+   * @param attributes The new attributes
    */
   public update(attributes: Partial<P>) {
     this.board.history.create(this.node, () => this.node.setAttrs(attributes))
   }
 
   /**
-   * Updates attributes of the shape with animation effect
+   * Changes attributes of the shape with an animation
    *
-   * @param attributes The list of attributes
+   * @param attributes The new attributes and the options of the animation, see
+   * [[HistoryAnimation]]
    * @returns A promise that resolves when the animation finishes
    */
   public to(attributes: Partial<P> & HistoryAnimation) {

@@ -7,9 +7,13 @@ import { ArrowModel } from '../../models/ArrowModel'
 
 import { DrawType } from '../../../types'
 
+/**
+ * Inserts arrows and lets the user draw them. It is available as
+ * `editor.shapes.arrow`
+ */
 export class ArrowDrawer extends ShapeDrawer<Konva.Arrow, Konva.ArrowConfig> {
   /**
-   * Demonstrates the arrow node that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.Arrow
 
@@ -61,7 +65,7 @@ export class ArrowDrawer extends ShapeDrawer<Konva.Arrow, Konva.ArrowConfig> {
   }
 
   /**
-   * Continues arrow drawing by concating the first point and
+   * Continues arrow drawing by connecting the first point and
    * current point together
    */
   protected onDrawing(e: Konva.KonvaEventObject<MouseEvent>) {

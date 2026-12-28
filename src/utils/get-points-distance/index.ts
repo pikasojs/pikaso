@@ -1,7 +1,8 @@
 import { Point } from '../../types'
 
 /**
- * @returns The distance between two given points
+ * Returns the distance between two points
+ *
  * @param p1 The first [[Point]]
  * @param p2 The second [[Point]]
  */

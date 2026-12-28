@@ -85,7 +85,7 @@ export abstract class FixedCropper extends BaseCropper {
   }
 
   /**
-   * Setups the cropzone
+   * Sets up the cropzone
    */
   protected setupCropzone() {
     this.cropzone.draggable(false)

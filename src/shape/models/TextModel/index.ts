@@ -20,6 +20,9 @@ import type {
   TextStyleName
 } from '../../../types'
 
+/**
+ * A text on the board
+ */
 export class TextModel extends ShapeModel<Konva.Text, TextConfig> {
   /**
    * @inheritdoc

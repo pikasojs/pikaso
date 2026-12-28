@@ -6,8 +6,8 @@ import { NODE_OVERLAY_ATTRIBUTE } from '../constants'
 import { Dimensions, Nullable, Point } from '../types'
 
 /**
- * This is a light implementation of [[LabelModel]] for internal use
- * The tag is mostly used to display measurements and sizes
+ * A small tag with the size of a shape, such as `200 × 100`. It is not a part
+ * of the design
  */
 export class Tag {
   /**
@@ -60,7 +60,7 @@ export class Tag {
   }
 
   /**
-   * Updates the position of the tag
+   * Moves the tag above everything else and to the given position
    */
   public set position(point: Point) {
     this.node.setAttrs({
@@ -72,14 +72,14 @@ export class Tag {
   }
 
   /**
-   * Updates the text value of the tag
+   * Changes the text of the tag
    */
   public set text(value: string) {
     this.textNode.setAttr('text', value)
   }
 
   /**
-   * Displays the tag node
+   * Shows the tag
    */
   public show(): void {
     if (this.node.isVisible()) {
@@ -91,7 +91,7 @@ export class Tag {
   }
 
   /**
-   * Hides the tag node
+   * Hides the tag
    */
   public hide(): void {
     if (this.node.isVisible() === false) {
@@ -103,8 +103,7 @@ export class Tag {
   }
 
   /**
-   * Updates position and text of the tag
-   * Based on the given shape, the position is calculated automatically
+   * Shows the size of the given node below it
    *
    * @param node The target node
    * @param rect The position and the size of the node, if they are known

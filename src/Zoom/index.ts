@@ -3,6 +3,9 @@ import { ShapeModel } from '../shape/ShapeModel'
 
 import type { Dimensions, Nullable, Point, ZoomView } from '../types'
 
+/**
+ * Zooms and pans the board. It is available as `editor.zoom`
+ */
 export class Zoom {
   /**
    * Represents the [[Board]]

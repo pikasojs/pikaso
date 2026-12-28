@@ -19,9 +19,12 @@ import type {
   TextStyleName
 } from '../../../types'
 
+/**
+ * A text with a background on the board
+ */
 export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   /**
-   * The configurations of the label
+   * Represents the [[LabelConfig | options]] of the label
    */
   public config: LabelConfig
 
@@ -49,7 +52,7 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   }
 
   /**
-   * Returns the label is in inline editing mode or not
+   * Returns whether the text is being edited or not
    */
   public get isEditing() {
     return this.editor.isActive
@@ -63,7 +66,7 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   }
 
   /**
-   * Returns the tag node of the label
+   * Returns the node of the background of the label
    */
   public get tagNode() {
     return this.node.getTag() as Konva.Tag
@@ -110,9 +113,9 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   }
 
   /**
-   * Updates attributes of the label's tag
+   * Changes attributes of the background of the label
    *
-   * @param attributes The list of attributes
+   * @param attributes The new attributes
    */
   public updateTag(attributes: Partial<Konva.TagConfig>) {
     this.board.history.create(this.tagNode, () =>
@@ -121,9 +124,9 @@ export class LabelModel extends ShapeModel<Konva.Label, Konva.LabelConfig> {
   }
 
   /**
-   * Updates attributes of the label's tag
+   * Changes attributes of the text of the label
    *
-   * @param attributes The list of attributes
+   * @param attributes The new attributes
    */
   public updateText(attributes: Partial<TextConfig>) {
     updateText(this.board, this, attributes)

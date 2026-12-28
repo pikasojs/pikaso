@@ -17,8 +17,8 @@ import { emitHistoryChanges } from '../utils/emit-history-changes'
 import type { Dimensions, HistoryStep, Point, Settings } from '../types'
 
 /**
- * Board class create and controls the main canvas
- * and manages the shapes in the workspace
+ * The canvas with the shapes and the background. It is available as
+ * `editor.board`
  */
 export class Board {
   /**
@@ -34,21 +34,21 @@ export class Board {
   public readonly layer: Konva.Layer
 
   /**
-   * The html container element which the editor renders into that
+   * The element of the page that the board is in
    */
   public readonly container: HTMLDivElement | undefined
 
   /**
-   * The settings
+   * The [[Settings]] with the defaults
    */
   public readonly settings: Settings
 
   /**
-   * The background of main layer that contains image and overlay
+   * The [[Background]] with its image and its overlay
    *
    * @remarks
-   * Background component is a not selectable shape that represents Image and Rect nodes.
-   * The nodes are accessible with `background.image` and `background.overlay` APIs
+   * The image and the overlay are shapes that are not selectable. They are
+   * available as `background.image` and `background.overlay`
    * @see [[https://konvajs.org/api/Konva.Image.html | Image]] and [[ https://konvajs.org/api/Konva.Rect.html | Rect]]
    *
    * @example
@@ -63,7 +63,7 @@ export class Board {
    *
    * @example
    * ```ts
-   * editor.board.background.filter({
+   * editor.board.background.image.addFilter({
    *  name: 'Blur',
    *  options: {
    *    blurRadius: 20
@@ -74,7 +74,7 @@ export class Board {
   public readonly background: Background
 
   /**
-   * The selection manager components that lets select and manage shapes with UI or API
+   * The [[Selection]]. It is the same as `editor.selection`
    *
    * @example
    * Selects all shapes
@@ -91,34 +91,33 @@ export class Board {
   public readonly selection: Selection
 
   /**
-   * Demonstrates the current active drawing. it's a string value or `null`.
-   *
-   * This property is managing by [[ShapeDrawer]] directly
+   * The name of the drawing tool that is active, or `null`. It is changed by
+   * the [[ShapeDrawer]]
    */
   public activeDrawing: string | null = null
 
   /**
-   * @see [[Events]]
+   * The [[Events]] of the editor
    */
   public readonly events: Events
 
   /**
-   * @see [[History]]
+   * The [[History]] of the editor
    */
   public readonly history: History
 
   /**
-   * @see [[Groups]]
+   * The [[Groups]] of the shapes
    */
   public readonly groups: Groups
 
   /**
-   * @see [[Zoom]]
+   * The [[Zoom]] of the board
    */
   public readonly zoom: Zoom
 
   /**
-   * @see [[SnapGrid]]
+   * The [[SnapGrid]] of the board
    */
   public readonly snapGrid: SnapGrid
 
@@ -215,7 +214,7 @@ export class Board {
   }
 
   /**
-   * Returns all created shapes except deleted and hidden shpaes
+   * Returns all created shapes except deleted and hidden shapes
    *
    * @see [[ShapeModel]]
    */
@@ -316,7 +315,8 @@ export class Board {
   }
 
   /**
-   * Rescales the container based on its width and height
+   * Fits the board into its container. The board is never larger than its real
+   * size
    */
   public rescale() {
     const transform = this.getContainerTransform()
@@ -340,7 +340,7 @@ export class Board {
   /**
    * Changes the active drawing mode
    *
-   * @param drawType The drawing type string
+   * @param drawType The name of the drawing tool, or `null` to stop
    */
   public setActiveDrawing(drawType: string | null) {
     if (drawType) {
@@ -360,9 +360,9 @@ export class Board {
   }
 
   /**
-   * Calculates the CSS transformations of board based on stage width and height
+   * Returns the CSS transform that fits the board into its container
    *
-   * @returns transform style of the container
+   * @returns The transform, or `undefined` in NodeJs
    */
   public getContainerTransform() {
     if (!this.container) {
@@ -387,7 +387,8 @@ export class Board {
   }
 
   /**
-   * Deletes all removed shapes in order to free up memory
+   * Destroys the deleted shapes to free up memory. They cannot be restored
+   * after that
    */
   public gc() {
     const shapes = this.shapesList.filter(shape => shape.isDeleted)

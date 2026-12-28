@@ -10,6 +10,9 @@ import { ShapeModel } from '../../ShapeModel'
 
 import type { Dimensions, Point, ShapeConfig } from '../../../types'
 
+/**
+ * An image on the board
+ */
 export class ImageModel extends ShapeModel<Konva.Image, Konva.ImageConfig> {
   /**
    * Represents the [[ImageCropper]]

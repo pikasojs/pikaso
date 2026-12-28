@@ -3,6 +3,9 @@ import Konva from 'konva'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 import { ShapeModel } from '../../ShapeModel'
 
+/**
+ * A rectangle on the board
+ */
 export class RectModel extends ShapeModel<Konva.Rect, Konva.RectConfig> {
   /**
    * @inheritdoc

@@ -44,78 +44,75 @@ import type {
 } from './types'
 
 /**
- * This is the main class and entry point that creates a new editor instance
- * @see [[constructor]]
+ * The editor. It creates a board in the given container and gives access to all
+ * of its features
  */
 export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   /**
-   * Represents the [[Board]]
+   * Represents the [[Board]], which has the shapes and the background
    */
   public board: Board
 
   /**
-   * Represents the [[Export]]
+   * Represents the [[Export]], which exports images, files and JSON
    */
   public export: Export
 
   /**
-   * Represents the [[Import]]
+   * Represents the [[Import]]. Use [[load]] to load a JSON
    */
   public import: Import
 
   /**
-   * Represents the [[ShapeModel | Shapes]] creators
+   * Represents the drawers, which insert the shapes and let the user draw them
    */
   public shapes: Shapes
 
   /**
-   * Represents the [[Selection]] component
+   * Represents the [[Selection]], which selects and changes shapes
    */
   public selection: Selection
 
   /**
-   * Represents the [[Zoom]] component
+   * Represents the [[Zoom]], which zooms and pans the board
    */
   public zoom: Zoom
 
   /**
-   * Represents the [[Rotation]] component
+   * Represents the [[Rotation]], which rotates the board
    */
   public rotation: Rotation
 
   /**
-   * Represents [[Cropper]] component
+   * Represents the [[Cropper]], which crops the board
    */
   public cropper: Cropper
 
   /**
-   * Represents [[Flip]] component
+   * Represents the [[Flip]], which flips the board or shapes
    */
   public flip: Flip
 
   /**
-   * Represents the [[Events | event manager]]
+   * Represents the [[Events]]. The methods [[on]] and [[off]] of the editor are
+   * shortcuts to it
    *
-   * This is also possible to Subscribe and Unsubscribe events
-   * with [[on | on method]] and [[off | off method]] of the main class
-   *
-   * @see [[Events]]
-   * @see list of listeneres: [[EventListenerNames]]
+   * @see [[EventPayloads]] for the names and the content of all events
    */
   public readonly events: Events
 
   /**
-   * Represents the [[History | actions history]]
+   * Represents the [[History]], which undoes and redoes
    */
   public history: History
 
   /**
-   * Represents the [[Filter]]
+   * Represents the [[Filter]], which adds filters to shapes
    */
   public filters: Filter
 
   /**
-   * Represents the [[SnapGrid]]
+   * Represents the [[SnapGrid]], which aligns dragged shapes
    */
   public snapGrid: SnapGrid
 
@@ -130,7 +127,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   private settings: Settings
 
   /**
-   *
+   * Represents the function that creates the custom shapes
    */
   private registerShapes?: RegisterShapesFn<Shapes>
 
@@ -143,6 +140,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * Creates a new editor instance
    *
    * @param settings The editor settings
+   * @param registerShapes Returns the drawers of the custom shapes
    *
    * @example
    * ```ts
@@ -174,7 +172,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   }
 
   /**
-   * Loads the background image from url
+   * Loads the background image from the given file
    * This method is a shortcut to [[Background.setImageFromFile]]
    *
    * @param file The image file
@@ -196,12 +194,13 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   }
 
   /**
-   * Resizes the board based on the new container size
+   * Fits the board into its container. The board is never larger than its real
+   * size
    *
    * This method is a shortcut to [[Board.rescale]]
    *
    * @remarks
-   * This method can be used with resize event of window to rescale the board
+   * Call it again when the size of the container changes
    *
    * @example
    *
@@ -211,7 +210,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
    * })
    *
    * window.addEventListener('resize', () => {
-   *  editor.board.rescale()
+   *  editor.rescale()
    * })
    * ```
    */
@@ -257,7 +256,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
   }
 
   /**
-   * UnSubscribes from one or multiple events
+   * Unsubscribes from one or multiple events
    *
    * This method is a shortcut to [[Events.off]]
    */

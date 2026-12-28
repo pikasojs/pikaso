@@ -1,6 +1,8 @@
 /**
- * @returns The converted image to data url
- * @param file The image [[File]]
+ * Converts a file to a data url
+ *
+ * @returns The data url
+ * @param file The file of the image
  */
 export async function imageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

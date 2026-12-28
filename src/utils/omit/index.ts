@@ -1,7 +1,9 @@
 import type { UnknownObject } from '../../types'
 
 /**
- * @returns The object without the given keys
+ * Copies an object without the given keys
+ *
+ * @returns The new object
  * @param object The object
  * @param keys The array of the keys
  */

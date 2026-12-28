@@ -4,6 +4,9 @@ import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 
 import { ShapeModel } from '../../ShapeModel'
 
+/**
+ * An arrow on the board
+ */
 export class ArrowModel extends ShapeModel<Konva.Arrow, Konva.ArrowConfig> {
   /**
    * @inheritdoc

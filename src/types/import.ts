@@ -1,5 +1,8 @@
 import type { JsonData } from './export'
 
+/**
+ * The options of [[Pikaso.load]]
+ */
 export interface LoadOptions {
   /**
    * Checks or changes the url of each image before it is loaded. Throw an error
@@ -8,6 +11,9 @@ export interface LoadOptions {
   resolveImage: (url: string) => string | Promise<string>
 }
 
+/**
+ * A checked JSON with its loaded images
+ */
 export interface PreparedJson {
   json: JsonData
   images: Map<string, HTMLImageElement>

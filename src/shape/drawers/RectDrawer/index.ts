@@ -7,9 +7,13 @@ import { RectModel } from '../../models/RectModel'
 
 import { DrawType } from '../../../types'
 
+/**
+ * Inserts rectangles and lets the user draw them. It is available as
+ * `editor.shapes.rect`
+ */
 export class RectDrawer extends ShapeDrawer<Konva.Rect, Konva.RectConfig> {
   /**
-   * Demonstrates the rect node that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.Rect
 
@@ -61,7 +65,7 @@ export class RectDrawer extends ShapeDrawer<Konva.Rect, Konva.RectConfig> {
   }
 
   /**
-   * Continues drawing the ellipse by changing its radius values
+   * Continues drawing the rect by changing its position and size
    */
   protected onDrawing(e: Konva.KonvaEventObject<MouseEvent>) {
     super.onDrawing(e)

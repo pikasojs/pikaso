@@ -7,9 +7,12 @@ import { LineModel } from '../../models/LineModel'
 
 import { DrawType } from '../../../types'
 
+/**
+ * Lets the user draw freehand. It is available as `editor.shapes.pencil`
+ */
 export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
   /**
-   * Demonstrates the point (line) node that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.Line | null
 
@@ -57,7 +60,7 @@ export class PencilDrawer extends ShapeDrawer<Konva.Line, Konva.LineConfig> {
   }
 
   /**
-   * Continues free drawing by concating the points together
+   * Continues free drawing by connecting the points together
    */
   protected onDrawing(e: Konva.KonvaEventObject<MouseEvent>) {
     super.onDrawing(e)

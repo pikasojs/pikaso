@@ -9,12 +9,16 @@ import { PolygonModel } from '../../models/PolygonModel'
 
 import { DrawType } from '../../../types'
 
+/**
+ * Inserts polygons with equal sides and lets the user draw them. It is
+ * available as `editor.shapes.polygon`
+ */
 export class PolygonDrawer extends ShapeDrawer<
   Konva.RegularPolygon,
   Konva.RegularPolygonConfig
 > {
   /**
-   * Demonstrates the polygon node that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.RegularPolygon
 

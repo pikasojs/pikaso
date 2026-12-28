@@ -3,6 +3,9 @@ import Konva from 'konva'
 import { rotateAroundCenter } from '../../../utils/rotate-around-center'
 
 import { ShapeModel } from '../../ShapeModel'
+/**
+ * A line, also the one of the pencil
+ */
 export class LineModel extends ShapeModel<Konva.Line, Konva.LineConfig> {
   /**
    * @inheritdoc

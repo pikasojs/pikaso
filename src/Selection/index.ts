@@ -25,14 +25,18 @@ import type {
   Point
 } from '../types'
 
+/**
+ * Selects shapes and changes all of the selected shapes at once. It is
+ * available as `editor.selection`
+ */
 export class Selection {
   /**
-   * Represents list of the selected shapes
+   * Represents the list of the selected shapes
    */
   public list: Array<ShapeModel> = []
 
   /**
-   * Represents the selections transformer object
+   * Represents the transformer, which draws the border and the handles
    */
   public transformer: Konva.Transformer
 
@@ -128,7 +132,7 @@ export class Selection {
   }
 
   /**
-   * Returns list of selected shapes
+   * Returns the list of the selected shapes
    *
    * @returns array of [[ShapeModel]]
    */
@@ -137,40 +141,39 @@ export class Selection {
   }
 
   /**
-   * Checks whether the selection transformer is visible or not
+   * Checks whether the border and the handles are visible
    */
   public get isVisible() {
     return this.list.length > 0
   }
 
   /**
-   * Determines whether the selection has been disabled by another component
+   * Checks whether nothing can be selected because a drawing tool is active
    *
-   * @returns the disabled status which is true or false
    */
   public get isDisabled(): boolean {
     return !!this.board.activeDrawing
   }
 
   /**
-   * Returns selection transformer object
+   * Returns the transformer, which draws the border and the handles
    */
   public getTransformer() {
     return this.transformer
   }
 
   /**
-   * Finds and selects multiple shapes
-   * @param selector The selector function
+   * Selects all shapes that the function returns `true` for
+   * @param selector The function that gets each shape
    *
    * @example
    * ```ts
-   * editor.board.selection.find(shape => shape.node.getType() === 'Rect')
+   * editor.board.selection.find(shape => shape.type === 'rect')
    * ```
    *
    * @example
    * ```ts
-   * editor.board.selection.find(shape => shape.node.getId() === '<id>')
+   * editor.board.selection.find(shape => shape.node.id() === '<id>')
    * ```
    */
   public find(selector: (shape: ShapeModel) => boolean) {
@@ -211,11 +214,12 @@ export class Selection {
   }
 
   /**
-   * Reselects all selected shapes that are still active
+   * Selects the selected shapes again and leaves out the ones that are deleted
+   * or hidden
    *
    * @example
    * ```ts
-   * editor.board.selection.reselectAll()
+   * editor.board.selection.reselect()
    * ```
    */
   public reselect() {
@@ -223,7 +227,7 @@ export class Selection {
   }
 
   /**
-   * Selects one or multiple shapes
+   * Selects the given shapes instead of the selected ones
    *
    * @param shapes The array of [[ShapeModel]]
    */
@@ -268,7 +272,7 @@ export class Selection {
   }
 
   /**
-   * Adds a [[ShapeModel | shape ]] to the selections list
+   * Adds a [[ShapeModel | shape]] to the selection
    *
    * @param shape The [[ShapeModel]]
    */
@@ -283,7 +287,8 @@ export class Selection {
   }
 
   /**
-   * Toggles a [[ShapeModel | shape]]
+   * Adds a [[ShapeModel | shape]] to the selection, or removes it if it is
+   * selected
    *
    * @param shape The [[ShapeModel]]
    */
@@ -299,7 +304,7 @@ export class Selection {
   }
 
   /**
-   * Deselects a shape
+   * Removes a shape from the selection
    *
    * @param shape The [[ShapeModel]]
    */
@@ -491,9 +496,9 @@ export class Selection {
   }
 
   /**
-   * Moves the selected shape horizontally
+   * Moves the selected shapes horizontally with a short animation
    *
-   * @param value The value number
+   * @param value The distance in pixels
    */
   public async moveX(value: number) {
     const animation = this.board.history.animate(
@@ -515,9 +520,9 @@ export class Selection {
   }
 
   /**
-   * Moves the selected shape vertically
+   * Moves the selected shapes vertically with a short animation
    *
-   * @param value The value number
+   * @param value The distance in pixels
    */
   public async moveY(value: number) {
     const animation = this.board.history.animate(
@@ -539,9 +544,9 @@ export class Selection {
   }
 
   /**
-   * Adds filter or filters to the selected shapes
+   * Adds one or multiple filters to the selected shapes
    *
-   * @param filters The [[Filters]]
+   * @param filters The [[Filters | filter]] or a list of them
    */
   public addFilter(filters: Filters | Filters[]) {
     this.filter.apply(this.list, filters)
@@ -549,9 +554,9 @@ export class Selection {
   }
 
   /**
-   * Removes a filter or list of filters from the selected shapes
+   * Removes one or multiple filters from the selected shapes
    *
-   * @param filters The filter names
+   * @param filters The [[FilterFunctions | filter]] or a list of them
    */
   public removeFilter(filters: FilterFunctions | FilterFunctions[]) {
     this.filter.remove(this.list, filters)
@@ -1020,7 +1025,7 @@ export class Selection {
   }
 
   /**
-   * Checks wheather the node is a background node or not
+   * Checks whether the node is a background node or not
    *
    * @param node The node
    */

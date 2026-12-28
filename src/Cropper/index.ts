@@ -27,6 +27,9 @@ import type {
 type FixedCropper = FixedCircularCropper | FixedRectangleCropper
 type FlexibleCropper = FlexibleCircularCropper | FlexibleRectangleCropper
 
+/**
+ * Crops the board with everything on it. It is available as `editor.cropper`
+ */
 export class Cropper {
   /**
    * Represents the [[Board]]
@@ -64,16 +67,17 @@ export class Cropper {
   }
 
   /**
-   * Returns the active cropper instance
+   * Returns the current crop frame
    */
   public getInstance() {
     return this.instance
   }
 
   /**
-   * Starts the cropper
+   * Shows the crop frame
    *
-   * @param cropperOptions [[CropperOptions]]
+   * @param cropperOptions The [[CropperOptions]]. The defaults are in the
+   * `cropper` of the settings
    */
   public start(cropperOptions: Partial<CropperOptions> = {}) {
     if (this.active) {
@@ -128,7 +132,7 @@ export class Cropper {
   }
 
   /**
-   * Stops the active cropper
+   * Hides the crop frame without cropping
    */
   public stop() {
     if (!this.active) {
@@ -155,9 +159,9 @@ export class Cropper {
   }
 
   /**
-   * Zooms on the board. It only works in `fixed` mode
+   * Zooms the board behind the crop frame. It only works with a `fixed` frame
    *
-   * @param value The zooming value
+   * @param value The scale. `1` is the normal size
    */
   public zoom(value: number) {
     if (!this.instance.options.fixed) {
@@ -169,7 +173,7 @@ export class Cropper {
   }
 
   /**
-   * Changes position of cropper zone
+   * Moves the crop frame, or the board behind a `fixed` one
    *
    * @param point The [[Point]]
    */
@@ -188,9 +192,9 @@ export class Cropper {
   }
 
   /**
-   * Returns current rect of the cropper
+   * Returns the area in the crop frame
    *
-   * @returns left, top, width and height of the cropzone rect
+   * @returns The position and the size, or `null` if there is no crop frame
    */
   public getRect(): (Point & Dimensions) | null {
     if (!this.isActive) {
@@ -201,9 +205,11 @@ export class Cropper {
   }
 
   /**
-   * Crops the selected area
+   * Crops the board to the area in the frame, or to the given one, and hides
+   * the frame
    *
    * @param options The [[CropOptions | options]]
+   * @returns The cropped area, or `null` if there is none
    */
   public async crop(options: Partial<CropOptions> = {}) {
     const rect = options.rect || this.getRect()

@@ -7,31 +7,61 @@ import type { CropOptions } from './cropper'
 import type { FilterFunctions, Filters } from './filters'
 import type { TextSelection } from './text-styles'
 
+/**
+ * The content of an event without shapes and data
+ */
 export interface EmptyPayload {
   shapes?: undefined
   data?: undefined
 }
 
+/**
+ * The content of an event that only has data
+ */
 export interface DataPayload<Content> {
   shapes?: undefined
   data: Content
 }
 
+/**
+ * The content of an event that only has shapes
+ */
 export interface ShapesPayload<Shape = ShapeModel> {
   shapes: Shape[]
   data?: undefined
 }
 
+/**
+ * The content of an event with shapes and data
+ */
 export interface ShapesDataPayload<Content, Shape = ShapeModel> {
   shapes: Shape[]
   data: Content
 }
 
+/**
+ * The data of the history events
+ */
 export interface HistoryEventData {
+  /**
+   * The position of the current step. It is `-1` when there is nothing to undo
+   */
   step: number
+  /**
+   * The number of steps, with the undone ones
+   */
   total: number
+  /**
+   * Whether there is a step to undo
+   */
   canUndo: boolean
+  /**
+   * Whether there is a step to go back from. It is the same as `canUndo`
+   */
   canReset: boolean
+  /**
+   * Whether there is an undone step
+   */
   canRedo: boolean
 }
 
@@ -110,10 +140,16 @@ export type EventListenerCallbackEvent<
   [Key in Name]: { name: Key } & EventPayloads[Key]
 }[Name]
 
+/**
+ * The function that listens to an event
+ */
 export type ListenerCallback<
   Name extends keyof EventPayloads = keyof EventPayloads
 > = (event: EventListenerCallbackEvent<Name>) => void
 
+/**
+ * An object that emits events
+ */
 export interface IEmitter {
   emit: (eventName: string, data: object) => void
 }

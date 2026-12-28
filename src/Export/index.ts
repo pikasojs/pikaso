@@ -6,6 +6,10 @@ import { JsonExport } from './Json'
 
 import type { ExportBlobConfig, ExportImageConfig } from '../types'
 
+/**
+ * Exports the board as an image, a file or JSON. It is available as
+ * `editor.export`
+ */
 export class Export {
   /**
    * Represents the [[Board]]
@@ -36,7 +40,7 @@ export class Export {
   }
 
   /**
-   * Exports the current workspace to image. It throws if the image is too large
+   * Exports the board as an image. It throws if the image is too large
    * for the browser
    *
    * @param config The export options
@@ -51,7 +55,7 @@ export class Export {
   }
 
   /**
-   * Exports the current workspace to a blob, which can be uploaded or saved as
+   * Exports the board as a blob, which can be uploaded or saved as
    * a file. It rejects if the image is too large for the browser
    *
    * @param config The export options
@@ -73,9 +77,9 @@ export class Export {
   }
 
   /**
-   * Exports the current workspace to json string
+   * Exports the board as JSON
    *
-   * @returns The exported JSON object
+   * @returns The [[JsonData]], an object that [[Pikaso.load]] loads again
    */
   public toJson() {
     return this.json.export()

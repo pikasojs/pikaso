@@ -4,6 +4,10 @@ import { ShapeModel } from '../../shape/ShapeModel'
 import { GroupsManager } from '../GroupsManager'
 import type { Group } from '../../types'
 
+/**
+ * Creates, finds, splits and deletes groups of shapes. It is available as
+ * `editor.board.groups`
+ */
 export class Groups extends GroupsManager {
   /**
    * Creates a new group
@@ -17,8 +21,7 @@ export class Groups extends GroupsManager {
   }
 
   /**
-   * Searches for a group by the given name.
-   * If nothing is found, it will return undefinedit will return undefined if nothing is found
+   * Returns the group with the given name, or `undefined` if there is none
    *
    * @param groupName The name of the group
    * @returns The found [[Group]]
@@ -28,12 +31,11 @@ export class Groups extends GroupsManager {
   }
 
   /**
-   * Searches a group by its name
-   * If nothing is found, it will create a new group
+   * Returns the group with the given name, and creates it if there is none
    *
    * @param groupName The group name
    * @param config The group configurations
-   * @returns The created group
+   * @returns The [[Group]]
    */
   public findOrCreate(
     groupName: string,
@@ -43,7 +45,7 @@ export class Groups extends GroupsManager {
   }
 
   /**
-   * Deletes a group based on the give name
+   * Deletes a group with the given name
    * Undoing this action is possible
    *
    * @param groupName The group name
@@ -53,7 +55,7 @@ export class Groups extends GroupsManager {
   }
 
   /**
-   * Restores a group based on the given name
+   * Restores a deleted group with the given name
    *
    * @param groupName The group name
    */
@@ -62,7 +64,7 @@ export class Groups extends GroupsManager {
   }
 
   /**
-   * Destory a group.
+   * Destroys a group
    * Undoing this action is impossible
    *
    * @param groupName The group name
@@ -82,8 +84,8 @@ export class Groups extends GroupsManager {
   }
 
   /**
-   * Adds a list of the given shapes to the group
-   * Whenever a group doesn't exist, it automatically creates one
+   * Adds the given shapes to a group
+   * The group is created if there is none with this name
    *
    * @param shapes The array of [[ShapeModel]]
    * @param groupName The group name
@@ -94,8 +96,8 @@ export class Groups extends GroupsManager {
   }
 
   /**
-   * Removes list of the given shapes from the group
-   * The group won't be removed if it remains empty
+   * Removes the given shapes from a group
+   * An empty group is not deleted
    *
    * @param shapes The array of [[ShapeModel]]
    * @param groupName The group name

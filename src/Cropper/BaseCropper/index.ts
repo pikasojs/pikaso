@@ -71,7 +71,7 @@ export abstract class BaseCropper {
   }
 
   /**
-   * Returns the array of mouse events and their relevent cursor names
+   * Returns the array of mouse events and their relevant cursor names
    */
   protected getCursorEvents() {
     return isBrowser()
@@ -332,14 +332,14 @@ export abstract class BaseCropper {
   }
 
   /**
-   * Setups the cropzone
+   * Sets up the cropzone
    *
    * @virtual
    */
   protected abstract setupCropzone(): void
 
   /**
-   * Setups the overlay
+   * Sets up the overlay
    *
    * @virtual
    */

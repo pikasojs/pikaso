@@ -7,6 +7,9 @@ import { cacheNode } from '../utils/cache-node'
 
 import type { FilterFunctions, Filters } from '../types'
 
+/**
+ * Adds filters to shapes and removes them. It is available as `editor.filters`
+ */
 export class Filter {
   /**
    * Represents the [[Board]]
@@ -14,8 +17,7 @@ export class Filter {
   private board: Board
 
   /**
-   * Creates a filter instance that lets apply various filters
-   * on every shape that extends the class.
+   * Creates the filters
    *
    * Basically every [[ShapeModel]] has exposed [[ShapeModel.addFilter]] and
    * [[ShapeModel.removeFilter]] to work with filters
@@ -64,23 +66,23 @@ export class Filter {
    * ```
    *
    * @example
-   * Remove contrast filter of selected items
+   * Removes the contrast filter of the selected shapes
    * ```ts
-   * editor.selection.removeFilter({ name: Contrast' })
+   * editor.selection.removeFilter({ name: 'Contrast' })
    * ```
    *
    * @example
-   * Remove multiple filters
+   * Removes multiple filters. A custom filter is found by its function
    * ```ts
    * editor.selection.removeFilter([
-   *  { name: Contrast' },
+   *  { name: 'Blur' },
    *  { customFn: theFunction },
    *  { name: 'Contrast' }
    * ])
    * ```
    *
    * @example
-   * Adds a custom filter to background image
+   * Adds a custom filter to all selected shapes
    * ```ts
    * editor.selection.addFilter({
    *  customFn: imageData => theCustomFunction(imageData),
@@ -103,7 +105,7 @@ export class Filter {
    * ```
    *
    * @example
-   * Directly access to filters
+   * Adds a filter to any shapes
    *
    * ```ts
    * editor.filters.apply([editor.board.background.image], {
@@ -116,10 +118,10 @@ export class Filter {
   }
 
   /**
-   * Applies a filter to the given shapes
+   * Adds one or multiple filters to the given shapes
    *
    * @param shapes List of the [[ShapeModel | Shapes]]
-   * @param filters The list of given [[Filters | Filter]]
+   * @param filters The [[Filters | filter]] or a list of them
    */
   public apply(shapes: ShapeModel[], filters: Filters | Filters[]) {
     const list = Array.isArray(filters) ? filters : [filters]
@@ -170,10 +172,10 @@ export class Filter {
   }
 
   /**
-   * Remove filters of the given shapes
+   * Removes one or multiple filters from the given shapes
    *
    * @param shapes List of the [[ShapeModel | Shapes]]
-   * @param filters The [[Filters | filter]] list
+   * @param filters The [[FilterFunctions | filter]] or a list of them
    */
   public remove(
     shapes: ShapeModel[],

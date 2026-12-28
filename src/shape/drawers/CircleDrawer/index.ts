@@ -9,12 +9,16 @@ import { CircleModel } from '../../models/CircleModel'
 
 import { DrawType } from '../../../types'
 
+/**
+ * Inserts circles and lets the user draw them. It is available as
+ * `editor.shapes.circle`
+ */
 export class CircleDrawer extends ShapeDrawer<
   Konva.Circle,
   Konva.CircleConfig
 > {
   /**
-   * Demonstrates the circle node that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.Circle
 

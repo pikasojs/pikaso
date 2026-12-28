@@ -10,9 +10,13 @@ import { TextModel } from '../../models/TextModel'
 
 import type { TextConfig } from '../../../types'
 
+/**
+ * Inserts texts and lets the user draw them. It is available as
+ * `editor.shapes.text`
+ */
 export class TextDrawer extends ShapeDrawer<Konva.Text, TextConfig> {
   /**
-   * Demonstrates the text shape that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.Text
 
@@ -54,7 +58,7 @@ export class TextDrawer extends ShapeDrawer<Konva.Text, TextConfig> {
   }
 
   /**
-   * Starts drawing a text shape
+   * Places the text where the user presses the pointer
    */
   protected onStartDrawing() {
     super.onStartDrawing()
@@ -71,7 +75,8 @@ export class TextDrawer extends ShapeDrawer<Konva.Text, TextConfig> {
   }
 
   /**
-   * Continues drawing the text by changing its radius
+   * @inheritdoc
+   * @override
    */
   protected onDrawing(e: Konva.KonvaEventObject<MouseEvent>) {
     super.onDrawing(e)

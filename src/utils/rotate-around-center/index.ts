@@ -3,9 +3,8 @@ import Konva from 'konva'
 /**
  * Rotates a node around its center
  *
- * @returns The rotated node around the center based on the given angle
  * @param node The node
- * @param theta The angle value
+ * @param theta The angle in degrees
  */
 export function rotateAroundCenter(
   node: Konva.Group | Konva.Shape | Konva.Layer | Konva.Stage,

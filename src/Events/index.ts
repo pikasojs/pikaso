@@ -11,9 +11,13 @@ interface Subscription {
   callback(event: { name: string; shapes?: unknown; data?: unknown }): void
 }
 
+/**
+ * Subscribes to the events of the editor and emits them. It is available as
+ * `editor.events`
+ */
 export class Events {
   /**
-   * Represents the list of all event listeneres
+   * Represents the list of all event listeners
    */
   private readonly listeners: Partial<
     Record<EventListenerNames, Subscription[]>
@@ -27,8 +31,9 @@ export class Events {
   /**
    * Subscribes to one or multiple events
    *
-   * @param eventName The event name or array of event names. it can be one of [[EventListenerNames]]
-   * @param callback The callback [[EventListenerCallbackEvent]]
+   * @param eventName The name or the names of the events. `*` stands for all of
+   * them. See [[EventListenerNames]]
+   * @param callback The [[ListenerCallback]]
    * @returns A function that unsubscribes the callback again
    */
   public on<Name extends EventListenerNames>(
@@ -45,10 +50,10 @@ export class Events {
   }
 
   /**
-   * UnSubscribes from one or multiple events
+   * Unsubscribes from one or multiple events
    *
-   * @param eventName The event name. it can be one of [[EventListenerNames]]
-   * @param callback The callback [[EventListenerCallbackEvent]]
+   * @param eventName The name or the names of the events
+   * @param callback The [[ListenerCallback]]
    */
   public off<Name extends EventListenerNames>(
     eventName: Name | Name[],
@@ -67,7 +72,7 @@ export class Events {
   /**
    * Emits an event to all subscribers of that event
    *
-   * @param eventName The event Name [[EventListenerNames]]
+   * @param eventName The name of the event
    * @param payload The content of the event [[EventPayloads]]
    */
   public emit<Name extends keyof EventPayloads>(

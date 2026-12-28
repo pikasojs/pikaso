@@ -1,8 +1,8 @@
 /**
- * Returns the converted unit from degree to radian
+ * Converts degrees to radians
  *
- * @returns the converted unit from degree to radian
- * @param degree The angle in degree unit
+ * @returns The angle in radians
+ * @param degree The angle in degrees
  */
 export function convertDegreeToRadian(degree: number) {
   return (Number(degree) * Math.PI) / 180

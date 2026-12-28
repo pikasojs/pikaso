@@ -5,6 +5,9 @@ import { loadImage } from '../../../utils/load-image'
 import { Board } from '../../../Board'
 import { ImageModel } from '../../models/ImageModel'
 
+/**
+ * Inserts images. It is available as `editor.shapes.image`
+ */
 export class ImageDrawer {
   /**
    * Represents the [[Board]]
@@ -14,7 +17,7 @@ export class ImageDrawer {
   /**
    * Creates a new image builder component
    *
-   * @param board The [[Board]
+   * @param board The [[Board]]
    */
   constructor(board: Board) {
     this.board = board
@@ -23,8 +26,9 @@ export class ImageDrawer {
   /**
    * Inserts a new image into the board
    *
-   * @param image The image [[File]]
-   * @param config The image node configuration
+   * @param image The file, the url or the node of the image
+   * @param config The attributes of the image
+   * @returns The new shape
    */
   public async insert(
     image: File | Konva.Image | string,

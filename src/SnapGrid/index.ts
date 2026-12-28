@@ -13,6 +13,10 @@ import type {
   Point
 } from '../types'
 
+/**
+ * Snaps the shapes to each other and to the board while they are dragged. It is
+ * available as `editor.snapGrid`
+ */
 export class SnapGrid {
   /**
    * Represents the [[Board]]
@@ -81,14 +85,14 @@ export class SnapGrid {
   }
 
   /**
-   * Returns the active state of the snap grid
+   * Returns whether the snap grid is active or not
    */
   public get isActive() {
     return this.active
   }
 
   /**
-   * Updates configs of guide line
+   * Changes the style of the guide lines
    *
    * @example
    * ```ts
@@ -97,34 +101,34 @@ export class SnapGrid {
    *  strokeWidth: 2
    * })
    * ```
-   * @param options the line config
+   * @param options The attributes of the lines
    */
   public setOptions(options: Konva.LineConfig) {
     this.options = options
   }
 
   /**
-   * Sets offset to the given value
+   * Changes how close a shape has to be to a line to snap to it
    *
    * @example
    * ```ts
    * editor.snapGrid.setOffset(5)
    * ```
-   * @param offset the offset value
+   * @param offset The distance in pixels
    */
   public setOffset(offset: number) {
     this.offset = offset
   }
 
   /**
-   * Enables snap grid
+   * Enables the snap grid
    */
   public enable() {
     this.active = true
   }
 
   /**
-   * Disables snap grid
+   * Disables the snap grid
    */
   public disable() {
     this.active = false

@@ -1,10 +1,12 @@
 import type { Point } from '../../types'
 
 /**
- * @returns The center point of the given point and angle (in radian)
+ * Rotates a point around the position `0, 0`. It is the same as
+ * [[getRotatedPoint]]
  *
+ * @returns The rotated point
  * @param point The [[Point]]
- * @param radian The angle (in radian)
+ * @param radian The angle in radians
  */
 export function getRotateCenterPoint({ x, y }: Point, radian: number) {
   const rcos = Math.cos(radian)

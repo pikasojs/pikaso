@@ -7,9 +7,13 @@ import { SvgModel } from '../../models/SvgModel'
 
 import { DrawType } from '../../../types'
 
+/**
+ * Inserts the paths of an SVG and lets the user draw them. It is available as
+ * `editor.shapes.svg`
+ */
 export class SvgDrawer extends ShapeDrawer<Konva.Path, Konva.PathConfig> {
   /**
-   * Demonstrates the svg node that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.Path
 

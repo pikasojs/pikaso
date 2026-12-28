@@ -26,7 +26,7 @@ export class FlexibleCircularCropper extends FlexibleCropper {
   }
 
   /**
-   * Setups the overlay
+   * Sets up the overlay
    */
   protected setupOverlay() {
     this.overlay.sceneFunc(

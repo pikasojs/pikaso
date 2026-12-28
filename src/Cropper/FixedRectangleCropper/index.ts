@@ -33,7 +33,7 @@ export class FixedRectangleCropper extends FixedCropper {
   }
 
   /**
-   * Setups the overlay
+   * Sets up the overlay
    */
   protected setupOverlay() {
     const options = <RectangleCropperOptions>this.options

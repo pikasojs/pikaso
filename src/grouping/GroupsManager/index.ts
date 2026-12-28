@@ -8,8 +8,7 @@ import { moveToContainer } from '../../utils/move-to-container'
 import type { Group } from '../../types'
 
 /**
- * Shapes can be arranged into multiple groups using the Groups Manager
- * The class provides a variety of APIs for working with groups
+ * Keeps the groups of the board. [[Groups]] has the methods to work with them
  */
 export abstract class GroupsManager {
   /**
@@ -18,7 +17,7 @@ export abstract class GroupsManager {
   private board: Board
 
   /**
-   * Creates the GroupsManaer
+   * Creates the groups manager
    * @param board The [[Board]]
    */
   constructor(board: Board) {
@@ -26,7 +25,7 @@ export abstract class GroupsManager {
   }
 
   /**
-   * Returns list of the created groups
+   * Returns the list of the groups
    */
   public get list(): Group[] {
     return this.containers
@@ -151,7 +150,7 @@ export abstract class GroupsManager {
   }
 
   /**
-   * Destory a group. Undoing this action is not possible
+   * Destroys a group. Undoing this action is not possible
    *
    * @param groupName The group name
    */

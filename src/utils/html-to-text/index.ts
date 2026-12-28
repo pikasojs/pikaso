@@ -1,5 +1,7 @@
 /**
- * @returns The converted html code to the plain text
+ * Converts html code to plain text. A block and a `<br>` start a new line
+ *
+ * @returns The plain text
  * @param html The html code
  */
 export function convertHtmlToText(html = '') {

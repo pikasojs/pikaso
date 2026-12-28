@@ -17,6 +17,9 @@ import { Board } from '../Board'
 
 import type { TextPart } from './text-styles'
 
+/**
+ * The shapes that every editor has in `editor.shapes`
+ */
 export declare interface BaseShapes {
   line: LineDrawer
   rect: RectDrawer
@@ -32,10 +35,16 @@ export declare interface BaseShapes {
   svg: SvgDrawer
 }
 
+/**
+ * A shape that can be inserted
+ */
 export declare interface IShape {
   insert: (config: Konva.ShapeConfig) => void
 }
 
+/**
+ * The attributes of a text
+ */
 export interface TextConfig extends Konva.TextConfig {
   /**
    * Fits the text into its `width` and `height` with the largest font size up
@@ -56,15 +65,38 @@ export interface TextConfig extends Konva.TextConfig {
   styles?: TextPart[]
 }
 
+/**
+ * Where a shape moves among the other shapes
+ */
 export type Arrangement = 'front' | 'back' | 'forward' | 'backward'
 
+/**
+ * The options of a shape on the board
+ */
 export declare interface ShapeConfig {
+  /**
+   * The options of the handles while the shape is selected
+   */
   transformer?: Konva.TransformerConfig
+  /**
+   * Whether the user can select the shape. It is `selection.interactive` of the
+   * settings by default
+   */
   selectable?: boolean
+  /**
+   * Whether inserting the shape is a step of the history
+   */
   history?: boolean
+  /**
+   * Whether the shape is a part of the editor, such as the background. It is
+   * not in the list of the shapes
+   */
   internal?: boolean
 }
 
+/**
+ * The options of a text or a label on the board
+ */
 export declare interface LabelConfig extends ShapeConfig {
   /**
    * Whether the letters keep their shape while the text is resized. If it is
@@ -73,6 +105,9 @@ export declare interface LabelConfig extends ShapeConfig {
   keepScale?: boolean
 }
 
+/**
+ * Creates the drawers of the custom shapes for a new board
+ */
 export declare type RegisterShapesFn<T> = (
   board: Board
 ) => Omit<T, keyof BaseShapes>

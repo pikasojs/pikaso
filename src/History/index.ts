@@ -15,6 +15,10 @@ import type {
   Settings
 } from '../types'
 
+/**
+ * Undoes and redoes the changes of the board. It is available as
+ * `editor.history`
+ */
 export class History {
   /**
    * Represents the list of history steps

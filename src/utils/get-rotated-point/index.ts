@@ -1,14 +1,13 @@
 import type { Point } from '../../types'
 
 /**
- * @return The new x and y of the rotated rectangle
+ * Rotates a point around the position `0, 0`
  *
- * 1- https://en.wikipedia.org/wiki/Rotation_matrix
- * 2- https://docs.google.com/document/d/1Xczn6P7GHjJMzoaoW0M4lE3UYJxw5JjwxC9zaGhWUTM
- * 3- https://iiif.io/api/annex/notes/rotation
+ * @see https://en.wikipedia.org/wiki/Rotation_matrix
  *
+ * @returns The rotated point
  * @param point The [[Point]]
- * @param angle The angle value
+ * @param angle The angle in radians
  */
 export function getRotatedPoint(point: Point, angle: number) {
   return {

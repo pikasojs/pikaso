@@ -5,6 +5,9 @@ import { StyledText } from '../../../StyledText'
 import { LabelModel } from '../../models/LabelModel'
 
 import type { LabelConfig, TextConfig } from '../../../types/shapes'
+/**
+ * Inserts texts with a background. It is available as `editor.shapes.label`
+ */
 export class LabelDrawer {
   /**
    * Represents the [[Board]]

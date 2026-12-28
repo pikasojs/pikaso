@@ -9,12 +9,16 @@ import { ShapeDrawer } from '../../ShapeDrawer'
 import { DrawType, TriangleConfig } from '../../../types'
 import { TriangleModel } from '../../models/TriangleModel'
 
+/**
+ * Inserts triangles and lets the user draw them. It is available as
+ * `editor.shapes.triangle`
+ */
 export class TriangleDrawer extends ShapeDrawer<
   Konva.RegularPolygon,
   TriangleConfig
 > {
   /**
-   * Demonstrates the triangle (polygon) shape that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.RegularPolygon
 

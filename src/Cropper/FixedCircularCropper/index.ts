@@ -36,7 +36,7 @@ export class FixedCircularCropper extends FixedCropper {
   }
 
   /**
-   * Setups the overlay
+   * Sets up the overlay
    */
   protected setupOverlay() {
     const options = <CircularCropperOptions>this.options

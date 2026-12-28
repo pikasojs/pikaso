@@ -8,6 +8,9 @@ import type { TextConfig } from './shapes'
  */
 export type TextStyleName = 'bold' | 'italic' | 'underline' | 'strikethrough'
 
+/**
+ * The style of some letters of a text
+ */
 export interface TextStyle {
   /**
    * The weight and the slant of the letters, such as `italic bold`
@@ -26,6 +29,9 @@ export interface TextStyle {
   fill?: string
 }
 
+/**
+ * A part of a text
+ */
 export interface TextRange {
   /**
    * The position of the first letter
@@ -60,6 +66,9 @@ export interface TextSelection {
   style: SelectedTextStyle
 }
 
+/**
+ * The style of the selected letters
+ */
 export interface SelectedTextStyle extends Record<TextStyleName, boolean> {
   /**
    * The color of the letters, if they have the same one

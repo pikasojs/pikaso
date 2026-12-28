@@ -8,6 +8,9 @@ import { RectModel } from '../shape/models/RectModel'
 import { ImageModel } from '../shape/models/ImageModel'
 import { Board } from '../Board'
 
+/**
+ * Rotates the board with everything on it. It is available as `editor.rotation`
+ */
 export class Rotation {
   /**
    * Represents the [[Board]]
@@ -34,10 +37,10 @@ export class Rotation {
   }
 
   /**
-   * Rotates the board with its shapes around their center
-   * with scaling and transforming
+   * Rotates the board with everything on it. The rotated board keeps its height
+   * and gets another width, so nothing is cut off
    *
-   * @param theta The rotation angle
+   * @param theta The angle in degrees
    *
    * @example
    * ```ts
@@ -141,16 +144,18 @@ export class Rotation {
   }
 
   /**
-   * Rotates the board with its shapes around their center without transforming
-   * @param theta The rotation angle
+   * Rotates the background and each shape around its own center. The board keeps
+   * its size
+   *
+   * @param theta The angle in degrees
    *
    * @example
-   * ```
+   * ```ts
    * editor.rotation.straighten(30)
    * ```
    *
    * @example
-   * ```
+   * ```ts
    * editor.rotation.straighten(-50)
    * ```
    */
@@ -178,7 +183,7 @@ export class Rotation {
    * Returns the angle between the current rotation of the board and the given
    * one. The overlay always has the rotation of the board
    *
-   * @param theta The rotation angle
+   * @param theta The angle in degrees
    */
   private getAngle(theta: number) {
     return Number(theta) - this.board.background.overlay.node.rotation()

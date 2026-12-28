@@ -6,9 +6,9 @@ import { imageUrls } from '../image-urls'
 import type { Nullable } from '../../types'
 
 /**
- * Create an image node from the given url
+ * Loads an image and creates its node. It rejects if the image cannot be loaded
  *
- * @returns an image node
+ * @returns The image node
  * @param url The image url
  * @param crossOrigin The cross origin mode of the request
  */

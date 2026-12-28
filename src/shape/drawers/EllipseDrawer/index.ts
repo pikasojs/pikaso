@@ -7,19 +7,23 @@ import { EllipseModel } from '../../models/EllipseModel'
 
 import { DrawType } from '../../../types'
 
+/**
+ * Inserts ellipses and lets the user draw them. It is available as
+ * `editor.shapes.ellipse`
+ */
 export class EllipseDrawer extends ShapeDrawer<
   Konva.Ellipse,
   Konva.EllipseConfig
 > {
   /**
-   * Demonstrates the ellipse node that is being created
+   * Represents the node that is drawn
    */
   public node: Konva.Ellipse
 
   /**
    * Creates a new ellipse builder component
    *
-   * @param board The [[Board]
+   * @param board The [[Board]]
    */
   constructor(board: Board) {
     super(board, DrawType.Ellipse)

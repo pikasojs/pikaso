@@ -5,9 +5,9 @@ import { omit } from '../omit'
 import type { Settings } from '../../types'
 
 /**
- * Merges default settings with user settings
+ * Merges the settings of the user into the default settings
  *
- * @returns the merged settings
+ * @returns The merged settings
  * @param settings The user settings
  */
 export function mergeSettings(settings: Settings): Settings {
