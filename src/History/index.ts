@@ -41,6 +41,11 @@ export class History {
   private depth = 0
 
   /**
+   * Represents whether the actions are recorded as steps
+   */
+  private recording = true
+
+  /**
    * Represents the running animations
    */
   private tweens: Konva.Tween[] = []
@@ -122,6 +127,23 @@ export class History {
   }
 
   /**
+   * Runs an action without recording it
+   *
+   * @param action The function that changes the nodes
+   *
+   * @internal
+   */
+  public skip(action: () => void) {
+    this.recording = false
+
+    try {
+      action()
+    } finally {
+      this.recording = true
+    }
+  }
+
+  /**
    * Opens an action that ends later, like dragging a shape.
    * Undo and redo are ignored until [[History.end]] is called
    *
@@ -157,6 +179,10 @@ export class History {
     }
 
     this.snapshots.refreshCache(states.map(({ node }) => node))
+
+    if (!this.recording) {
+      return
+    }
 
     this.list.splice(this.step + 1)
     this.list.push({ states })

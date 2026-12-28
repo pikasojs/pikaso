@@ -307,7 +307,6 @@ describe('Import', () => {
     expect(events).toEqual([
       ['shape:create', 2],
       ['shape:create', 2],
-      ['history:create', 2],
       ['history:reset', 2]
     ])
   })

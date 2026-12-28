@@ -316,7 +316,7 @@ export default class Pikaso<Shapes extends BaseShapes = BaseShapes> {
 
     this.events.defer(() =>
       this.replaceBoard(() => {
-        this.import.build(prepared)
+        this.history.skip(() => this.import.build(prepared))
         this.history.clear()
       })
     )
