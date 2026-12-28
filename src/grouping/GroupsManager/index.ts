@@ -209,11 +209,11 @@ export abstract class GroupsManager {
     this.board.history.create(nodes, () => {
       const { container } = this.findOrCreateGroup(groupName)
 
-      nodes
-        .filter(node => node.getParent() !== container.node)
-        .forEach(node => {
-          moveToContainer(node, container.node)
-          node.draggable(false)
+      shapes
+        .filter(({ node }) => node.getParent() !== container.node)
+        .forEach(shape => {
+          moveToContainer(shape.node, container.node)
+          shape.node.draggable(this.board.selection.isDraggable(shape))
         })
     })
 

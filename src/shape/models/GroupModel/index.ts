@@ -34,9 +34,12 @@ export class GroupModel extends ShapeModel<Konva.Group, Konva.ContainerConfig> {
 
       // the children are created again, because each one needs its own shape
       copy.node.destroyChildren()
-      children.forEach(shape =>
-        copy.node.add(shape.duplicate({ x: shape.x(), y: shape.y() }).node)
-      )
+      children.forEach(shape => {
+        const { node } = shape.duplicate({ x: shape.x(), y: shape.y() })
+
+        copy.node.add(node)
+        node.draggable(false)
+      })
 
       this.board.events.emit('group:create', {
         data: {

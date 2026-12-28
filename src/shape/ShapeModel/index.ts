@@ -171,7 +171,7 @@ export abstract class ShapeModel<
    */
   public set isSelectable(selectable: boolean) {
     this.selectable = selectable
-    this.node.draggable(selectable)
+    this.node.draggable(this.board.selection.isDraggable(this))
 
     if (selectable) {
       this.board.addShape(this)
@@ -359,7 +359,7 @@ export abstract class ShapeModel<
 
       if (container && this.hasGroup()) {
         container.add(node)
-        node.draggable(false)
+        node.draggable(this.board.selection.isDraggable(shape))
       }
 
       return shape
@@ -516,32 +516,42 @@ export abstract class ShapeModel<
    * Registers required events of the shape
    */
   private registerEvents() {
+    const node: Konva.Node = this.node
+
     /**
      * mouseorver event
      */
-    this.node.addEventListener('mouseover', () => {
+    node.on('mouseover', e => {
       if (this.selectable && !this.board.activeDrawing) {
         this.board.stage.getContent().style.cursor = 'move'
-        this.board.selection.hover(this)
+        this.board.selection.hover(e.target)
       }
     })
 
     /**
      * mouseout event
      */
-    this.node.addEventListener('mouseout', () => {
+    node.on('mouseout', () => {
       this.board.stage.getContent().style.cursor = 'inherit'
       this.board.selection.hover(null)
     })
 
     /**
-     * dragging start event
+     * dragging start event. The events of the shapes in a group reach the group
      */
-    this.node.addEventListener('dragstart', () => {
+    node.on('dragstart', e => {
+      if (e.target !== node) {
+        return
+      }
+
       this.board.history.begin(this.node)
 
-      if (this.selectable === false || this.board.selection.isDisabled) {
-        this.node.stopDrag()
+      if (
+        this.selectable === false ||
+        this.board.selection.isDisabled ||
+        this.board.selection.isOpened(this)
+      ) {
+        node.stopDrag()
         return
       }
 
@@ -554,7 +564,11 @@ export abstract class ShapeModel<
     /**
      * dragging move event
      */
-    this.node.addEventListener('dragmove', () => {
+    node.on('dragmove', e => {
+      if (e.target !== node) {
+        return
+      }
+
       this.board.snapGrid.snap(this)
       this.board.events.emit('shape:dragmove', {
         shapes: [this]
@@ -564,7 +578,11 @@ export abstract class ShapeModel<
     /**
      * dragging end event
      */
-    this.node.addEventListener('dragend', () => {
+    node.on('dragend', e => {
+      if (e.target !== node) {
+        return
+      }
+
       this.board.snapGrid.stop(this)
       this.board.history.end()
 

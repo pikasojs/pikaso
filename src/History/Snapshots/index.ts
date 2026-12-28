@@ -156,9 +156,16 @@ export class Snapshots {
    * @param node The node
    */
   private getSnapshot(node: HistoryNode): HistorySnapshot {
+    const parent = node.getParent()
+    const attributes = this.pick(node.attrs, Object.keys(node.attrs))
+
     return {
-      attributes: this.pick(node.attrs, Object.keys(node.attrs)),
-      parent: node.getParent(),
+      // the shapes of a group can only be dragged while the user has it open
+      attributes:
+        parent instanceof Konva.Group
+          ? { ...attributes, draggable: false }
+          : attributes,
+      parent,
       previous: this.getPrevious(node),
       index: node.zIndex()
     }

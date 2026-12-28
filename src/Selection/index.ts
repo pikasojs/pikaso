@@ -8,6 +8,7 @@ import { Outline } from '../Outline'
 import { Tag } from '../Tag'
 import { TextResizer } from '../TextResizer'
 import { ShapeModel } from '../shape/ShapeModel'
+import { GroupModel } from '../shape/models/GroupModel'
 import { NODE_OVERLAY_ATTRIBUTE, TRANSFORMER_ANCHORS } from '../constants'
 import { arrangeShapes } from '../utils/arrange-shapes'
 import { isBrowser } from '../utils/detect-environment'
@@ -66,6 +67,11 @@ export class Selection {
   private hoveredShape: Nullable<ShapeModel> = null
 
   /**
+   * Represents the group whose shapes can be selected and dragged one by one
+   */
+  private openedGroup: Nullable<ShapeModel> = null
+
+  /**
    * Represents the selection zone rectangle
    */
   private zone: Konva.Rect
@@ -106,6 +112,7 @@ export class Selection {
     this.board.stage.on('mousedown touchstart', this.onDragZoneStart.bind(this))
     this.board.stage.on('mousemove touchmove', this.onDragZoneMove.bind(this))
     this.board.stage.on('mouseup touchend', this.onDragZoneEnd.bind(this))
+    this.board.stage.on('dblclick dbltap', this.onDoubleClick.bind(this))
 
     if (isBrowser()) {
       const { signal } = this.board
@@ -223,6 +230,14 @@ export class Selection {
   public multi(shapes: ShapeModel[]) {
     this.list = shapes
 
+    // the group is open only while nothing but its own shapes is selected
+    if (
+      shapes.length === 0 ||
+      !shapes.every(shape => this.isInOpenedGroup(shape))
+    ) {
+      this.setOpenedGroup(null)
+    }
+
     const settings = {
       visible: true,
       centeredScaling: false,
@@ -297,13 +312,57 @@ export class Selection {
   }
 
   /**
-   * Draws an outline around the shape under the pointer
+   * Opens the group of the shape and selects the shape. It closes when anything
+   * outside of the group is selected, or nothing at all
    *
-   * @param shape The [[ShapeModel]], or `null` if there is none
+   * @param shape The [[ShapeModel | shape]] of the group
    *
    * @internal
    */
-  public hover(shape: Nullable<ShapeModel>) {
+  public openGroup(shape: ShapeModel) {
+    const container = this.board.shapes.find(
+      ({ node }) => node === shape.node.getParent()
+    )
+
+    this.setOpenedGroup(container ?? null)
+    this.multi([shape])
+  }
+
+  /**
+   * Checks whether the shape is the opened group
+   *
+   * @param shape The [[ShapeModel]]
+   *
+   * @internal
+   */
+  public isOpened(shape: ShapeModel) {
+    return this.openedGroup === shape
+  }
+
+  /**
+   * Checks whether the user can drag the shape. A group is dragged as one until
+   * it is opened
+   *
+   * @param shape The [[ShapeModel]]
+   *
+   * @internal
+   */
+  public isDraggable(shape: ShapeModel) {
+    return (
+      shape.isSelectable && (!shape.hasGroup() || this.isInOpenedGroup(shape))
+    )
+  }
+
+  /**
+   * Draws an outline around the shape that a press on the node selects
+   *
+   * @param node The node under the pointer, or `null` if there is none
+   *
+   * @internal
+   */
+  public hover(node: Nullable<Konva.Stage | Konva.Group | Konva.Shape>) {
+    const shape = (node && this.getShape(node)) ?? null
+
     if (this.hoveredShape === shape) {
       return
     }
@@ -640,10 +699,7 @@ export class Selection {
       return
     }
 
-    const node = this.getParentNode(e.target)
-    const shape = this.board.shapes.find(
-      shape => shape.node === node && this.canSelect(shape)
-    )
+    const shape = this.getShape(e.target)
 
     if (shape && !this.list.includes(shape)) {
       const isShiftKeyUp = e.evt.shiftKey === true
@@ -725,6 +781,68 @@ export class Selection {
   }
 
   /**
+   * Opens the group under the pointer and selects its shape
+   *
+   * @param e The event of the pointer
+   */
+  private onDoubleClick({
+    target
+  }: Konva.KonvaEventObject<MouseEvent | TouchEvent>) {
+    if (
+      this.board.settings.selection?.interactive === false ||
+      this.isDisabled
+    ) {
+      return
+    }
+
+    const group = this.getShape(target)
+
+    if (!(group instanceof GroupModel)) {
+      return
+    }
+
+    const shape = this.getShape(target, group)
+
+    if (shape) {
+      this.openGroup(shape)
+    }
+  }
+
+  /**
+   * Opens the given group and closes the previous one
+   *
+   * @param group The container of the group, or `null` to only close
+   */
+  private setOpenedGroup(group: Nullable<ShapeModel>) {
+    const previous = this.openedGroup
+
+    if (previous === group) {
+      return
+    }
+
+    this.openedGroup = group
+    this.hoveredShape = null
+
+    this.board.shapes
+      .filter(
+        ({ node }) =>
+          previous?.node.isAncestorOf(node) || group?.node.isAncestorOf(node)
+      )
+      .forEach(shape => shape.node.draggable(this.isDraggable(shape)))
+  }
+
+  /**
+   * Checks whether the shape belongs to the opened group
+   *
+   * @param shape The [[ShapeModel]]
+   */
+  private isInOpenedGroup({ node }: ShapeModel) {
+    return (
+      this.openedGroup !== null && node.getParent() === this.openedGroup.node
+    )
+  }
+
+  /**
    * Returns the shapes that the selection zone selects
    */
   private getShapesInZone() {
@@ -746,19 +864,22 @@ export class Selection {
    * Returns the shapes that have an outline
    */
   private getOutlinedShapes() {
-    const { hoveredShape, list, transformer } = this
+    const { hoveredShape, list, openedGroup, transformer } = this
 
     if (this.zone.visible()) {
       return this.getShapesInZone()
     }
 
+    const groups = openedGroup?.isActive ? [openedGroup] : []
+
     // the handles are hidden while the shapes are dragged
     if (transformer.isDragging()) {
-      return list
+      return [...groups, ...list]
     }
 
     // the handles have a border, which is enough for one shape
-    const shapes = transformer.visible() && list.length > 1 ? list : []
+    const shapes =
+      transformer.visible() && list.length > 1 ? [...groups, ...list] : groups
 
     if (
       !hoveredShape ||
@@ -852,17 +973,40 @@ export class Selection {
   }
 
   /**
+   * Returns the shape that a press on the node selects
+   *
+   * @param node The node under the pointer
+   * @param group The group to look in, the opened one by default
+   */
+  private getShape(
+    node: Konva.Stage | Konva.Group | Konva.Shape,
+    group = this.openedGroup
+  ) {
+    const parent = this.getParentNode(node, group)
+
+    return this.board.shapes.find(
+      shape => shape.node === parent && this.canSelect(shape)
+    )
+  }
+
+  /**
    * Finds parent node of the give node
    *
    * @returns The parent node
    * @param node The node
+   * @param group The group that has the parent node, if the node is in it
    */
   private getParentNode(
-    node: Konva.Stage | Konva.Group | Konva.Shape
+    node: Konva.Stage | Konva.Group | Konva.Shape,
+    group: Nullable<ShapeModel>
   ): Konva.Group | Konva.Shape {
     let item = node as Konva.Group | Konva.Shape
 
-    while (item.parent && item.parent?.getType() !== 'Layer') {
+    while (
+      item.parent &&
+      item.parent !== group?.node &&
+      item.parent.getType() !== 'Layer'
+    ) {
       item = item.parent as Konva.Group | Konva.Shape
     }
 

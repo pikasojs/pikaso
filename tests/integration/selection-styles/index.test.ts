@@ -513,6 +513,18 @@ describe('Selection styles', () => {
       expect(getOutlines(editor)).toEqual([{ x: 150, y: 250 }])
     })
 
+    it('should be around a selectable background image', async () => {
+      const editor = createEditor()
+      await editor.loadFromUrl('400x300')
+      const { image } = editor.board.background
+      image.isSelectable = true
+      image.node.y(100)
+
+      image.node.fire('mouseover')
+
+      expect(getOutlines(editor)).toEqual([{ x: image.x(), y: 100 }])
+    })
+
     it('should not be around the selected shape', () => {
       const editor = createEditor()
       const circle = insertCircle(editor, 200)

@@ -424,6 +424,17 @@ export class Board {
       this.selection.reselect()
     }
 
+    const moved = new Set(
+      states
+        .filter(({ before, after }) => before.parent !== after.parent)
+        .map(({ node }) => node)
+    )
+
+    // the group of a returned shape can be open or closed by now
+    this.shapes
+      .filter(shape => moved.has(shape.node) && shape.hasGroup())
+      .forEach(shape => shape.node.draggable(this.selection.isDraggable(shape)))
+
     emitHistoryChanges(this, states)
   }
 

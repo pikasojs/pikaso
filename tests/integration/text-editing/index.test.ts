@@ -306,11 +306,25 @@ describe.each<ShapeType>(['text', 'label'])('Text editing -> %s', type => {
     expect(cache).toHaveBeenCalledTimes(1)
   })
 
-  it('should select the group of a grouped shape', () => {
+  it('should open the group of a grouped shape', () => {
     const { editor, shape } = createShape(type)
     editor.board.groups.attach([shape], 'card')
 
     shape.textNode.fire('dblclick', {}, true)
+    write('Pikaso rocks')
+    expect(shape.isEditing).toBe(true)
+
+    shape.stopEditing()
+    expect(shape.textNode.text()).toBe('Pikaso rocks')
+    expect(editor.selection.list).toEqual([shape])
+    expect(shape.node.draggable()).toBe(true)
+  })
+
+  it('should select the group of a grouped shape with a method', () => {
+    const { editor, shape } = createShape(type)
+    editor.board.groups.attach([shape], 'card')
+
+    shape.startEditing()
     write('Pikaso rocks')
     shape.stopEditing()
 

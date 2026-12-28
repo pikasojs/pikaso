@@ -284,9 +284,11 @@ export class TextEditor {
    * Returns the shape that a click on the text selects
    */
   private getTarget() {
+    const { groups, selection } = this.board
     const { group } = this.shape
+    const container = group && groups.find(group)?.container
 
-    return (group && this.board.groups.find(group)?.container) || this.shape
+    return container && !selection.isOpened(container) ? container : this.shape
   }
 
   /**
@@ -315,6 +317,11 @@ export class TextEditor {
     }
 
     e.cancelBubble = true
+
+    if (this.shape.hasGroup()) {
+      this.board.selection.openGroup(this.shape)
+    }
+
     this.start()
   }
 

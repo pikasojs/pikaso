@@ -170,8 +170,12 @@ export class SnapGrid {
       return
     }
 
+    const parent = shape.node.getParent()
     const others = activeShapes.filter(
-      shape => !shape.node.isDragging() && !shape.hasGroup()
+      other =>
+        !other.node.isDragging() &&
+        !other.node.isAncestorOf(shape.node) &&
+        (!other.hasGroup() || other.node.getParent() === parent)
     )
     const guideLines = this.getGuideLines(
       this.getEdges(shapes),

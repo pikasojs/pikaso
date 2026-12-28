@@ -26,7 +26,7 @@ export function dragNode(
 
   const evt = createEvent('mousedown', { x: 0, y: 0 })
   node.getStage()!.setPointersPositions(evt)
-  node.fire('mousedown', { evt })
+  node.fire('mousedown', { evt }, true)
 
   distances.forEach(distance =>
     window.dispatchEvent(createEvent('mousemove', distance))

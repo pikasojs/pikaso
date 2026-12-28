@@ -105,7 +105,7 @@ export class ImageCropper {
     this.preview = null
 
     node.off('transform', this.onTransform)
-    node.draggable(this.shape.isSelectable && !this.shape.hasGroup())
+    node.draggable(this.board.selection.isDraggable(this.shape))
     this.board.events.off(['selection:change', 'history:create'], this.onChange)
 
     if (this.board.selection.list.includes(this.shape)) {
