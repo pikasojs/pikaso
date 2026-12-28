@@ -56,8 +56,8 @@ describe('History', () => {
         )
       })
 
-      cy.wait(500).then(() => {
-        expect(rect.x()).equal(150)
+      cy.wrap(rect).should(shape => {
+        expect(shape.x()).equal(150)
       })
     })
   })
