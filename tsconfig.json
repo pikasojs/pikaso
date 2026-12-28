@@ -5,7 +5,6 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "noEmit": true,
-    "removeComments": true,
     "preserveConstEnums": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
